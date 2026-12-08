@@ -14,7 +14,7 @@
   "detail": "原文 3.2：\"we provide the human preference label yj to the teacher together with the prompt and candidate images ... the teacher model is not used as an independent preference annotator\"（论文称老师；把人工偏好标签一并给它，它只负责把标签转成结构化的清单和打分记录）。C.2 提示词要求 Intent Mining 时看 editing instruction and original image，选 3-5 个维度、每个维度必须 atomic（不可再拆）、权重和 100%。附录 B.3 另用 Claude Sonnet 5 和 GPT-5.6 Luna 做大模型标注员对照，正式流程用的是 Gemini 3.1 Pro。提示词全文原文未给出。"
  },
  "dims": {
-  "summary": "没有固定分类；大模型标注员写出的维度里，编辑任务大致一半是指令执行，另有保持、画质；没有单独的美感类，只有风格/真实感。",
+  "summary": "没有固定分类；编辑任务的维度约一半是指令执行，其余是保持和画质，没有单独的美感类，只有风格/真实感。",
   "points": [
    "指令遵循（Table 9 Instruction & Edit 四个原子）：Instruction alignment 8.88%、Object edit 7.72%、Text editing 5.47%、Attribute edit 4.45%，合计约 26.5% 的维度条数，平均权重 35.4-39.6。",
    "非编辑区保持（Preservation）：Source preservation 20.90%、Subject preservation 5.78%，合计约 26.7%，平均权重 31.4/33.5。",
@@ -25,21 +25,21 @@
   "detail": "原文 Table 9 把大模型标注员生成的编辑维度聚成四大组十二个 rubric atom，Dim. share 是占全部解析出的维度的百分比。上面各类百分比是对 Table 9 的求和，归类到统一分类是我们做的映射，原文没有这样分。附录 D.2 样例的三个维度：Text Accuracy & Placement (40%)、Thematic Style & Aesthetics (30%)、Content Preservation (30%)。C.2 提示词里 Intent Mining 明确要求考虑 content preservation requirements，但不强制必含某类维度。"
  },
  "usage": {
-  "summary": "判官打分时：同一个判官先自己写清单，再对两张图逐维打 0-4 分，输出哪张更好。清单最终训练的是判官（先模仿大模型标注员，再用强化学习练打分）；论文没有拿它去训生图/编辑模型。",
+  "summary": "拿清单训判官：大模型标注员写的清单和逐维打分先当标准答案教判官模仿，再用强化学习（GRPO）练判官按清单打分。论文只拿训好的判官测偏好判断准确率，没有当奖励去训生图/编辑模型。",
   "points": [
-   "判官打分时：被训练好的判官（Qwen3.5-4B/9B）先写清单，再按清单打分，输出两图逐维分数、加权总分和 \\boxed{A}/\\boxed{B}；文生图和图像编辑都用，一次看两张图比较（成对）。",
-   "训练判官第一步，监督微调（SFT，拿标注好的输入-答案直接训）：让判官模仿大模型标注员写的清单和打分，要完整学会既写清单又打分（所以判官打分时仍要写清单）。",
-   "训练判官第二步，强化学习算法 GRPO：只练「按给定清单打分」这一步，清单固定用大模型标注员写的（Fixed-Rubric Rollout），保证维度一一对应，按维度给奖励。",
-   "论文只在偏好准确率基准上评测 RubricRM，原文未见把它当奖励去训生图/编辑模型的实验。"
+   "第一步监督微调（SFT，拿标注好的输入-答案直接训）：判官学会既写清单又按清单打分。",
+   "第二步 GRPO（强化学习算法）：清单固定用大模型标注员写的，只练「按给定清单打分」，奖励看判官的逐维分数和大模型标注员的是否一致。",
+   "判官打分时输出两图逐维分数、加权总分和 \\boxed{A}/\\boxed{B}，一次看两张图比较，文生图和图像编辑都用。",
+   "原文未见把它当奖励训生图/编辑模型的实验。"
   ],
   "detail": "原文 3.3.2：\"During training, Rj is treated as a given evaluation protocol ... This fixed-rubric design is used only during training. At inference time, RubricRM still generates the rubric and scores the candidates end to end.\"（训练时清单固定，打分时判官端到端自己写）。A.2 说明：GRPO 应理解为校准“给定清单下的打分”，而不是直接优化清单生成。奖励公式 R = sum w_i * b_i * phi_i，其中 b_i = 1 - |Δpred - Δgt| / (2(smax-smin))，方向因子 phi 为 1.0/0.6/0.1（同向/一边为零/反向）。GRPO 超参：G=8、lr 5e-7、KL 0.05、σth=0.05。"
  },
  "judge_agg": {
-  "summary": "每维 0-4 分档，两张图各打一遍，权重加权求和，分高者胜，平分也必须选一个。",
+  "summary": "每个维度输出 0-4 分加一句分析，两张图各打一遍，按权重加权求和成总分，分高者胜，平分也必须选一个。",
   "points": [
-   "每条：0-4 五档（Failed/Poor/Fair/Good/Excellent）+ 一句简短分析，不是是非题。",
-   "汇总：总分 = 各维分数按权重加权求和（S(I_k) = sum_i w_i * s_i^k，权重和为 1，由判官自己给）；比较 S(A) 与 S(B)。",
-   "一次看两张图比较（成对）：同一次输出里对两张图分别打分；最终必须输出 \\boxed{A} 或 \\boxed{B}。",
+   "每条清单：0-4 五档（Failed/Poor/Fair/Good/Excellent）加一句简短分析，不是是非题。",
+   "汇总：总分 = 各维分数按权重加权求和（权重和为 1，由判官自己给），比较两张图的总分。",
+   "最终输出胜负：必须给出 \\boxed{A} 或 \\boxed{B}。",
    "没有取最小值或一票否决，权重全由判官按指令动态分配（样例里文字准确占 40%）。"
   ],
   "detail": "C.2 提示词：\"Preference: You must output exactly one answer -- \\boxed{A} or \\boxed{B}. A definitive choice is required even when scores are tied.\"（平分也必须选）。Final Conclusion 部分要求写出加权总分的计算并保留 2 位小数。"
@@ -76,5 +76,33 @@
   "detail": "Table 12 是最直接的“用清单 vs 不用清单”对比，但对比的是训练监督形式（有 清单记录 vs 只有最终偏好），不是判官打分时给不给清单；判官打分时不生成清单的对照原文未见。Table 3 里的基线（Gemini 3.1 Pro 等）是用 chain-of-thought 成对比较提示词评测，不是同一骨干的无 rubric 版本。原文 4.3：\"Rubric-trajectory SFT accounts for most of the improvement\"。训练成本：8 张 NVIDIA H20，SFT lr 5e-6 跑 2 个 epoch，判官打分的 token 数和延迟原文未给出。"
  },
  "trains": "判官",
- "trains_note": "监督微调+GRPO 训判官；未见训生成模型"
+ "trains_note": "监督微调+GRPO 训判官；未见训生成模型",
+ "source_train": {
+  "summary": "训练判官时，大模型标注员（Gemini 3.1 Pro）为每对图单独写一份清单和逐维打分，写之前已经看到人工选好的那张图。它看指令、原图（编辑任务）、两张候选图和人工偏好标签。",
+  "points": [
+   "写的内容：任务意图分析、带权重的评分维度、每维分档描述、两张图的逐维评分，当作判官（Qwen3.5-4B/9B）的标准答案。",
+   "偏好标签来自人工（编辑数据取自 EditReward-Data，共 30,695 条；文生图 31,835 条），大模型标注员只负责把标签转成结构化记录，不独立判断。",
+   "清单逐样本各写一份，没有全局共用的清单；只有 0-4 分档的五档文字是提示词里写死的。",
+   "数据覆盖靠 DeepSeek-V3.2 做指令分类并均衡采样，它不参与写清单。"
+  ],
+  "detail": "原文 3.2：\"we provide the human preference label yj to the teacher together with the prompt and candidate images ... the teacher model is not used as an independent preference annotator\"（论文称老师；把人工偏好标签一并给它，它只负责把标签转成结构化的清单和打分记录）。C.2 提示词要求 Intent Mining 时看 editing instruction and original image，选 3-5 个维度、每个维度必须 atomic（不可再拆）、权重和 100%。附录 B.3 另用 Claude Sonnet 5 和 GPT-5.6 Luna 做大模型标注员对照，正式流程用的是 Gemini 3.1 Pro。提示词全文原文未给出。"
+ },
+ "source_infer": {
+  "summary": "判官（Qwen3.5-4B/9B）打分时自己先写清单再打分，每个样本一份，看指令、原图（编辑任务）和两张候选图，没有人工标签。",
+  "points": [
+   "清单和打分在同一次输出里完成：先写意图、3-5 个原子维度、权重和为100%，再给 Image A/B 逐维打分。",
+   "没有存库的全局清单，维度和权重每次由判官现定；固定的只有 0-4 五档文字。",
+   "打分时拿不到大模型标注员的清单和答案。"
+  ]
+ },
+ "ck_input": {
+  "summary": "判官（Qwen3.5-4B/9B）打分时只拿到编辑指令和两张候选图，不给现成清单，自己在同一次输出里写清单再打分；训练时由大模型标注员 Gemini 3.1 Pro 看到更多信息来写标准答案。",
+  "points": [
+   "打分时（编辑任务）：输入 = 编辑指令 + Image A + Image B 两张候选出图，两张并排比较；每个样本一次调用。",
+   "提示词里附带固定的 0-4 分五档文字说明，不给示例；清单（3-5 个维度和权重）由判官自己在同一次输出里先写，不是外部给的。",
+   "提示词的 Intent Mining 一步写到要分析「编辑指令和原图」，但模板的图片位置只有 Image A / Image B 两张，原图是否另外喂入原文未给出。",
+   "训练时：大模型标注员 Gemini 3.1 Pro 看指令、原图、两张候选图和人工偏好标签，事后写出清单和逐维打分作为标准答案；这个输入比打分时多了人工偏好标签。"
+  ],
+  "detail": "原文 C.2 提示词末尾：# Editing Instruction {prompt}；# Images - Image A: <image> - Image B: <image>。无参考图、差异图、放大图。训练用的大模型标注员提示词全文原文未给出。"
+ }
 }

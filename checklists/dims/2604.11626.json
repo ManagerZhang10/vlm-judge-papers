@@ -14,7 +14,7 @@
   "detail": "原文：「the Teacher (Qwen3-VL-32B-Instruct) generates rationales conditioned on the known preference label y」（大模型标注员以已知偏好结果为条件写理由，把开放评判变成有针对的解释）。逐张图打分阶段（pointwise，一次看一张图）：「providing the validated pairwise rationale z_pair as a reference hint」。数据：「30K query-preference pairs from EditReward … 50K pairs from HPDv3 and RapidData」（§3 Training Data）。"
  },
  "dims": {
-  "summary": "四类固定维度：指令遵循、非编辑区保持、画质/物理合理性、文字渲染；没有单独的美感维。每维 4 档，共 4 条，不是逐条细则清单。",
+  "summary": "四类固定维度：指令遵循、非编辑区保持、画质/物理合理性、文字渲染；没有单独美感维，每维 4 档、共 4 条。",
   "points": [
    "Text Faithfulness（指令遵循）：1 维。",
    "Image Faithfulness（非编辑区/输入保持，含背景、风格、光照、身份）：1 维，仅编辑任务，T2I 为 N/A。",
@@ -24,23 +24,22 @@
   "detail": "来自附录 Table 7–10 的 rubric：每维 4（完全/无瑕疵）到 1（严重）四个档位描述，允许浮点插值如 2.5。条数：4 维 x 4 档锚点；没有每维再拆子条目。"
  },
  "usage": {
-  "summary": "训练判官：32B 大模型标注员写的理由和分，教 8B 判官自己写理由再打分（蒸馏）。训好的判官再当奖励训生图/编辑模型，也可在生图时按评语改提示词，并在偏好基准上评测。最终训练的是判官，之后又拿去训生成模型。",
+  "summary": "先拿清单训判官，再把判官当奖励训生图/编辑模型。大模型标注员（32B）写的理由和分用来教被训练的判官（8B）自己写理由再打分（蒸馏），训好的判官按维度打的平均分作为生图/编辑模型的奖励。",
   "points": [
-   "判官打分时：被训练的判官（Qwen3-VL-8B）先写 Detailed Judgement，再给每维分，不需要人工偏好结果。",
-   "训练判官时：用大模型标注员（32B）的「理由+分」教 8B 判官（蒸馏，用大模型的结果当标准答案教小模型），教的是理由加分，不只是分数。",
+   "训练判官时：用 32B 大模型标注员的「理由+分」教 8B 判官（蒸馏），教的是理由加分，不只是分数。",
    "训练生图/编辑模型时（判官当奖励）：用 DiffusionNFT（强化学习算法），取适用维度均分当奖励，并在同组内标准化（减均值再除以波动）。",
-   "拿判官评测时：先生成、再让判官点评、最后改写提示词重生成（Generate–Critique–Refine）；任一维 < 3.0 就用改写后的提示词重生成，只迭代一轮；均分 < 3.0 的 prompt 另用于筛选强化学习训练数据。",
-   "同时在偏好预测基准上做评测（Table 1）。"
+   "拿判官评测时：先生成、再让判官点评、最后改写提示词重生成（Generate–Critique–Refine）；任一维 < 3.0 就重生成一轮。",
+   "同时在偏好预测基准上评测（Table 1）。"
   ],
   "detail": "原文：「if any dimension score falls below a threshold of 3.0, the refined request is fed back to the generator」；训练生成模型用 DiffusionNFT。奖励式和 Generate–Critique–Refine 的额外输出见 Table 11 与 §3.2。"
  },
  "judge_agg": {
-  "summary": "每维 1–4 浮点分（带理由），适用维度等权平均当奖励；成对（一次看两张图）版给 A/B 分和 Winner；判官打分时看是否有维度低于 3.0。",
+  "summary": "每条评分维度输出 1–4 的浮点分并带理由（成对版给两张图各自的分和胜者）；汇总成一个总分：对适用维度取平均。",
   "points": [
    "逐张打分（pointwise）：每维 1–4 浮点分，先理由后分，不适用写 N/A。",
    "成对比较：每维给 Score A / Score B，最后给 Winner。",
-   "总分 = 适用维度（排除 N/A）的平均分，训练生图/编辑模型时再在同组内标准化：r = 0.5 + 0.5*clip((r-mean)/Z,-1,1)。",
-   "阈值：任一维 < 3.0 触发重写提示词；均分 < 3.0 的 prompt 用于强化学习训练。"
+   "总分 = 适用维度（排除 N/A）的平均分，当奖励时再在同组内标准化：r = 0.5 + 0.5*clip((r-mean)/Z,-1,1)。",
+   "阈值：任一维 < 3.0 触发重写提示词；均分 < 3.0 的 prompt 用于筛选强化学习训练数据。"
   ],
   "detail": "来自方法与附录的聚合公式（见 judge_format 抽取）：对适用维度均值，无加权、无取最小。"
  },
@@ -54,7 +53,7 @@
   "detail": "原文：「RationalRewards is further fine-tuned to generate structured referring expressions that describe problematic regions. These expressions are used by GroundingDINO to localize the regions … SAM」。"
  },
  "quality_ctrl": {
-  "summary": "一致性过滤：把理由单独喂回大模型标注员（32B）、不给偏好结果，看能否还原人工偏好，只留通过的，约 72% 保留；没有人工复核理由，也没报告理由本身的准确率。",
+  "summary": "把理由单独喂回大模型标注员（32B）、不给偏好结果，能还原人工偏好才保留，约 72% 保留；没有人工复核理由。",
   "points": [
    "一致性过滤：只留 argmax P(y'|x,z)=y 的样本，剔除幻觉、忽略偏好结果、空泛的理由。",
    "通过率约 72%：编辑 30K→约 21.6K 对，T2I 50K→约 36K 对（Table 12）。",
@@ -75,5 +74,32 @@
   "detail": "主要数字出自 Table 1–3 与 §3.2 和附录 F.1。需注意 Table 3 的 奖励基线 Qwen3-VL-32B 是通用判官而非「同模型无理由」，所以隔离出的是 PARROT（论文的训练方法）的作用，不是 评分说明作用。"
  },
  "trains": "判官→再当奖励训生成模型",
- "trains_note": "32B 评语蒸馏给 8B 判官，再用 DiffusionNFT 训生成模型"
+ "trains_note": "32B 评语蒸馏给 8B 判官，再用 DiffusionNFT 训生成模型",
+ "source_train": {
+  "summary": "训练判官时，作者人工写死一份四维评分说明（每维 1-4 档），所有样本共用；没有按样本写的清单。大模型标注员（Qwen3-VL-32B-Instruct，论文称老师）看指令、两张图和人工已选好的那张，事后写理由和分。",
+  "points": [
+   "四维评分说明由作者人工写死（附录 Table 7–10），所有样本共用，不是每个样本现写。",
+   "大模型标注员（Qwen3-VL-32B-Instruct）先看指令、两张图和人工偏好结果，写成对理由；再逐张图单独写理由并打 1–4 分，成对理由作为提示。",
+   "成对理由要经一致性过滤：不给偏好结果，只凭理由能还原人工偏好才保留，约 72% 保留。",
+   "训练数据是现成偏好对（EditReward 30K 编辑 + HPDv3/RapidData 50K 文生图），人工只给偏好结果，不写理由。"
+  ]
+ },
+ "source_infer": {
+  "summary": "判官打分时，仍用同一份人工写死的四维评分说明，所有样本共用；没有按样本写的清单。被训练的判官（Qwen3-VL-8B）只看指令和图（编辑任务含原图），自己先写理由再按每维打分，不需要人工偏好结果。",
+  "points": [
+   "评分说明与训练时同一份，不再另写清单。",
+   "判官输入：指令 + 出图（编辑任务另加原图）。",
+   "输出先写理由，再给各维分。",
+   "原文未给出：编辑任务中判官输入格式的更多细节。"
+  ]
+ },
+ "ck_input": {
+  "summary": "训练和打分时看的东西不同。训练时 Qwen3-VL-32B 标注员能看到人工选好的那张图；训练好的 Qwen3-VL-8B 判官打分时只看指令和图，不看偏好结果。",
+  "points": [
+   "训练时，32B 标注员写成对理由：看指令、两张图和人工已选好的那张（编辑任务另有原图）；再逐张单独打分，把成对理由当提示。",
+   "训练好的 8B 判官打分时：一次看一张图，加指令（编辑任务含原图）；四维评分说明写在提示词里，先写理由再逐维给分。",
+   "没有差异图、放大图或参考答案图。",
+   "编辑任务里判官是否同时看原图，输入格式的细节原文未给出明确说明。"
+  ]
+ }
 }

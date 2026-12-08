@@ -14,7 +14,7 @@
   "detail": "模板结构：Role -> Core Constraints(排除项) -> Input -> Evaluation Process(Step 1-4) -> 1-5 档 Scoring Rubric -> 严格 JSON 输出。附录 D Box 1-10 给出全文。正文 3.3 写道 'we design an MLLM-as-judge evaluation pipeline that produces both scalar scores and fine-grained rationales'（设计了产出分数和细粒度理由的 MLLM 判官流程）。附录 C：'we employ Gemini-3.1-Pro as the automatic evaluator, which rates each result on a 1-5 scale using carefully designed, dimension-specific prompts'（用 Gemini-3.1-Pro 做评估器，按维度专用 prompt 打 1-5 分）。未见按样本动态生成清单的描述。"
  },
  "dims": {
-  "summary": "分三大类五指标：指令遵循（含世界知识）、一致性（非编辑区+身份）、画质；没有美感维度，文字渲染和安全也不单列。",
+  "summary": "分三大类五指标：指令遵循（IF+世界知识 WA）、一致性（非预期改动 URC+身份 IC）、画质（VQ）；没有美感维度。",
   "points": [
    "指令遵循：IF（4 份模板，所有任务都评）+ WA 世界知识感知（1 份，只评需要世界知识或深度推理的任务）。",
    "一致性（非编辑区保持）：URC 非预期改动（2 份，除风格迁移外都评）+ IC 身份一致性（2 份，只评需保身份的任务）。",
@@ -25,23 +25,22 @@
   "detail": "正文 3.3：'three core dimensions: Instruction Awareness, Visual Consistency, and Visual Quality'。IA=IF+WA，VC=URC+IC。模板内用排除项隔离维度，如 IF 模板写 'Ignore Visual Quality' 和 'Ignore Unintended Changes'（评指令遵循时忽略画质和非预期改动），防维度串扰。IF 的子任务要求 Target、Attribute、Spatial 三方面同时满足才算 PASS。"
  },
  "usage": {
-  "summary": "清单（评分模板）只用于评测和标注：判官（Gemini-3.1-Pro）按模板给编辑模型的出图打 1-5 分；不训练任何模型，也不当奖励。",
+  "summary": "只做评测。判官（Gemini-3.1-Pro）按评分模板给编辑模型的出图打 1-5 分，不训练任何模型，也不当奖励。",
   "points": [
-   "评测编辑模型时：判官（Gemini-3.1-Pro）不给示例（零样本），按模板给 29 个编辑模型的出图打分（Edit-Compass）。",
-   "同一套评分框架还用来评 21 个奖励模型/多模态大模型当判官的好坏（EditReward-Compass，2251 对偏好对，即同一指令下人工标了哪张更好的两张图）。",
-   "模板当系统提示词喂给 Qwen3-VL-4B/8B/32B，让它们当判官，并与 EditScore 的提示词对比（Table 6）。",
-   "原文未给出用这些清单训练判官或做强化学习奖励；论文提到奖励模型用于强化学习，但只是研究动机。"
+   "评测编辑模型时：判官不给示例（零样本），给 29 个编辑模型的出图打分（Edit-Compass）。",
+   "同一套评分框架还用来评 21 个奖励模型/多模态大模型当判官的好坏（EditReward-Compass，2251 个偏好对，即同一指令下人工标了哪张更好的两张图）。",
+   "把模板当系统提示词喂给 Qwen3-VL-4B/8B/32B 让它们当判官，并与 EditScore 的提示词对比（Table 6）。",
+   "原文未给出用清单训练判官或做强化学习奖励。"
   ],
   "detail": "正文 4 节：'We evaluate 奖励模型s using the same rubric-based judging framework as Edit-Compass'（用同一套基于 rubric 的判官框架评 奖励模型）。5.4 'Impact of System Prompts' 比较 EditReward-Compass 的提示词与 EditScore 的提示词。"
  },
  "judge_agg": {
-  "summary": "判官对每个指标先写分析再给 1-5 的整数分；总分偏保守：任一大类 ≤1 就取最低分，否则按权重做几何平均。",
+  "summary": "每个指标由判官先写分析再给 1-5 的整数分（不带是/否题，带理由）；汇总成一个总分，任一大类 ≤1 就取最低分，否则按权重做几何平均。",
   "points": [
-   "每个指标是 1-5 分五档（档名+定义+示例），不是是否题；IF 内部先对原子子任务逐个判 PASS。",
+   "每个指标是 1-5 分五档；IF 内部先对原子子任务逐个判 PASS。",
    "指令遵循 IA = IF 与 WA 的平均（WA 仅适用时参与）；一致性 VC = URC 与 IC 的平均（只算适用的）；画质 VQ 单项。",
-   "保守检查：三大类里最低分 smin = min(IA,VC,VQ)，若 smin ≤ 1，总分 = smin。",
-   "否则总分 = IA^wIA × VC^wVC × VQ^wVQ（加权几何平均）。",
-   "权重 (wIA,wVC,wVQ)：通用/动态/多图/复杂任务 = (0.4,0.4,0.2)；世界知识推理 = (0.5,0.3,0.2)；算法视觉推理 = (0.6,0.2,0.2)。"
+   "三大类最低分 smin = min(IA,VC,VQ)，若 smin ≤ 1，总分 = smin。",
+   "否则总分 = IA^wIA × VC^wVC × VQ^wVQ（加权几何平均，权重按任务类型取）。"
   ],
   "detail": "附录 C 公式给出分类别权重。分步 JSON 输出含各步分析字段、reasoning（理由）、score，因此是链式推理后给总分，而不是对每条清单项加权求和。"
  },
@@ -56,7 +55,7 @@
   "detail": "原文 URC 模板：'specifically pointing out which non-edited areas changed (cite relevant points from the Difference Description as evidence)'（指出哪些非编辑区变了，并引用差异描述作证据）。判官输出中没有 bbox 或区域坐标字段。"
  },
  "quality_ctrl": {
-  "summary": "清单（评分模板）本身没有单独验证准确率；质量保证靠数据的人工审核，以及用人工评分验证整套评测协议。",
+  "summary": "评分模板本身没有单独验证准确率；质量靠样本的人工审核，以及抽 180 条让专家打分来验证评测协议。",
   "points": [
    "模板和排除项由作者设计，原文未报告模板的迭代、去重或准确率。",
    "数据侧：所有样本由多名人类专家审核，全员通过才入选。",
@@ -77,5 +76,32 @@
   "detail": "原文 5.4：'Our prompts consistently improve performance across all evaluation dimensions, with the largest gain of 12.93% on Qwen3-VL-8B'（在所有维度都更好，8B 最大 12.93%）。这里的对照是 EditScore 的 系统提示词，所以只说明『这套 rubric+链式推理 prompt 优于另一套』，没有裁剪 rubric 或链式步骤的细粒度消融。"
  },
  "trains": "不训练，只评测",
- "trains_note": "Edit-Compass 是评测基准，清单不用于任何训练"
+ "trains_note": "Edit-Compass 是评测基准，清单不用于任何训练",
+ "source_train": {
+  "summary": "不训练，无训练阶段：Edit-Compass 是评测基准，没有训练判官或生图/编辑模型的环节。",
+  "points": [
+   "论文没有用清单训练任何模型，所以没有训练时的清单来源。",
+   "论文提到奖励模型可用于强化学习，但只是研究动机，原文未给出实际训练。"
+  ]
+ },
+ "source_infer": {
+  "summary": "评测时有清单：作者人工写死 10 份评分模板，按任务类型选用，同类样本共用；判官（Gemini-3.1-Pro）只在模板里按步骤拆解任务，不自己写清单。",
+  "points": [
+   "模板含 4-6 条核心约束/排除项和 1-5 档评分说明，共 5 个指标 × 10 份（IF 4 份、WA 1 份、URC 2 份、IC 2 份、VQ 1 份）。",
+   "判官的输入是指令+原图+编辑图，部分模板另加参考图、标注图或差异描述文本。",
+   "每个样本打分时，判官自己做的是分解步骤：拆原子任务、提取编辑区域、列出应保持不变的内容。",
+   "差异描述的来源原文未给出。"
+  ],
+  "detail": "模板结构：Role -> Core Constraints(排除项) -> Input -> Evaluation Process(Step 1-4) -> 1-5 档 Scoring Rubric -> 严格 JSON 输出。附录 D Box 1-10 给出全文。正文 3.3 写道 'we design an MLLM-as-judge evaluation pipeline that produces both scalar scores and fine-grained rationales'（设计了产出分数和细粒度理由的 MLLM 判官流程）。附录 C：'we employ Gemini-3.1-Pro as the automatic evaluator, which rates each result on a 1-5 scale using carefully designed, dimension-specific prompts'（用 Gemini-3.1-Pro 做评估器，按维度专用 prompt 打 1-5 分）。未见按样本动态生成清单的描述。"
+ },
+ "ck_input": {
+  "summary": "打分的是 Gemini-3.1-Pro，每个指标一次调用，system prompt 是对应的评分模板（不是逐条清单），输入是编辑指令加原图和出图，部分模板再加额外图或文字。",
+  "points": [
+   "图：基本款是原图 + 编辑模型出图，两张单独看；多图任务另给参考图，涂画类任务给带标记的标注图（Annotated Instruction / Annotation Image）。",
+   "文本：编辑指令 + 评分模板（核心约束、分步评估流程、1-5 档说明，一次全部给）；每个指标单独调一次，不是五项合问。",
+   "非预期改动（URC）模板额外给一段文字的差异描述（Difference Description），判官要对照图片核实；差异描述的来源原文未给出。",
+   "该评测没有训练环节；把模板当 system prompt 喂给 Qwen3-VL 4B/8B/32B 当判官时输入形式相同。"
+  ],
+  "detail": "依据 data 的 prompt_template：模板 Input 段列有 Image（原图）、Edited Image、Annotated Instruction、Reference Images、Annotation Image、Difference Description。各模板用哪几项取决于任务组，本条只概括。"
+ }
 }

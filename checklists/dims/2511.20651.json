@@ -14,7 +14,7 @@
   "detail": "Sec.3.2 与附录 A.1/A.2（Fig.1、Fig.2）。出题提示词原句：'identify the key rubrics that real users would use to evaluate the generated image. You should consider the rubric categories listed below only if they are relevant to the prompt'（找出真实用户评估该图会用的关键判据，下列类别仅在与提示词相关时考虑）。精选提示词：'select the ten most important and relevant evaluation criteria'。Sec.4.1：'we construct a training set of 11,000 images ... re-caption all images with GPT-o4-mini'。「提前写好并存库」为已抽取清单文件的概括，正文中该点的原句未在抽取文字里核到。"
  },
  "dims": {
-  "summary": "以指令遵循（文生图的提示词对齐）为主，占 6-7 条；画质/场景/美感占 3-4 条；没有非编辑区保持，因为不是编辑任务。",
+  "summary": "以指令遵循（文生图的提示词对齐）为主，占 6-7 条；画质/场景/美感占 3-4 条；无非编辑区保持，因为不是编辑任务。",
   "points": [
    "指令遵循：对象存在、属性、动作/表情、空间关系、数量、OCR 文字、风格一致，合计 6-7 条（精选提示词称 GenEval 类）。",
    "画质瑕疵：真实感/物理一致、场景与上下文一致，3-4 条，至少含其中 2 项（称 DPG 类）。",
@@ -25,7 +25,7 @@
   "detail": "Fig.1 的 8 类：OCR Alignment、Object Count Consistency、Attribute Accuracy、Action Accuracy、Object Placement and Spatial Reasoning、Scene Coherence、Aesthetic Quality、Style and Prompt Consistency。Fig.2 槽位原文：'Prompt-Grounded Fidelity (GenEval-priority, 6-7 slots)' 与 'Visual Quality and Plausibility (DPG-priority, 3-4 slots)'。条数配比是出题提示词里的硬规定，逐条提示词的实际分布原文未统计。"
  },
  "usage": {
-  "summary": "清单由判官（GPT-o4-mini）用于逐条打分，通过比例当奖励去训练生图模型；最终训练的是生图模型，判官不被训练。",
+  "summary": "在强化学习里当奖励训生图模型。判官（GPT-o4-mini）按清单逐条判 0/1，通过比例直接当奖励；判官本身不被训练。",
   "points": [
    "训练生图模型时（判官当奖励）：o4-mini 按清单逐条判分，通过比例作奖励，在同一提示词的一组出图内做组内标准化（减均值除以波动，变成「比同组平均好多少」），再用强化学习算法 GRPO 更新生图模型。",
    "被训练的生图模型有 SimpleAR 式自回归模型（Phi3-3.8B、Qwen2.5-0.5B）；另用强化学习算法 DiffusionNFT 微调 Qwen-Image 与 FLUX。",
@@ -35,7 +35,7 @@
   "detail": "Eq.3：A_i = (R_i - mean_g) / std_g。Sec.3.4 另提出采样级动态筛选：每个提示词多出 N'=16 张图，选 4 张（高奖励优先 + 随机补足）参与更新。实现：8 张 A100，学习率 1e-5，batch 28，3 个 epoch（Sec.4.1）。"
  },
  "judge_agg": {
-  "summary": "判官（GPT-o4-mini）每条判据单独调用一次，判 0/1，十条等权平均（通过数 / 10），没有权重、没有取最小。",
+  "summary": "每条判据输出 1（完全满足）或 0（明显不满足），不带理由；十条通过比例取等权平均，作为一张出图的总分。",
   "points": [
    "判官 GPT-o4-mini 的输入是出图 + 原提示词 + 一条判据，只输出 1（完全满足）或 0（明显不满足），不解释。",
    "汇总：总分 = 各条通过比例（R = (1/M) * sum y_i，M=10），等权平均；再在同提示词的一组出图内做标准化。",
@@ -54,7 +54,7 @@
   "detail": "Failure case analysis 与 Fig.4：'it can assign incorrect scores—e.g., underestimating or overestimating object counts, particularly when the base model's generation quality is poor'（会错判数量，尤其在底模出图质量差时）。"
  },
  "quality_ctrl": {
-  "summary": "有：出题模型多轮合并再精选，并做了 100 条提示词 × 10 条判据的人工研究；判据与提示词一致率 98.1%，幻觉 0.95%，判官与人工一致 94.8%。",
+  "summary": "有：出题模型多轮合并再精选，并做了 100 条提示词的人工研究；清单与提示词一致率 98.1%，幻觉 0.95%，判官与人工一致 94.8%。",
   "points": [
    "写清单时：多轮询问、随机打乱类别顺序、合并去冗，再用精选提示词限定 10 条且禁止改写（'Do not invent or modify rubrics'）。",
    "人工研究：100 条提示词、1,000 条提示词-判据对，十位人工标注员。",
@@ -76,5 +76,32 @@
   "detail": "重要提醒：没有「同一判官下拿掉清单改回整体打分」的消融，所以不能直接回答「清单值不值」，只能说在同一 强化学习框架下它赢了 CLIPScore、HPSv2、UnifiedReward 这类单个分数的奖励。M、二值/连续、判官规模的消融在附录的 Table 1、2、3（与正文 Table 编号重复，容易混）。Table 1 数值取自 GenEval Overall 一列。"
  },
  "trains": "生图/编辑模型",
- "trains_note": "判官 o4-mini 不被训练，清单当奖励训生图模型"
+ "trains_note": "判官 o4-mini 不被训练，清单当奖励训生图模型",
+ "source_train": {
+  "summary": "训练生图模型时，清单由出题模型（GPT-o4-mini）写，只看提示词、不看任何出图；每条提示词一份，不是所有样本共用。",
+  "points": [
+   "出题模型从内置的 8 类判据里挑出与提示词相关的类别，写成具体判据，每次最多 10 条。",
+   "多次询问（随机打乱类别顺序）合并成候选池，再由 o4-mini 精选 10 条。",
+   "清单在训练前提前写好并存库，训练中不再现写。",
+   "这是文生图，没有原图；训练提示词来自 JourneyDB 与 Synthetic-1M 的 11,000 张图，由 GPT-o4-mini 重新写图片描述。"
+  ],
+  "detail": "Sec.3.2 与附录 A.1/A.2（Fig.1、Fig.2）。出题提示词原句：'identify the key rubrics that real users would use to evaluate the generated image. You should consider the rubric categories listed below only if they are relevant to the prompt'（找出真实用户评估该图会用的关键判据，下列类别仅在与提示词相关时考虑）。精选提示词：'select the ten most important and relevant evaluation criteria'。Sec.4.1：'we construct a training set of 11,000 images ... re-caption all images with GPT-o4-mini'。「提前写好并存库」为已抽取清单文件的概括，正文中该点的原句未在抽取文字里核到。"
+ },
+ "source_infer": {
+  "summary": "评测时仍用清单：出题模型照同样方式为测试提示词写清单，判官（GPT-o4-mini）按清单打分；训练完的生图模型出图时不看也不写清单。",
+  "points": [
+   "拿判官评测时，清单和训练时同一流程，只看提示词、每条提示词一份。",
+   "Best-of-N（出 N 张图，用判官挑最好的）也按清单得分挑图（Table 7）。",
+   "训练完的生图模型出图时，输入只有提示词，清单不参与。"
+  ]
+ },
+ "ck_input": {
+  "summary": "清单是出题模型（GPT-o4-mini）写的，打分的是判官（同为 o4-mini）：每条判据单独调用一次，每次看一张生成图，加原提示词和这一条判据，只答 0 或 1。",
+  "points": [
+   "图：一张生成图；文生图任务，没有原图、参考图、差异图或放大图。",
+   "文本：原生成提示词、一条判据的名称和描述；清单是一条一条问的，每次不带别的判据，也不带打分标准或示例。",
+   "出题那一步不看任何图：出题模型只读提示词，加内置的 8 类判据说明，写出候选清单。",
+   "被训练的生图模型出图时完全不看清单，清单只在训练时判官打分用。"
+  ]
+ }
 }

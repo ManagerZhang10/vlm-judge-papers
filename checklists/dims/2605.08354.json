@@ -14,7 +14,7 @@
   "detail": "原文 §3.2：\"an VLM is prompted to produce a detailed natural language rubric ri that explains why y+ is preferred over y−\"（让 VLM 写出解释为何胜者更优的 rubric）。\"We therefore prompt an LLM to consolidate DR into a single, hierarchically organized rubric ... directly reused as a system-prompt component for the judge ... removing the need for per-instance rubric regeneration at deployment.\" 附录 A.3：guide 变体用来自各基准训练集 held-out 子集的 (prompt, 胜图, 负图, 偏好理由) 作 in-context 示例，不微调。原文未明确写出「归并步骤用哪个具体模型」，也未明确强化学习训练（RPO）时清单由哪家生成、哪家当判官的对应关系（Fig.2 以 Qwen/GPT-5/Gemini 三个 ARR 变体表示）。"
  },
  "dims": {
-  "summary": "归并后的编辑清单约 10 个主题、每个主题 4 条，共约 40 条，以非编辑区保持和画质瑕疵为主，美感和文字各占一两个主题，没有单独的「指令遵循」主题。",
+  "summary": "归并后的编辑清单约 10 个主题、共约 40 条，以非编辑区保持和画质瑕疵为主，没有单独的「指令遵循」主题。",
   "points": [
    "非编辑区保持/可控：约 3 个主题（建筑结构保真、背景与上下文完整、微细节完整）≈12 条。",
    "画质瑕疵/真实感：约 4 个主题（材质完整、主体物体后期真实感、AI/编辑伪影消除、光照物理合理）≈16 条。",
@@ -24,24 +24,20 @@
   "detail": "Fig.9 编辑 rubric 样例（Gemini 3.1 Pro）共 10 个 Theme：Fidelity of Built Structures After Editing；Physically Plausible Illumination Adjustments；Material Integrity During Editing；Realism of Subjects and Objects Post-Edit；Cohesion and Aesthetic Integrity；Elimination of AI and Editing Artifacts；Background and Context Integrity；Clarity of Edited Text Elements；Harmonized Color Adjustments；Micro-Detail Integrity in Editing，每个 4 条 Tip。附录 B 称结构按语义层级分三层：粗（整体对齐）/中（组成属性）/细（局部细节与编辑精度）。以上到统一分类的映射是人工归类，不是原文标签。T2I 样例同为 10×4。"
  },
  "usage": {
-  "summary": "判官（Qwen3-VL-8B / GPT-5 / Gemini 3.1 Pro，冻结不训练）把整份清单当 system prompt，对两张图做比较；训练生图/编辑模型时，判官的胜负直接当奖励。清单最终训练的是生图/编辑模型（FLUX.1-dev、Qwen-Image-Edit-2509）。",
+  "summary": "在强化学习里当奖励训生图/编辑模型：判官（冻结，不训练）按清单比较同一提示词的两张出图，胜负变成奖励。也用于评测判官的偏好准确率。",
   "points": [
-   "拿判官评测时：整份清单放进判官的 system prompt，判官不给示例（零样本）、一次看两张图比较（成对）。",
-   "训练生图/编辑模型时（判官当奖励）：冻结的判官对同一提示词出的 2 张图做比较，胜者得 +λ、负者得 −γ，作为奖励；用 RPO（类 GRPO 的强化学习算法）训练 FLUX.1-dev 与 Qwen-Image-Edit-2509。",
-   "判官始终是冻结的外部大模型，没有被训练，也没有蒸馏；清单不是由判官自己写的。",
-   "清单只在训练前由出题模型写一次，不在每个样本上重做；训好的生图/编辑模型出图时不看清单（原文未明确写出，此为按流程推断）。"
-  ],
-  "detail": "原文 §3.3：\"evaluates them in one call to the frozen rubric judge using the cached Rstructured\"；奖励式 (11)：r = +λ 若判官偏好 y，否则 −γ。优势（比平均好多少）均匀分摊到所有去噪时间步。超参见 Table 3（编辑：lr 1e-5、batch 16、每 prompt 2 个候选、LoRA rank 32、Clip 0.2）。论文称冻结 VLM 判官加显式 rubric 有助于缓解奖励 hacking（原文论断，未见专门实验）。"
+   "训练生图/编辑模型时（判官当奖励）：胜者 +λ、负者 −γ，用 RPO（强化学习算法）训练 FLUX.1-dev 与 Qwen-Image-Edit-2509。",
+   "拿判官评测时：整份清单放进判官的 system prompt，不给示例（零样本）、一次看两张图比较（成对）。",
+   "判官是冻结的外部大模型，没有被训练，清单也不是判官自己写的；训好的生图/编辑模型出图时不看清单（原文未明确写出，按流程推断）。"
+  ]
  },
  "judge_agg": {
-  "summary": "判官每次只做两图成对比较、不许平局，不逐条打分也不加权：读完整份清单后直接给整体胜负。当奖励时，胜负变成一个固定常数。",
+  "summary": "清单本身不逐条输出：判官读完整份清单后，对两张图直接给出整体胜负（1、2 排名加一段理由），不许平局。汇总规则：不逐条打分、不加权，当奖励时胜者得固定正常数 +λ，负者得 −γ。",
   "points": [
-   "判官输入：原图 + 图1 + 图2 + caption + 清单，输出 JSON {rank:[r1,r2], reason}，rank 必须是 1 和 2。",
-   "清单里每条只是一句检查提示（Tip），没有分值和权重，也没有逐条判是/否再汇总的公式。",
-   "奖励：胜者 +λ，负者 −γ（固定常数）；论文还提到多轴奖励合并时，噪声大的那一轴会被平均稀释，但原文未给出逐轴加权公式。",
-   "提示词里提醒判官「不要让图像顺序影响判断」；评测时正反两种顺序都测。"
-  ],
-  "detail": "Fig.8/10 的系统提示：\"The two rank values must be different --- ties are not allowed.\"（两个 rank 必须不同，不许平局）。评测指标为 forward 与 reverse 两种顺序准确率的平均（附录 A.2），gap Δ=正向准确率−反向准确率，用来量化位置偏差。"
+   "清单每条只是一句检查提示，没有分值和权重，也没有逐条判是/否再汇总的公式。",
+   "判官输出 JSON：rank 为 1 和 2，外加整体 reason。",
+   "提示词要求不让图像顺序影响判断，评测时正反两种顺序都测。"
+  ]
  },
  "grounding": {
   "summary": "没有。清单是自然语言检查要点，不指区域；判官只输出一段整体 reason。",
@@ -53,7 +49,7 @@
   "detail": "原文未见任何 bbox、区域标注或逐条证据字段。附录 B.1.1 的生成提示含 \"Avoid holistic or comparative language that presupposes knowledge of both outputs\"，让每条 rubric 可独立使用。"
  },
  "quality_ctrl": {
-  "summary": "有：写完清单后会验证、精修、不过就丢弃，并报告了通过率；没有人工复核清单，也没报告最终清单本身的准确率。",
+  "summary": "有：清单写完后会验证、精修、不过就丢弃，约 87% 不经精修就通过；没有人工复核，也没报告最终清单的准确率。",
   "points": [
    "验证：另起一次冻结大模型调用，检查按该清单能否复现原人工偏好；不能就最多精修 5 轮，仍不行丢弃。",
    "报告：约 87% 的初始清单不经精修就通过，最终被丢弃的不足 4%。",
@@ -75,5 +71,31 @@
   "detail": "所有数字来自原文 Table 1/2/5/6/7（含附录 Table 10 的 ±std）。需注意：Table 1 的「w/o ARR」基线是直接让大模型判，不是「同一判官用不同清单」；Table 7 的 K 消融在 HPDv3（T2I）而非编辑任务上做；guide 变体用了人工偏好样例，增益主要来自它而非零样本清单（Δ 27.8 到 31.6 对 8.9 到 10.3）。"
  },
  "trains": "生图/编辑模型",
- "trains_note": "判官冻结不训练；清单当提示词，判官胜负当奖励训 FLUX/Qwen-Image-Edit"
+ "trains_note": "判官冻结不训练；清单当提示词，判官胜负当奖励训 FLUX/Qwen-Image-Edit",
+ "source_train": {
+  "summary": "训练生图/编辑模型前，出题模型（Qwen3-VL-8B、GPT-5、Gemini 3.1 Pro 三选一）看人工偏好对，反推并验证后归并出一份清单，所有样本共用。判官（冻结，不被训练）不写清单，只按这份清单比较两张图。",
+  "points": [
+   "出题模型同时看提示词和人工标了胜负的两张图（编辑任务另看原图），写出「为什么胜图更好」的候选清单。",
+   "另起一次调用，让冻结的大模型检查按清单能否复现原人工偏好；不能就最多精修 5 轮，仍不行就丢弃。",
+   "通过的清单归并成一份层级清单存库，训练生图/编辑模型（判官当奖励）时直接复用，不逐样本重写。"
+  ]
+ },
+ "source_infer": {
+  "summary": "评测时用的仍是训练前写好存库的同一份全局清单，作者没有为每个样本现写；整份清单放进判官的 system prompt。",
+  "points": [
+   "判官的输入是原图、两张出图、caption 和整份清单。",
+   "判官自己不写清单，清单由出题模型提前写好。",
+   "另有 ARR w/ guide 变体：写清单时在提示词里放一组固定的人工偏好样例让出题模型照着写（不微调）。"
+  ]
+ },
+ "ck_input": {
+  "summary": "拿清单打分的是一个冻结的判官大模型；一次调用同时看原图和两张候选出图，再加提示词，整份清单放在 system prompt 里，不逐条问。",
+  "points": [
+   "图：编辑任务给原图（Image BASE）+ 候选图 1 + 候选图 2，共三张；没有参考图、差异图或放大图。",
+   "文本：编辑任务的提示词（caption）+ 整份层级清单（system prompt 的一部分，每条只是一句检查提示，没有分值、示例）。",
+   "输出：整体胜负 JSON {rank:[1,2], reason}，不逐条回答。",
+   "训练生图/编辑模型时，判官的输入形式与评测相同，只是胜负被换成奖励；判官自己不被训练。"
+  ],
+  "detail": "依据 data 里的 judge_format：输入原图 Image BASE + Image 1 + Image 2 + caption + rubrics。另外，生成清单阶段的出题模型输入不同：看输入提示词和胜/负两张图（编辑任务另看原图），属于清单来源，不是打分输入。"
+ }
 }

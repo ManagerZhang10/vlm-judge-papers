@@ -14,7 +14,7 @@
   "detail": "原文 Sec 3.2: \"for each editing condition h, we use Gemini-3.0-Flash to generate a variable-length checklist C = {cj}, without access to any candidate result ... The same checklist C is shared across all candidates under the same editing condition\"（不看候选、同条件共享）。PQ: \"we adopt a fixed rubric shared across all samples and assess PQ directly from the edited image without reference to the source image\"。结论 Sec 5: 训好的判官（论文称学生）\"requires neither checklist inputs nor explicit reasoning at inference time\"。生成提示词见附录 E.1（Checklist Construction Template）：先描述原图可见元素，再拆解指令的增/删/改，再拆成可独立验证的条目。"
  },
  "dims": {
-  "summary": "清单只覆盖三类：指令遵循（IF）、被编辑物体的属性保持（AP）、其余内容保持（CP）；画质（PQ）单独用固定评分说明，没有美感维度。",
+  "summary": "清单只覆盖三类：指令遵循（IF）、被编辑物体的属性保持（AP）、其余内容保持（CP）。画质（PQ）用固定评分说明，没有美感维度。",
   "points": [
    "IF（指令遵循）：对涉及的物体具体做了什么编辑，每个操作拆成一条原子项。",
    "AP（被编辑物体的属性保持，如身份、面部特征）：属于「可控/保持」一类。",
@@ -25,26 +25,23 @@
   "detail": "Sec 3.1: SC 含 IF/AP/CP 三维，PQ 度量整体视觉质量，四个分数都在 0–9 离散量表。映射到统一分类：指令遵循=IF；非编辑区保持=AP+CP；画质瑕疵=PQ；美感=无；其他=无。总条数以示例为准，原文未给出全数据集平均条数。"
  },
  "usage": {
-  "summary": "清单只在训练判官时用：Gemini-3.0-Flash 先按清单逐条判，再把清单、逐条结论和理由当作「额外答案」，教被训练的判官在拿不到这些的情况下直接打出同样的四个分（自蒸馏）。训好的判官打分时不看也不写清单，之后拿去给编辑模型当奖励；清单最终训练的是判官。",
+  "summary": "拿清单训判官，训好的判官之后还当奖励训编辑模型。做法是：Gemini-3.0-Flash 按清单逐条判，清单、逐条结论和理由当作额外答案，教被训练的判官在拿不到这些时直接打出同样的四个分（自蒸馏）。",
   "points": [
-   "训练判官时：Gemini-3.0-Flash 按清单打分，得到标准分 g、逐条结论 J、理由 A；清单+J+A 只给「参考答案版」的判官看（论文称老师，就是同一个模型多看了这些额外答案）。",
-   "第一阶段，监督微调（SFT，10K 条）：混合两种格式，一种直接出四分，一种给定清单后输出逐条结论+理由+分数。",
-   "第二阶段 CR-OPSD（自蒸馏，全部 40K 条）：参考答案版判官带着额外答案打分，被训练的判官（论文称学生）看不到额外答案，在自己生成的输出上只模仿对方最有把握的前 K 个分数选项（top-K 蒸馏）。",
-   "判官打分时：只输入指令、原图、出图，不写清单、不做推理，约 10 个输出 token 给出四个分数的概率分布，取期望值作为分数。",
-   "训练编辑模型时（判官当奖励）：用这个分数通过 DiffusionNFT（强化学习算法）训练编辑模型。对照：把清单直接放进提示词喂给未训练的模型（Fig.5），但这不是最终方案。"
-  ],
-  "detail": "Sec 3.3: \"CR-OPSD builds on OPSD by using the structured evidence z = (C, J, A) as privileged information and introducing reliability-aware weighting to reduce the influence of inaccurate teacher predictions\"（z 即训练时才给判官看的额外答案，评测时拿不到）。奖励用 R = R_SC^λ × S_PQ^(1-λ)，经 DiffusionNFT 训练编辑模型（Table 2）。注意消融显示参考答案版判官不应再看到真值分数 g（Table 3a）。"
+   "第一阶段，监督微调（SFT，10K 条）：混合两种格式，一种直接出四分，一种给定清单后输出逐条结论、理由和分数。",
+   "第二阶段 CR-OPSD（自蒸馏，全部 40K 条）：带着额外答案打分的同一个判官，教不带额外答案的被训练判官，只模仿最有把握的前 K 个分数选项（top-K 蒸馏）。",
+   "训练编辑模型时（判官当奖励）：判官给出的分数通过 DiffusionNFT（强化学习算法）更新编辑模型。",
+   "清单最终训练的是判官；判官打分时不看也不写清单。"
+  ]
  },
  "judge_agg": {
-  "summary": "逐条核验清单后，再给出 4 个 0-9 分；总分是 IF/AP/CP 三项加权和，再与画质 PQ 做加权几何平均。",
+  "summary": "每条清单项由 Gemini-3.0-Flash 判通过或不通过并写理由；最后汇总成 IF、AP、CP、PQ 四个 0-9 分，再合成一个总奖励。汇总规则：IF/AP/CP 按 0.4/0.35/0.25 加权得到 SC，再与 PQ 以 0.8/0.2 做加权几何平均。",
   "points": [
-   "逐条：Gemini-3.0-Flash 对每条清单项给通过/不通过类判定并写理由（Fig.2 里为 Observation Match + Pass/Fail）。",
-   "维度分：IF、AP、CP、PQ 各为 0-9 整数分；SC（指令符合度，即 IF/AP/CP 合计）总分另给一位小数。",
-   "SC 总分 R_SC = 0.4·IF + 0.35·AP + 0.25·CP；总奖励 R = R_SC^0.8 · S_PQ^0.2。",
-   "训好的判官输出每个维度各分数档的概率，用概率取期望（Eq.8）得到连续分，而不是只取概率最高的一档。",
-   "Gemini 的判官模板里有「IF<=3 时总分上限 4」的硬约束（见提示词）。"
-  ],
-  "detail": "Sec 4.1: \"the IF/AP/CP weights are set to (0.4, 0.35, 0.25), with SC/PQ exponents of 0.8/0.2\"。Eq.1 为加权几何平均。Eq.8: 对 0–9 分数 token 的概率重新归一化后求期望，「preserves uncertainty over the ordered score space」。逐条判决格式和 IF<=3 约束来自附录 E.2 judge 模板及 Fig.2 的抽取；原文正文未单列每条是二值还是多档，示例只见 Pass/Fail。"
+   "逐条输出：通过或不通过加理由（Fig.2 里为 Observation Match + Pass/Fail）；原文未单列是否有多档。",
+   "维度分：IF（指令遵循）、AP（被编辑物体的属性保持）、CP（其余内容保持）、PQ（画质）各为 0-9 整数分。",
+   "总奖励 R = R_SC^0.8 · S_PQ^0.2，其中 R_SC = 0.4·IF + 0.35·AP + 0.25·CP。",
+   "训好的判官输出各分数档的概率，用概率取期望得到连续分，而不是只取概率最高的一档。",
+   "不是两张图比胜负，是每张出图单独打分。"
+  ]
  },
  "grounding": {
   "summary": "有。每条清单项带物体名、位置和 bbox_2d 框；Gemini-3.0-Flash 的逐条判决还要写观察到的内容作为证据。",
@@ -57,7 +54,7 @@
   "detail": "附录 E.1 规则 4 BBox Localization: \"Each checklist item must include bbox_2d ... For an IF item involving a newly added object that does not exist in the reference image, set bbox_2d to the expected generation region; if the expected region cannot be determined, set it to null.\" 规则 1 要求每条都落在原图可见内容或指令之上（Groundedness），规则 5 要求自检 bbox 与实际位置一致。原文未说判官是否被喂框的裁剪图，只见 bbox 存在于清单里。"
  },
  "quality_ctrl": {
-  "summary": "清单本身没有人工复核，也没报准确率，只靠提示词约束；标注分数靠人类偏好过滤，训练判官时再按可靠度降低错误答案的影响。",
+  "summary": "清单本身没有人工复核，也没报准确率，只靠提示词约束。标注分数用人工偏好过滤，训练判官时再按可靠度降低错误答案的影响。",
   "points": [
    "写清单的提示词内置 Groundedness、Atomicity、Self-Check 三条规则（只能写在原图或指令里看得到的东西）。",
    "原文未报告清单本身的准确率，也未提及人工复核清单或去重。",
@@ -78,5 +75,31 @@
   "detail": "Sec 4.3 原文: \"CheckDistill reaches 72.30% with about 10 output tokens ... Compared with the approximately 700-token SFT reasoning configuration, CheckDistill achieves higher accuracy with approximately 1/70 of the output tokens\"。下游 Table 2 为用该奖励训练编辑模型的结果，原文未与无清单奖励单独对照的数字在此摘出。注意：原文没有「同一个判官自蒸馏时完全不给清单、只给分数」的纯消融；Table 3a 只在额外答案的构成之间比较，最接近的是 Fig.5 的输入/输出扩展对比。"
  },
  "trains": "判官→再当奖励训生成模型",
- "trains_note": "自蒸馏训小判官，再当 DiffusionNFT 奖励训编辑模型"
+ "trains_note": "自蒸馏训小判官，再当 DiffusionNFT 奖励训编辑模型",
+ "source_train": {
+  "summary": "训练判官时，大模型标注员（Gemini-3.0-Flash）只看原图和指令，为每个编辑条件写一份清单，不看任何出图；同一条件下的所有出图共用这份清单。画质（PQ）不用清单，作者人工写死一份评分说明，所有样本共用。",
+  "points": [
+   "清单由 Gemini-3.0-Flash 写，条数不固定，写的时候看不到任何候选出图。",
+   "写好清单后，Gemini-3.0-Flash 再看出图，逐条核验得到逐条结论和理由，并给出四个分数。",
+   "这份清单、逐条结论和理由只在训练判官时用，被训练的判官（Qwen3.5-9B）看不到它们。",
+   "画质 PQ：作者人工写死一份评分说明，所有样本共用，只看出图、不看原图。"
+  ]
+ },
+ "source_infer": {
+  "summary": "判官打分时不用清单：被训练的判官只输入指令、原图和出图，直接输出 IF、AP、CP、PQ 四个分数。",
+  "points": [
+   "判官不写清单，也不做推理，约 10 个输出 token 就给出四个分数。",
+   "拿判官训练编辑模型时（判官当奖励），同样不用清单，只用判官给出的分数。",
+   "清单只在对照实验里直接放进提示词喂给未训练的模型（Fig.5），不是最终方案。"
+  ]
+ },
+ "ck_input": {
+  "summary": "训练时和打分时输入不同。训练判官时，Gemini-3.0-Flash 看原图、指令、出图和清单逐条判；训好的判官（Qwen3.5-9B）打分时只看指令、原图和出图，不看清单。",
+  "points": [
+   "训练时（Gemini-3.0-Flash 当标注员）：先只看原图+指令写一份清单（含物体名、位置、bbox_2d 框，多参考图时带 ref_image），再看出图，一次给全部清单项，逐条写理由和 Pass/Fail，并给 IF/AP/CP 三个分；画质 PQ 单独给，只看出图，用人工写死的统一评分说明。",
+   "训练时（被训练的 Qwen3.5-9B）：输入是指令+原图+出图（单张出图打分），看不到清单、逐条结论和理由；这些只在另一份同模型的教师打分里出现，用来教它直接给四个分。SFT 阶段另有一种格式是给定清单后输出逐条结论。",
+   "打分时（用来给编辑模型当奖励）：判官只输入指令、原图和出图各一张，直接输出 [IF, AP, CP, PQ] 四个分，约 10 个输出 token；不带差异图、放大图或框的裁剪图（原文未给出是否喂框裁剪图）。",
+   "对照实验（Fig.5）：把清单直接放进提示词喂给未训练的模型，不是最终方案。"
+  ]
+ }
 }

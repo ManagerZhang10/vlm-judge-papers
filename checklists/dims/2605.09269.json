@@ -14,7 +14,7 @@
   "detail": "原文 3.2：'the 出题模型（论文称 出题模型） generates a checklist c ~ pi_theta(. | x)... identifying exactly where the two candidate responses fundamentally disagree. We prompt the model to output a strictly neutral, evidence-seeking checklist without expressing a preference for either candidate. A post-generation filtering step is applied to further enforces this impartiality.'（出题模型 输出严格中立的核查清单，生成后另有过滤步骤保证中立。）4.1：'we randomly sample 30K instances from the RLAIF-V dataset'。出题模型的提示词 规定写 2-4 条编号检查（附录 A.6）。过滤步骤的具体规则原文未给出。"
  },
  "dims": {
-  "summary": "清单只核查两条回答说的图上内容对不对（颜色、数量、位置、有无物体），属于指令/事实遵循一类，没有保持、画质、美感维度。",
+  "summary": "清单只核查两条回答说的图上内容对不对（颜色、数量、位置、有无物体），属指令/事实遵循一类；没有保持、画质、美感维度。",
   "points": [
    "对应到修图评测：基本都属于「指令遵循/事实一致性」（对图里内容的事实性核查）；非编辑区保持、画质瑕疵、美感：原文无。",
    "每份清单 2-4 条，每条只验一个具体事实/关系/约束，常带 'not X' 对照（如 'checkered umbrella, not just any umbrella'）。",
@@ -24,23 +24,21 @@
   "detail": "原文给出的例子：'Is the woman holding a checkered umbrella, not just any umbrella?'、'Is there no visible car traffic on the street...'、'Does the tissue box have a green exterior or cover?'。出题模型 描述为 'concrete visual attributes, object counts, spatial relations, or hallucinated claims'。任务是多模态奖励模型评测（VL-RewardBench：General/Hallucination/Reasoning），不涉及图像编辑。"
  },
  "usage": {
-  "summary": "清单由判官自己用于打分：先写清单、再逐条核查、输出哪条回答更好；训练判官时，清单的帮助大小还被当作强化学习的奖励。最终训练的只有判官，不训练生图/编辑模型。",
+  "summary": "拿清单训判官：判官自己写清单、自己按清单逐条核查并选出更好的回答；训练时清单让判断变对了多少，直接当强化学习的奖励。不训练生图/编辑模型。",
   "points": [
-   "判官打分时：同一个模型自己写清单，再按清单逐条核查并给出 Winner；写清单和核查两步都由它一个模型完成。",
-   "训练判官时（强化学习）：写清单的奖励 = 有清单时判对 − 无清单时判对（R_plan = I(zi=z*) − I(z0=z*)），即清单让判断变对了多少。",
+   "判官打分时：同一个判官先写清单，再逐条核查并输出 Winner。",
+   "训练判官时：写清单的奖励 = 有清单时判对 − 无清单时判对，即清单让判断变对了多少。",
    "核查步骤的奖励 = 判对 + λ·max(0, 有清单判对 − 无清单判对)，λ=0.4。",
-   "算奖励用的是廉价 probe prompt（不展开推理的快速判决）；写清单和核查的优势（比同组平均好多少）分开算，再合成一个联合 GRPO（强化学习算法）损失。",
-   "基于 EasyR1，每个提示词 N=5 份清单、M=5 条核查输出。"
+   "算奖励用快速判决（不展开推理）；写清单和核查的优势分开算，再合成一个联合 GRPO（强化学习算法）损失；基于 EasyR1，N=5、M=5。"
   ],
   "detail": "原文 3.3：'a checklist receives +1 reward if it flips an incorrect no-rubric baseline verdict to correct, -1 if it misleads the verifier into an error, and 0 otherwise.'（把错判翻对 +1，带偏成错 -1，否则 0。）'The 核查步骤 is instructed to treat the checklist as a shortlist of checks to execute, ignoring any checks that are hallucinated or contradicted by the image.'（无关、幻觉或与图矛盾的条目可忽略。）训练只依赖偏好标签 z*，原文未提蒸馏。"
  },
  "judge_agg": {
-  "summary": "判官对每条写证据并标 Favors A/B/Neither，最后写一句话汇总并强制二选一；没有加权公式。",
+  "summary": "每条清单输出一段证据加「偏向 A / 偏向 B / 都不偏」；最后汇总成两条回答的二选一胜负，没有数值公式。",
   "points": [
-   "单条判法：判官对每条写 Analysis（证据 + 'Favors: A/B/Neither'）。",
-   "汇总：判官在 Justification 里综合各条 Favors，最后输出 Winner: [[A]] 或 [[B]]；原文未给数值聚合公式。",
-   "形式是成对（一次看两条回答比较）强制二选一，没有平局选项，不是分档或打分。",
-   "清单条目是中立的是否类问句，不含权重字段。"
+   "每条：判官写 Analysis（对图的证据）并标 Favors: A/B/Neither，不带分数。",
+   "汇总规则：判官在 Justification 里综合各条结论，输出 Winner: [[A]] 或 [[B]]，强制二选一、无平局。",
+   "原文未给数值聚合公式，清单条目没有权重。"
   ],
   "detail": "Fig3 样例输出：'Analysis: 1. ... Favors: Neither. 2. ... Favors: B. Justification: Response B is more accurate... Therefore, B is better. Winner: [[B]]'。此处 Neither 条目不计入，由模型自行综合。"
  },
@@ -54,7 +52,7 @@
   "detail": "Fig3：'Response A says \"cars driving on the road\", contradicted.'（引用回答原话并与图对照。）清单中位置信息只在问句文字里，如 'Is there a tissue box visible on the countertop in the lower-left corner of the image?'。"
  },
  "quality_ctrl": {
-  "summary": "清单质量不靠人审，靠训练判官时的奖励自动筛：能把错判翻对的清单加分，带偏的扣分；没有单独报清单本身的准确率。",
+  "summary": "清单质量不靠人审，靠训练判官时的奖励自动筛：把错判翻对的清单加分，带偏的扣分；没有单独报清单本身的准确率。",
   "points": [
    "训练判官时的质量控制：写清单的奖励 = 清单让判决变对的净增益，天然惩罚误导性清单。",
    "中立性靠提示词要求 + 生成后过滤（细节原文未给出）。",
@@ -77,5 +75,31 @@
   "detail": "Table 1：Qwen3-VL-8B Instruct 基座 Overall 61.3，+No rubric 72.0，+DeltaRubric 80.1（Macro 54.2/63.4/73.5）；4B 基座 54.9，No rubric 73.2，DeltaRubric 77.5。Table 4：奖励用绝对准确率 Overall 77.6，用相对增益 80.1。Table 6（text-only RewardBench）8B：基座 81.4、无清单 81.9、DeltaRubric 84.6。注意：Table 1 与 Table 5 的无清单行数值略有出入（73.2 对 72.8，72.0 对 72.1），原文未解释。固定清单为通用 5 条（附录 Static Rubrics），无清单对比用同一 RL 微调。"
  },
  "trains": "判官",
- "trains_note": "同一模型自写清单自核查，强化学习联合训，不训生成模型"
+ "trains_note": "同一模型自写清单自核查，强化学习联合训，不训生成模型",
+ "source_train": {
+  "summary": "训练判官时，清单由被训练的判官（Qwen3-VL-4B/8B Instruct）自己写，没有人工或闭源模型出题；它看图、问题和两条候选回答，每个样本单独写一份。",
+  "points": [
+   "每个提示词写 N=5 份候选清单，靠强化学习的奖励逐步写得更好。",
+   "清单要求中立、不偏向任一回答，生成后还有一步过滤（具体规则原文未给出）。",
+   "训练数据：从 RLAIF-V 随机抽 30K 条（图、问题、两条回答、偏好标签），已与评测集去污染。"
+  ]
+ },
+ "source_infer": {
+  "summary": "判官打分时仍有清单：还是同一个判官先看图和两条回答，为每个样本现写一份 2-4 条的清单，再自己逐条核查；没有人工写死的共用清单。",
+  "points": [
+   "写清单和核查两步由同一个模型完成，不调用闭源模型。",
+   "清单针对两条回答的分歧点，不是针对生成图。",
+   "对照基线「固定清单」是作者人工写死的 5 条通用问题，所有样本共用。"
+  ]
+ },
+ "ck_input": {
+  "summary": "同一个 Qwen3-VL 判官（4B/8B）分两次调用：第一次只看图和两条回答来写清单，第二次再加上清单逐条核查；清单是逐样本一次给全。",
+  "points": [
+   "图：只有一张图（被问问题的那张图）；不是编辑评测，没有原图/出图之分，也没有参考图、差异图。",
+   "文本：问题 + 两条候选回答（A、B）；第二次调用再加上第一次写出的 2-4 条清单，清单一次全给。",
+   "第一次调用（写清单）输入 x=(图, 问题, 回答A, 回答B)；第二次（核查）输入是 x 加清单，输出逐条证据和 Favors，最后 Winner。",
+   "训练时为了算奖励，还要另做一次「不带清单」的快速判决作对照；推理时只有上面两次调用。"
+  ],
+  "detail": "来自 data 的 judge_format、aggregate：Planner 与 Verifier 是同一个模型的两个角色。清单被要求中立、不点名 Response A/B；核查步骤可忽略无关或与图矛盾的条目。"
+ }
 }

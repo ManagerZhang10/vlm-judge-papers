@@ -23,22 +23,21 @@
   "detail": "16维定义见 Appendix A.2，如 D9 'Low-level perceptual quality, temporal consistency, and absence of digital artifacts'。每维的tips是随prompt变的执行要点，theme数量固定。"
  },
  "usage": {
-  "summary": "同一个 Qwen2.5-VL-7B 先写清单、再按清单给视频打分；训练完的它拿去给 Wan-2.2 视频生成模型当奖励。清单最终训练的是判官，判官之后再用来训生成模型。",
+  "summary": "先拿清单训判官，再把训好的判官当奖励去训视频生成模型。训练判官时，出题和打分两个角色共用同一个 Qwen2.5-VL-7B，用强化学习算法 GRPO 一起更新；之后用该判官对 Wan-2.2-A14B 做 GRPO（Visual Quality），判官打分作为视频生成模型的奖励。",
   "points": [
-   "训练判官时：偏好奖励 sigmoid(S(yw)-S(yl)) + 格式奖励 + 人工分差校准损失，用强化学习算法 GRPO 同时更新出题和打分两个角色（第2阶段出题用 R2，打分只吃校准损失）。",
-   "判官打分时：同一个模型先写清单，再把清单（theme+tips）放进打分提示词，逐主题给分。",
-   "训练视频生成模型时（判官当奖励）：用该判官对 Wan-2.2-A14B 做 GRPO（Visual Quality）。",
+   "训练判官时：奖励含成对偏好奖励（人工选的更好那条分数应更高）、格式奖励和人工分差校准损失。",
+   "判官打分时：同一个模型先写清单，再按清单逐主题打分。",
+   "训练视频生成模型时（判官当奖励）：Wan-2.2-A14B，只做 Visual Quality 维度。",
    "也直接用于零样本 pointwise（一次看一条视频打分）评测。"
-  ],
-  "detail": "原文：第1阶段用固定种子清单更新共享模型的打分角色；第2阶段训出题角色。'The generator and scorer share the same backbone and are distinguished by role-specific prompts'。Gemini只在训练前造种子清单时用，训练完的判官打分时不再调用。"
+  ]
  },
  "judge_agg": {
-  "summary": "判官对每个主题打1–5分，取这5档的概率算期望分，再按权重加成连续总分；一次看一条视频（pointwise）。",
+  "summary": "清单的每个主题输出一个 1–5 分（取五档概率算期望，不带理由），最后按权重加成一个连续总分；一次只看一条视频。",
   "points": [
-   "每个主题：读 '1'~'5' 五个评分 token 的概率（soft-logits，即用概率取期望分，而不是只取一个数），得到期望分 c_k。",
-   "总分 S = 各主题期望分按权重加和，权重由出题部分给出。",
-   "训练信号是成对偏好，打分时只看单条视频，避免成对比较的位置偏差(A.1.6)。",
-   "Gemini 等闭源模型只能给文本小数，打分后平局很多（V4 里 2/3 的对平局）。"
+   "每个主题：读 1~5 五个评分 token 的概率，用概率取期望分，而不是只取一个整数。",
+   "总分 = 各主题期望分乘以权重后相加，权重由出题角色给出。",
+   "训练时用成对偏好，打分时只看单条视频，避免成对比较的位置偏差。",
+   "闭源模型只能给文本小数，平局较多。"
   ],
   "detail": "公式(2)(3)：S = sum w_k * c_k。原文发现自然语言打分会塌缩到高分段，soft-logits 才能拉开分数（V2→V3 标准差 0.258→0.471）。"
  },
@@ -73,5 +72,32 @@
   "detail": "原文：'Under the same 480-pair budget, direct rubric-free pointwise training (e) improves only slightly over its zero-shot counterpart (d) and remains well below Full RGPO'。注意(c)(b)(a)分别对比层级tips、动态清单、预热，不是单独的有无清单对比；有无清单的干净对比在Table 4/5。"
  },
  "trains": "判官→再当奖励训生成模型",
- "trains_note": "联训出题+打分；训好后当奖励训 Wan-2.2 视频模型"
+ "trains_note": "联训出题+打分；训好后当奖励训 Wan-2.2 视频模型",
+ "source_train": {
+  "summary": "训练判官前，出题模型（Gemini-3.1-Pro）先写好每个评价维度的种子清单；训练判官时，被训练的 Qwen2.5-VL-7B 自己为每条提示词写清单，只看提示词、不看视频。",
+  "points": [
+   "训练前：出题模型（Gemini-3.1-Pro）对每个维度的 30 对偏好对（同一提示词下两条视频，人工标了哪条更好）写清单，此时看提示词和两条视频，必须能复现人工的选择才收下。",
+   "种子清单经去重、压缩到每个维度 5 条，每个维度一份固定的种子清单，所有样本共用。",
+   "训练判官时：同一个 Qwen2.5-VL-7B 扮演出题角色，只看（维度, 提示词），每个样本现写一份动态清单，奖励是和种子清单主题的相似度加偏好奖励。"
+  ],
+  "detail": "原文：'the generator takes only the query q as input without seeing the video y. This decoupling prevents the generator from producing biased, video-dependent rubrics'（出题部分只看查询、不看视频，避免清单随视频好坏偏松或偏严）。出处 §4.1 Module 1、§4.2 Seed Rubric Self-Evolving。每次生成5个theme、各至少2条tips。"
+ },
+ "source_infer": {
+  "summary": "推理时有清单：同一个 Qwen2.5-VL-7B 打分前先为每个样本现写一份，只看（维度, 提示词），不看视频；不再调用 Gemini。",
+  "points": [
+   "每次生成 5 个主题，每个主题至少 2 条执行提示，权重和为 1。",
+   "清单逐样本生成，不存全局清单。",
+   "写完后，同一个模型把清单放进打分提示词，逐主题给视频打分。"
+  ]
+ },
+ "ck_input": {
+  "summary": "清单只靠文字生成，写清单和打分都不用看视频、也不用看别的图；打分时判官（Qwen2.5-VL-7B）一次看一条视频，整份 5 个主题的清单一次性给全。",
+  "points": [
+   "写清单：出题模型（训练判官时和判官是同一个 Qwen2.5-VL-7B）输入 = 评价维度 + 任务描述 + 视频文字描述（caption），不看视频，一次写出 5 个主题。",
+   "打分：判官输入 = 评价维度 + caption + 整份清单文本（每个主题带权重和观察要点 tips）+ 单条视频，一次调用给 5 个主题各打 1–5 分；单条视频逐个打，不是两条比较，没有参考图或差异图。",
+   "训练前写种子清单：出题模型 Gemini-3.1-Pro 看目标维度、生成提示词、两条视频和人工分数，这比打分时多了视频对和人工分数。",
+   "视频具体怎么喂（抽几帧、多大）原文未给出。"
+  ],
+  "detail": "原文 A.4.1 打分器提示词：Score the single video on each rubric using an integer from 1 to 5；Caption: {caption}；Rubric: {rubric_text}；输出一行 theme_1: _ ... theme_5: _。生成器提示词包含 {dimension}、{task_description}、{caption}。"
+ }
 }

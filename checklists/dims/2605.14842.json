@@ -13,7 +13,7 @@
   "detail": "原文：'it assigns an expected state of Change, Optional Change, or Preserve before any visual comparison occurs, using only the context image and the text prompt as input'（先于任何视觉比较、只用原图+文字指令定期望）。附录 C：'two-stage prompting strategy. The first call establishes a theoretical baseline of expectations from the context image alone, while the second call performs a comprehensive comparison'。评测后端：'we employ Gemini 3 Flash with a thinking budget as the backbone evaluator'（附录 E）。基准样本的指令由 Gemini 2.5 Pro 按随机人设生成，不属于评测清单（指令是被评编辑模型的输入，不是清单）。"
  },
  "dims": {
-  "summary": "清单几乎全在评指令遵循，既包括该改的实体，也包括该保持的实体（保持放在同一份实体清单里）；画质和美感不在清单内。",
+  "summary": "清单几乎全在评指令遵循，既包括该改的实体，也包括该保持的实体；画质和美感不在清单内。",
   "points": [
    "指令遵循：每个该改或可选改的实体，判断改对、改反还是没改。",
    "非编辑区保持：EXPECTED_PRESERVATION 实体加一个全局 over_editing（改多了）判断，与指令遵循用同一份清单。",
@@ -24,22 +24,22 @@
   "detail": "实体分 things（如 woman's face）、stuff（如 grass）、global（如 lighting）三组；每实体有 3 类期望、6 类执行标签（GOOD_/BAD_ × EXPECTED_CHANGE/OPTIONAL_CHANGE/EXPECTED_PRESERVATION）和 14 类 edit_action。附录：'Alongside the instruction-following evaluation metrics, we measure semantic preservation ... identity preservation as well as image quality based on VLM [62] and ... LPIPS'（表 6），说明质量和保持是独立指标。"
  },
  "usage": {
-  "summary": "清单只用在评测上：Gemini 3 Flash 自己写清单、自己按清单打分，给 13 个编辑模型评分。论文没有训练判官，也没有把判官当奖励去训编辑模型，清单最终不训练任何模型。",
+  "summary": "只做评测。判官（Gemini 3 Flash）自己写清单、再按清单逐实体判断，给 13 个编辑模型的出图打分。",
   "points": [
-   "评测时：用它给 AbstractEdit 基准上的 13 个编辑模型打分，并做失败分析。",
+   "用它给 AbstractEdit 基准上的 13 个编辑模型打分，并做失败分析。",
    "论文不训练判官，也不把它的分数当奖励去训练编辑模型。",
-   "判官打分时：同一个 Gemini 3 Flash 先自己写清单，再按清单逐实体判断，不需要示例和微调（零样本）。",
-   "打分结果还用于可视化：按实体从红到绿上色，做 Failure Profile（欠编辑 vs 过编辑）。"
+   "打分时不需要示例和微调（零样本：不给示例，直接按提示词做）。",
+   "结果还按实体从红到绿上色，做欠编辑 vs 过编辑的失败画像。"
   ],
   "detail": "原文称其为 'automatic evaluation framework'，结果分 Table 2（各模型 Entity-Rubrics 分及人工分）、图 21/22（按领域、按 edit action 的热力图）。原文未提及蒸馏或奖励用途。"
  },
  "judge_agg": {
-  "summary": "每个实体分档判断（期望 3 档、执行 6 档，另给 1–10 分），总分没有公式，由 Gemini 3 Flash 综合所有实体结论后直接给 1–10 的整数。",
+  "summary": "每个实体输出一个期望状态、一个执行标签和 1–10 分，最后汇总成一个 1–10 的总分；总分没有公式，由判官综合所有实体结论后直接给出。",
   "points": [
-   "每个实体：期望状态 3 选 1，执行标签 6 选 1，另给一个 1–10 的实体分。",
-   "全局：3 个是非判断，加一个 1–10 的总分 final_rank 和文字理由。",
-   "汇总没有显式公式：Step 5 由判官综合所有实体结论和全局检查后直接输出总分，侧重是否遵循指令、改动幅度是否达到预期、整体是否连贯。",
-   "报告时对样本取平均（如闭源模型均分 9.2，Qwen-Image-Edit 7.48）。"
+   "每个实体：期望状态 3 选 1，执行标签 6 选 1（改好 / 改坏 × 三类期望），另给 1–10 实体分，带文字理由。",
+   "全局：3 个是非判断（漏改、改多、整体连贯），加一个 1–10 总分和文字理由。",
+   "汇总规则：判官综合所有实体结论和全局检查后直接输出总分，没有显式公式。",
+   "报告时对样本取平均。"
   ],
   "detail": "原文：'aggregates all previous findings into a comprehensive 1–10 assessment. This stage prioritizes three main criteria: how well the model followed the instruction, whether it met the expected level of change, and the overall coherence of the final image.'（综合 1–10 分，三条优先标准）。未给出实体分到总分的数学聚合。"
  },
@@ -73,5 +73,30 @@
   "detail": "原文附录：'This evaluation pipeline required two separate API calls per sample ... totaling 24,440 base API calls.' 相关性数字来自正文 §4（AMT 研究），未见表号对应；未做 Entity-Rubrics 去掉实体拆解的对照。"
  },
  "trains": "不训练，只评测",
- "trains_note": "只评测，仅发布 4k 训练集"
+ "trains_note": "只评测，仅发布 4k 训练集",
+ "source_train": {
+  "summary": "不训练，无训练阶段：论文没有训练判官，也没有训练生成模型，所以没有训练用的清单。",
+  "points": [
+   "论文只发布一份 4k 训练集，供别人训练编辑模型，不涉及清单。",
+   "Gemini 3 Flash 只被拿来评测，没有被微调。"
+  ]
+ },
+ "source_infer": {
+  "summary": "评测时，判官（Gemini 3 Flash）为每个样本各写一份实体清单：第一步只看原图和指令，列出实体并定每个实体该改还是该保持，没有所有样本共用的固定清单。",
+  "points": [
+   "第一次调用只看原图和指令，列出 things/stuff/global 三类实体，并给每个实体一个期望状态（改 / 可选改 / 保持）。",
+   "第二次调用才同时看原图、出图和期望状态，判断每个实体改没改、改成什么样。",
+   "写清单的和按清单打分的是同一个模型（带 thinking budget），逐样本各写一份。"
+  ]
+ },
+ "ck_input": {
+  "summary": "判官 Gemini 3 Flash 分两次调用：第一次只看原图和编辑指令列实体清单，第二次再加看出图，把整份清单一次性对照打分，不另给示例。",
+  "points": [
+   "第一次调用：输入 1 张原图 + 编辑指令，输出每个实体的期望状态（该改 / 可改 / 该保持）。",
+   "第二次调用：输入 1 张原图 + 1 张出图 + 编辑指令 + 第一次得到的期望状态，单张出图逐个打分（不是两张出图比较）。",
+   "整份实体清单在一次调用里全部给出，不是一条一条问；没有参考图、差异图或放大图。",
+   "论文不训练判官，所以没有训练时和打分时输入不同的情况；提示词只给了摘要式框架，全文原文未给出。"
+  ],
+  "detail": "原文附录 C：Call 1 Inputs: Instruction (p), Context Image (I_c)；Call 2 Inputs: Instruction (p), Context Image (I_c), Edited Image (I_e), Entity Expectations。输出 JSON 里每个实体有执行标签和 1–10 分，最后给整体 final_rank。"
+ }
 }

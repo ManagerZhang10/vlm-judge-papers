@@ -25,24 +25,22 @@
   "detail": "Fig.3 图注与 Table 8 给出语义类别；Table 8/15 另出现 att-style 与 rel-action，与 Fig.3 列表不完全一致（原文未解释）。任务是文生图对齐，没有原图/编辑概念，因此没有保持类题目。"
  },
  "usage": {
-  "summary": "清单由 PaLM 2 提前写好，交给判官（VQA 模型）逐题回答是/否，再汇总成分数，只用于评测。清单最终不训练任何模型，也没有当奖励去训生图模型。",
+  "summary": "只做评测。出题模型先按 prompt 写好是/否清单，判官（VQA 模型）看出图逐题回答，答对比例就是这张图的分数。",
   "points": [
-   "拿判官评测生图模型时：判官（PaLI 17B、mPLUG-large 或 Instruct-BLIP）看出图，按清单逐题答是/否；清单是另一个模型（PaLM 2）事先写好的，判官自己不写清单。",
-   "原文没有训练用法：不训练判官，也不训练生图模型。",
-   "另发布 DSG-1k 基准，只用于评测和标注。",
-   "判官逐题回答时，依赖关系决定先后：父题答「没有」，依赖它的子题直接跳过（依赖图）。",
-   "没有让大模型打标签再教小模型的做法（蒸馏），也没有当奖励的用途。"
+   "判官（PaLI 17B、mPLUG-large 或 Instruct-BLIP）自己不写清单，只回答。",
+   "题目有先后依赖：父题答「没有」，依赖它的子题直接跳过。",
+   "被评对象是文生图模型（SD v1.1/1.5/2.1、minDALL-E、VQ-diffusion、Imagen*、MUSE*）。",
+   "另发布 DSG-1k 基准，只用于评测和标注；原文没有训练判官或当奖励的用法。"
   ],
   "detail": "Sec.1: 'the dependent questions are skipped by VQA models according to the structure in the dependency graph'。被评对象是文生图模型（SD v1.1/1.5/2.1、minDALL-E、VQ-diffusion、Imagen*、MUSE*）。判官：PaLI 17B、mPLUG-large、Instruct-BLIP。"
  },
  "judge_agg": {
-  "summary": "每题答是/否，父题没过则子题记 0，总分 = 答「是」的题数 / 总题数，各题等权。",
+  "summary": "每条清单输出是/否；汇总成一个总分：答「是」的题数除以总题数。",
   "points": [
-   "每题只有是/否，是=1，否=0。",
+   "每题只有是/否，是=1，否=0，不带理由。",
    "任一父题为 0，子题强制记 0（主方案）。",
    "消融变体：DSG(drop) 直接丢掉子题；DSG(w/o dep) 完全不看依赖。",
-   "汇总：sum(scores)/len(scores)，等权，不加权、不取最小。",
-   "不做两张图比较，只给单张出图打分。"
+   "各题等权，不加权、不取最小；只给单张出图打分，不做两张图比较。"
   ],
   "detail": "Appendix G Algorithm 1 与 Appendix D.1：id2scores[id]=1 if answer=='yes' else 0，invalid questions 置零，final=sum/len。"
  },
@@ -58,7 +56,7 @@
   "detail": "原文未给出区域/证据相关设计；per-question 评估只比较 VQA 答案与人工 yes/no 是否一致。"
  },
  "quality_ctrl": {
-  "summary": "清单质量有两层把关：先由人工确认示例，再事后做自动和人工评测，并报告了清单本身的准确率。",
+  "summary": "清单质量两层把关：先由人工确认示例，再事后自动和人工评测，并报告了清单本身的准确率。",
   "points": [
    "第一层：提示词里的示例经 3 位专家一致确认，满足四条性质（原子性、完整覆盖、唯一性、依赖有效）。",
    "第二层（Table 2）：30 个 prompt 由 3 位专家人评；TIFA160 全量由 GPT-3.5 自动评。",
@@ -80,5 +78,32 @@
   "detail": "对比的是 QG 方法（DSG vs TIFA vs VQ2A）、有无依赖，没有『有清单 vs 无清单让同一个 judge 直接打分』的消融，Table 12 里单一分数指标（BLEU/ROUGE/METEOR/SPICE/CLIPScore）是最接近的无清单对照。Table 11 按数据切分：DSG 在 COCO 0.53/0.42、PaintSkill 0.64/0.53、PartiPrompts 0.61/0.49、DrawBench 0.56/0.44，在 DrawBench 上低于 TIFA 的 0.59/0.46。"
  },
  "trains": "不训练，只评测",
- "trains_note": "只评测文生图模型，无蒸馏无奖励"
+ "trains_note": "只评测文生图模型，无蒸馏无奖励",
+ "source_train": {
+  "summary": "不训练，无训练阶段：DSG 不训练任何判官，也不训练生图模型。",
+  "points": [
+   "出题模型（PaLM 2 340B）只在提示词里看几条示例，不更新参数。",
+   "示例来自人工标注，经 3 位专家一致确认合格。",
+   "没有训练数据，也没有清单当训练标签的用法。"
+  ]
+ },
+ "source_infer": {
+  "summary": "评测时，出题模型（PaLM 2 340B）只看文本 prompt、不看出图，为每个 prompt 单独写一份清单；没有全局共用的清单。",
+  "points": [
+   "分三步写：先拆出原子元素，再写成是/否问题，最后标出题与题的父子依赖。",
+   "每个 prompt 打分前现写一份，题目数量不固定。",
+   "提示词里放几条人工标注的示例（few-shot，即放示例让模型照着做），抽样时固定 seed。",
+   "备选出题模型提到 GPT-3.5/4，主方案是 PaLM 2。"
+  ]
+ },
+ "ck_input": {
+  "summary": "本篇没有训练。拿清单答题的是判官（VQA 模型，PaLI 17B、mPLUG-large 或 Instruct-BLIP），每次看出图和一道是/否题；清单由 PaLM 2 看文本提示词写出，不看图。",
+  "points": [
+   "图：只有出图一张；文生图没有原图，也没有参考图、差异图、放大图。",
+   "文本：每次只问一道是/否题；清单里的题是逐题问的，不是一次全给。",
+   "题与题有父子依赖：父题答「没有」，依赖它的子题不再问，直接记 0。",
+   "原文没有给每题的补充说明、打分标准或示例；喂给判官的提示词格式原文未给出。"
+  ],
+  "detail": "出题阶段输入不同：PaLM 2 只看文本提示词和人工示例，分三步写出元素、是/否问题和依赖关系，不看图。"
+ }
 }

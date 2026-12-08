@@ -13,7 +13,7 @@
   "detail": "原文 4.1.1：EditScore takes (Instruction, Input Image, Output Image) as input, (Reasoning, Scalar Score) as output（输入指令+原图+出图，输出推理+分数）；we adopt the VIEScore framework（沿用 VIEScore）。4.2 Step III：we use GPT-4.1 to annotate scores ... provide reasons for the assigned scores。5.1：采用 VIEScore 模板并做两处改动：(i) 先推理后打分 (ii) 分数范围 [0,10] 扩到 [0,25]；模板见附录 M。"
  },
  "dims": {
-  "summary": "只有两大类、共 4 个子分：指令遵循加过度编辑（SC，指令符合度），自然度加瑕疵（PQ，画质）；没有美感，也没有逐条问题。",
+  "summary": "只有两大类、共 4 个子分：指令遵循加过度编辑（SC），自然度加瑕疵（PQ）；没有美感，也没有逐条问题。",
   "points": [
    "SC 2 条：编辑成功度（指令遵循）、过度编辑程度（非编辑区保持，即可控）。",
    "PQ 2 条：自然度（距离感、阴影、光照）、瑕疵（畸变、水印、脸模糊、异常肢体、主体不融合）。",
@@ -23,22 +23,22 @@
   "detail": "原文 4.1.1：Semantic Consistency (SC) evaluates the degree of instruction following and consistency ... Perceptual Quality (PQ) assesses overall image quality, focusing on photorealism and the absence of artifacts（SC 评指令遵循与一致性，PQ 评真实感与无瑕疵）。具体评分说明见附录 M。SC 内两个子分如何拆成 PF（指令遵循）与 C（一致性） 的细节，原文未明写。"
  },
  "usage": {
-  "summary": "EditScore 先被训练成判官，再把它的分数直接当奖励去训编辑模型；评分说明只是判官的提示词。清单最终训练的是判官。",
+  "summary": "拿清单训判官，之后再把判官当奖励训编辑模型；这里的「清单」只是一份固定评分说明，用作判官的提示词。训练判官时，GPT-4.1 按说明打分当训练标签，教 Qwen2.5-VL 学会输出推理加分数；训练完的判官给编辑模型出的图打分，分数直接当奖励。",
   "points": [
-   "训练判官时：GPT-4.1 按固定说明打分产生标签，用监督微调（SFT，LoRA）教 Qwen2.5-VL 7B/32B/72B 学会输出推理加分数（这叫蒸馏）。",
-   "训练编辑模型时（判官当奖励）：EditScore 的分数直接作为奖励（强化学习算法），被训练的是 OmniGen2 和 Flux.1-Kontext-dev。",
+   "训练判官时：用 GPT-4.1 的打分当标准答案，做监督微调（SFT，LoRA），训 Qwen2.5-VL 7B/32B/72B（这叫蒸馏：大模型打分教小模型）。",
+   "训练编辑模型时（判官当奖励）：EditScore 的分数作为奖励（强化学习算法），被训练的是 OmniGen2 和 Flux.1-Kontext-dev。",
    "判官打分时可自集成：同一输入打 K 次取平均，K=4 即 Avg@4。",
    "同一份说明也用来零样本评测各 VLM（不给示例直接按提示词做）；EditReward-Bench 的 3072 对偏好对（同一指令下两张图，人工标了哪张更好）用来评判官。"
   ],
   "detail": "原文 4.1.2：we perform K independent, stochastic forward passes ... aggregate only the scalar scores ... arithmetic mean（做 K 次独立采样，只对分数取算术平均）。6.3：EditScore 作为 online RL 的直接奖励信号。训练超参见附录；SFT 用 LoRA（5.1）。"
  },
  "judge_agg": {
-  "summary": "判官对每个子分打 0-25 的整数分，总分是 SC 和 PQ 的几何平均；多次打分再取平均。",
+  "summary": "没有逐条清单。判官对每张出图输出一段推理加 SC、PQ 两个 0-25 的整数分，汇总成一个总分：SC 和 PQ 的几何平均（相乘再开方）。",
   "points": [
-   "每个子分按 0-25 分档，先写推理再给分（输出 JSON）。",
-   "总分 = 开方（SC 分 × PQ 分），即几何平均。",
-   "SC、PQ 内部两个子分怎么合成，正文未明写（可能沿用 VIEScore 取较小值，原文未给出）。",
-   "Avg@K 是对 K 次总分取算术平均；在 Bench 上按两两偏好看判断准确率（pairwise accuracy）。"
+   "每个子分按 0-25 分档，先写推理再给分（输出 JSON），不带框或区域。",
+   "总分 = 开方（SC 分 × PQ 分）。",
+   "SC、PQ 内部两个子分怎么合成，原文未给出。",
+   "多次打分时对 K 次总分取算术平均；在 Bench 上看成对比较的判断准确率。"
   ],
   "detail": "原文 4.1.1：The final score is the geometric mean of the SC and PQ scores。4.1.2 公式 (1) S_final(z)=1/K sum s_i。评测指标见 Table 2（pairwise accuracy）。"
  },
@@ -73,5 +73,31 @@
   "detail": "原文无「按清单逐条判 vs 不用清单」的消融，因为本文没有逐条清单。上述为文中最接近的消融：Table 3（5.4 节）、Table 2、Table 4（6.3.1 节）、附录 C.2 延迟。"
  },
  "trains": "判官→再当奖励训生成模型",
- "trains_note": "GPT-4.1 标签训 EditScore，再当奖励训 OmniGen2/Kontext"
+ "trains_note": "GPT-4.1 标签训 EditScore，再当奖励训 OmniGen2/Kontext",
+ "source_train": {
+  "summary": "训练判官时，没有逐条清单：作者人工沿用 VIEScore 写死一份评分说明，所有样本共用；大模型标注员（GPT-4.1）看指令、原图和一张出图，按这份说明给分并写理由。",
+  "points": [
+   "评分说明是人工写死的一份（VIEScore 模板，改成先写推理再打分、分数范围 0-25），不按样本现写。",
+   "GPT-4.1 的输入是指令、原图和一张出图，输出是 SC（指令符合度）和 PQ（画质）的分数加理由。",
+   "训练数据由 Qwen2.5-VL-72B 按参考指令生成编辑指令，每条指令用 5 个编辑模型出图。"
+  ],
+  "detail": "原文 4.1.1：EditScore takes (Instruction, Input Image, Output Image) as input, (Reasoning, Scalar Score) as output（输入指令+原图+出图，输出推理+分数）；we adopt the VIEScore framework（沿用 VIEScore）。4.2 Step III：we use GPT-4.1 to annotate scores ... provide reasons for the assigned scores。5.1：采用 VIEScore 模板并做两处改动：(i) 先推理后打分 (ii) 分数范围 [0,10] 扩到 [0,25]；模板见附录 M。"
+ },
+ "source_infer": {
+  "summary": "判官打分时没有清单，只用同一份写死的评分说明：EditScore 输入指令、原图、出图，自己输出推理和分数。",
+  "points": [
+   "评分说明由作者人工写死，所有样本共用，不为每个样本现写清单。",
+   "输入是（指令、原图、出图），输出是（推理、分数）。",
+   "EditReward-Bench 的 PF/C/O 三个维度是人工标注协议，不是清单。"
+  ]
+ },
+ "ck_input": {
+  "summary": "没有逐条清单，只有一份固定评分说明。打分的模型是判官 EditScore（训练标签由 GPT-4.1 打），一次调用同时给它指令、原图和一张出图，评分说明整份写在提示词里。",
+  "points": [
+   "图：两张，先原图后出图（出图一张，一次只评一张）；没有参考图、差异图或放大图。",
+   "文本：编辑指令，加整份评分说明（SC 的两个子分、PQ 的两个子分，各有 0 分和 25 分两端的说明），一次全部给出，不是一条条问；没有示例。",
+   "训练时：GPT-4.1 用同样的输入（指令、原图、出图）打分并写理由，作为判官的训练标签；打分时：EditScore 用同一份说明和输入，输出推理加分数。",
+   "打分时可同一输入重复 K 次取平均（原文 K=4）。"
+  ]
+ }
 }

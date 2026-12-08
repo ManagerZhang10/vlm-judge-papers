@@ -23,22 +23,21 @@
   "detail": "类别示例词：Object: table,train,bus；Color: red,white,blue；Counting: two,three,several；Spatial: above,below,right；Other: punk, starry night。这是文生图任务，没有原图，所以没有『编辑区外保持』这一类。"
  },
  "usage": {
-  "summary": "清单只用于评测：判官（VQA 模型）在出图上逐题作答，答对比例就是分数；不训练任何模型。",
+  "summary": "只做评测。出题模型写好题目后，判官（VQA 模型）在出图上逐题作答，答对的比例就是该图的分数。",
   "points": [
-   "评测时用来给文生图模型打忠实度分，并按元素类别诊断弱项。",
-   "判官打分时：题目由出题模型写好，判官（VQA 模型）在出图上逐题回答；题目不当提示词喂给被评的生图模型。",
-   "没有训练用途：不训练判官，也不拿分数当奖励去训生图模型，也没有教小模型模仿打分（蒸馏）。",
-   "Sec 5.3 用分类别准确率找出生图模型的弱项（多物体组合、空间关系、活动绑定）。"
+   "用来给文生图模型打忠实度分，并按元素类别找出弱项。",
+   "题目不当提示词喂给被评的生图模型。",
+   "不训练判官，不拿分数当奖励训生图模型，也没有教小模型模仿打分（蒸馏）。",
+   "Sec 5.3 用分类别准确率找出弱项（多物体组合、空间关系、活动绑定）。"
   ],
   "detail": "原文用法是免训练、不需要参考图的评测指标：「TIFA… uses visual question answering (VQA) to measure the faithfulness of a generated image to its text input」。评测流程见 Fig 4：先出题并过滤，再让判官（VQA 模型）在出图上答题，与标准答案比对。"
  },
  "judge_agg": {
-  "summary": "每题答对记 1、答错记 0，总分 = 各题答对比例的平均，不加权。",
+  "summary": "每道题输出一个选项，与标准答案比对得 1 或 0（不带理由）；汇总成一个 0 到 1 的总分，规则是答对题数除以总题数。",
   "points": [
-   "判官（VQA 模型）对每道题在选项里取概率最高的那个；不支持选择题的模型先自由作答，再用 SBERT 选最相似的选项。",
-   "单张图的忠实度 = 答对题数 / 总题数，范围 [0,1]。",
-   "整个评测集的分 = 所有提示词得分的平均；也可按元素类别分别算准确率。",
-   "论文推荐用 mPLUG-large 当判官；无加权、无取最小、无总分直出。"
+   "判官（VQA 模型）在选项里取概率最高的一个；不支持选择题的模型先自由作答，再用 SBERT 选最相似的选项。",
+   "整个评测集的分是所有提示词得分的平均，也可按元素类别分别算准确率。",
+   "不加权、不取最小；论文推荐 mPLUG-large 当判官。"
   ],
   "detail": "公式：faithfulness(T,I) = (1/N) * sum_i 1[A_VQA_i = A_i]。题目过滤规则：UnifiedQA 选择题答案等于标准答案，且自由回答与标准答案的词级 F1 > 0.7 才保留。"
  },
@@ -72,5 +71,32 @@
   "detail": "“TIFA has much higher correlation with human judgments than CLIPScore (Spearman’s ρ = 0.60 vs. 0.33)”（摘要/引言）。局限：判官在动漫、抽象艺术上可能不够好；运行比一次 CLIP 慢。"
  },
  "trains": "不训练，只评测",
- "trains_note": "免训练评测框架，清单只用于给出图打分"
+ "trains_note": "免训练评测框架，清单只用于给出图打分",
+ "source_train": {
+  "summary": "不训练，无训练阶段。",
+  "points": [
+   "作者没有训练任何判官或生图模型，题目只在评测时使用。",
+   "出题模型只靠 15 条人工示例放进提示词（few-shot，即给模型几条示例照着做）。"
+  ]
+ },
+ "source_infer": {
+  "summary": "评测时，出题模型（GPT-3 code-davinci-002）只看文本指令、不看出图，为每个文本提示词写一份题目清单。",
+  "points": [
+   "作者人工只写了 15 条示例，所有文本提示词共用这一份示例。",
+   "出题模型（temperature 0）单次完成抽元素、分类、出题，再用 UnifiedQA 过滤题目。",
+   "每个元素出 2 题：1 道答案为 yes 的是非题，1 道答案为该元素的四选一题。",
+   "为了可复现，作者用 TIFA v1.0 的题微调并发布了 LLaMA 2 (7B) 出题模型。"
+  ],
+  "detail": "“We annotate 15 examples and use them as in-context examples for GPT-3 to follow… identical examples are used for all text inputs, leading to a fixed and limited amount of human annotation cost. We use code-davinci-002 engine for question generation, and the decoding temperature is 0.”（Sec 3.1：标 15 条示例，所有文本共用，人工成本固定有限）。TIFA v1.0 共 4,081 个提示词、25,829 题，题目预先生成，评测时无需重新生成。"
+ },
+ "ck_input": {
+  "summary": "本篇没有训练。拿清单答题的是判官（VQA 模型，推荐 mPLUG-large），每次只看出图和一道题；清单是 GPT-3 看文本提示词出的，不看图。",
+  "points": [
+   "图：只有出图一张；文生图没有原图，也没有参考图、差异图、放大图。",
+   "文本：每次只问一道题，附上该题的选项（是非题 yes/no，选择题 4 项）；用户的文本提示词本身不喂给判官。",
+   "清单是逐题一条一条问，不是一次全给；原文没有给每题的说明、打分标准或示例。",
+   "没有无选择能力的模型：这类 VQA 模型先自由作答，再用 SBERT 选最相似的选项。"
+  ],
+  "detail": "出题阶段输入不同：GPT-3（code-davinci-002）只看文本提示词和 15 条人工示例，不看图。答题阶段判官取 argmax p(a|I,Q) 的选项，与金标答案比对。"
+ }
 }

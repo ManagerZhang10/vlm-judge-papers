@@ -24,25 +24,20 @@
   "detail": "Table 3 与 Sec 3.2.1-3.2.3。Image Preservation = Unchanged Regions / Global Consistency / Identity Preservation；Edit Quality = Scale Realism / Spatial Relationship / Texture and Detail / Image Quality / Color and Lighting / Seamlessness；Instruction Fidelity = Alignment / Completeness / Plausibility。Plausibility 放在指令遵循里，实际更接近「合理性/真实感」，与 Edit Quality 有语义重叠；Appendix G 的 prompt 约束里要求各因子边界清晰。人工另给一个 overall 质量分（1-7），共 13 个分数/图。"
  },
  "usage": {
-  "summary": "清单由判官（闭源 GPT-5-mini 等）直接当提示词用于逐条打分，只用来评测并与人工打分对齐；清单不训练任何模型。",
+  "summary": "只做评测。作者把 12 条因子直接写进提示词，让闭源判官（默认 GPT-5-mini，对比 Gemini-2.5-pro）按因子逐条打分，再拿判官分数和 25 名人工标注员的打分对齐。",
   "points": [
-   "判官打分时：作者把 12 因子清单直接写进提示词，闭源模型（默认 GPT-5-mini，对比 Gemini-2.5-pro）一次调用输出全部 12 因子的 JSON。",
-   "评测时：用它评编辑模型的细粒度表现，不给示例、不微调（零样本）。",
-   "拿判官分数与 25 名人工标注员的打分对齐，作为 benchmark。",
-   "同时与传统指标（L1/L2/SSIM/PSNR/LPIPS/CLIP/DINO）对比。",
-   "作者只在文中建议数据集可用于监督微调、训练判官（论文称奖励模型）、偏好学习（Appendix F），原文没有实际做。"
-  ],
-  "detail": "用法归类：清单只当提示词喂给闭源判官做评测，兼做人工对齐 benchmark，没有蒸馏或奖励训练。原文 Sec 1：「we release a high-quality benchmark for others to leverage for fine-tuning」；Appendix F：人工分数或偏好信号「can be used to train reward models」。均为展望，没有对应实验。"
+   "一次调用输出全部 12 个因子的 JSON，不给示例、不微调（零样本，即不放示例直接按提示词做）。",
+   "同时和传统指标（L1/L2/SSIM/PSNR/LPIPS/CLIP/DINO）对比。",
+   "清单不训练任何模型；Appendix F 只建议数据集可用于训练，原文没有做。"
+  ]
  },
  "judge_agg": {
-  "summary": "判官对每个因子给 1-7 分整数加一句理由，一次出 12 个；没有总分公式，按因子或编辑类型报均值。",
+  "summary": "每条因子输出 1-7 分整数加一句理由，一次输出 12 条；没有总分公式，只按因子或编辑类型取均值报告。",
   "points": [
-   "单条分数：7 点 Likert（Table 9：1 Strongly Disagree … 7 Strongly Agree），整数，禁小数。",
-   "理由：每因子 10-25 词，必须引用可见证据，不复述定义、不写推理链（Fig.7 CONSTRAINTS）。",
-   "汇总：原文未给出统一加权公式；Table 1/2 分别按因子、按三大类对 100 张图取均值，并按 6 类编辑类型拆开。",
-   "与人对齐的指标：MSE、MAE、ACC、ACC±1、Pearson/Spearman/Kendall 相关，以及成对偏好准确率（仅取人工分差大于 2 的对）。"
-  ],
-  "detail": "Fig.7 EVALUATION STEPS：「Assign a score between 1 and 7 (integers only) ... Provide a concise justification (10–25 words)」。单图 pointwise 打分，不做成对对比（成对只用于事后算偏好准确率）。Table 2 中 判官 分普遍高于人工，如 Instruction Fidelity 的 Add 类 判官 6.704 vs 人工 5.486、Edit Quality 的 Add 类 6.222 vs 5.524，即 判官 偏宽松。"
+   "单条分数：7 点评分（1 非常不同意到 7 非常同意），只许整数；理由 10-25 词，须引用可见证据。",
+   "一次只看一张出图打分（pointwise），不做两张图比较；成对比较只在事后算与人工的偏好准确率。",
+   "汇总：原文未给出统一加权公式；Table 1/2 按因子、按三大类对 100 张图取均值，并按 6 类编辑类型拆开。"
+  ]
  },
  "grounding": {
   "summary": "没有框或区域定位，每个因子只给一句文字证据。",
@@ -54,7 +49,7 @@
   "detail": "Fig.7：「The justifications must reference specific visible evidence (not speculation)」。Fig.2 样例如 Unchanged Regions 的 7 分理由「Background landscape, road, and distant buttes remain identical」，仅为自然语言描述。"
  },
  "quality_ctrl": {
-  "summary": "因子清单本身没做验证；论文检验的是判官，靠 25 人、每图 5 人打分的人工 benchmark。",
+  "summary": "因子清单本身没做验证；论文检验的是判官，用 25 人、每图 5 人打分的人工 benchmark。",
   "points": [
    "未报告因子清单本身的准确率，也没有清单的过滤、去重或修订流程。",
    "判官质量用人工标注检验：25 名标注员、100 个 HumanEdit 任务、每任务 5 人打分、每人评 20 张。",
@@ -75,5 +70,29 @@
   "detail": "Table 6：「Main achieves ... lower correlation and higher error, indicating that jointly evaluating all factors within a single prompt can obscure nuanced distinctions」。注意原文叙述前后矛盾：5.3 与 E.3 一处称 Main 对 Instruction Fidelity 相关性最高，但 Table 6 数字显示 Category wise 才最高；本分析以表中数字为准。论文最终默认用 Fig.8 带 1/4/7 锚点版（出于人工试用印象），而数字上它并非最优。"
  },
  "trains": "不训练只评测",
- "trains_note": "只评测并与人工对齐，训练仅在建议里"
+ "trains_note": "只评测并与人工对齐，训练仅在建议里",
+ "source_train": {
+  "summary": "不训练，无训练阶段。",
+  "points": [
+   "论文只做评测和人工对齐的 benchmark，没有训练判官，也没有训练生图或编辑模型。",
+   "原文只建议数据集以后可用于微调或训练奖励判官（Appendix F），没有实际做。"
+  ]
+ },
+ "source_infer": {
+  "summary": "作者人工写死 12 条评分因子，所有样本共用同一份；判官打分时看原图、出图和编辑指令。",
+  "points": [
+   "12 条因子分三大类，每条一句问题加一句定义（Sec 3.2、Table 3），不用出题模型现写。",
+   "在线设置下判官看原图、编辑后的出图和编辑指令；离线设置另加标准答案图。",
+   "提示词格式由人工评审员试用三种后选定（Appendix G）。"
+  ]
+ },
+ "ck_input": {
+  "summary": "GPT-5-mini（对比 Gemini-2.5-pro）一次调用看原图、出图和编辑指令，12 条因子全部写在同一个提示词里，一次给出 12 个分。",
+  "points": [
+   "图：在线设置下是原图加编辑后的出图共两张；离线设置另加标准答案图。没有差异图或放大图。",
+   "文本：编辑指令加全部 12 条因子（每条一句问题加一句定义），一次全部给出，不是一条一条问。",
+   "提示词最终版另附评分细则，每条因子只给 1、4、7 分三个锚点说明；原文称没有放示例。",
+   "该论文没有训练，所以不存在训练和打分输入不同的情况。"
+  ]
+ }
 }
