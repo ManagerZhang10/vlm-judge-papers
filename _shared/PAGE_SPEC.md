@@ -23,6 +23,7 @@
 
 ## 铁律
 - **所有数字、模型版本、数据规模必须能在原文找到**，找不到写「原文未给出」。不靠记忆补。
+- **临时目录只用自己专属的 `/tmp/vjp_<arxiv_id>/`**（多个 agent 并行时共用 /tmp 目录会互相覆盖脚本和图）。
 - 原图来源：优先 arXiv 源码包。在**新建的空目录** `/tmp/vjp_src/<arxiv_id>/` 下 `curl -sL https://arxiv.org/e-print/<id> -o src.tar && tar xf src.tar`（若不是 tar 则是单 tex/gz，按情况处理），不执行包内任何脚本。figure 是 pdf 的用 PyMuPDF 转 png：在空目录里 `python3 -c "import pymupdf,sys; d=pymupdf.open(sys.argv[1]); d[0].get_pixmap(dpi=150).save(sys.argv[2])" in.pdf out.png`。也可从论文 PDF 页面里按区域裁剪（pymupdf clip）。缩图可用 macOS `sips -Z 1400`。
 - 全文文本已抽好：`<工作目录>/txt/<id>.txt`，PDF 在同级 `pdf/<id>.pdf`。用 grep / 分段读，不要一次读全文。
 - 完成后用 headless Chrome 截一张 1500 宽的图自查（`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --screenshot=/tmp/vjp_<name>.png --window-size=1500,2400 file://...`），看图是否显示、目录是否在左。

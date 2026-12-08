@@ -12,6 +12,8 @@ def row(p):
         m = json.load(open(R / p["dir"] / "meta.json"))
     name = f'<a href="{p["dir"]}/index.html">{e(p["short"])}</a>' if p.get("dir") and (R / p["dir"] / "index.html").exists() else e(p["short"])
     star = "★ " if p.get("must_read") else ""
+    if not m and p.get("why"): m = {"task": p["why"]}
+    if p.get("priority") == 1: star += '<span class="chip a">P1</span> '
     return (f'<tr><td class="n">{e(p["pub"])}</td><td>{star}{name}<div class="dim">{e(p["title"])}</div></td>'
             f'<td>{e(m.get("task",""))}</td><td>{e(m.get("base_model",""))}</td><td>{e(m.get("benchmarks",""))}</td>'
             f'<td>{e(m.get("key_result",""))}</td><td>{e(p.get("venue",""))}</td><td class="n">{e(str(p.get("cites","?")))}</td>'
