@@ -26,11 +26,11 @@
  "usage": {
   "summary": "多用法并存：当 RL 奖励（训练时）、测试时让生成器按评语改提示词（GCR）、也用于偏好预测评测；学生自己写理由再打分。",
   "points": [
-   "②学生自己写理由和分：推理时 8B 学生先写 Detailed Judgement 再给每维分。",
-   "④直接当 RL 奖励：DiffusionNFT 里用适用维度均分做奖励，并按组内归一化。",
-   "③训练该判官本身是老师（32B）蒸馏给学生（8B），但蒸馏的是「理由+分」而非只有分，上线时学生仍输出理由。",
+   "〔用法：学生自写清单再打分〕学生自己写理由和分：推理时 8B 学生先写 Detailed Judgement 再给每维分。",
+   "〔用法：直接当强化学习奖励〕直接当 RL 奖励：DiffusionNFT 里用适用维度均分做奖励，并按组内归一化。",
+   "〔用法：闭源按清单打标签→蒸馏〕训练该判官本身是老师（32B）蒸馏给学生（8B），但蒸馏的是「理由+分」而非只有分，上线时学生仍输出理由。",
    "测试时 Generate–Critique–Refine：任一维 < 3.0 就用 Refined Request 重生成，只迭代一轮；另用于数据筛选（均分 < 3.0 的 prompt 进 RL）。",
-   "⑤同时在偏好预测基准上做评测（Table 1）。"
+   "〔用法：只做评测/标注〕同时在偏好预测基准上做评测（Table 1）。"
   ],
   "detail": "原文：「if any dimension score falls below a threshold of 3.0, the refined request is fed back to the generator」；RL 用 DiffusionNFT。奖励式和 GCR 额外输出见 Table 11 与 §3.2。"
  },

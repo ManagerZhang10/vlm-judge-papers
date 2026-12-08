@@ -23,9 +23,9 @@
   "detail": "类别示例词：Object: table,train,bus；Color: red,white,blue；Counting: two,three,several；Spatial: above,below,right；Other: punk, starry night。这是文生图任务，没有原图，所以没有『编辑区外保持』这一类。"
  },
  "usage": {
-  "summary": "只用于评测（⑤）：VQA 模型逐题答，答对率就是分数，不蒸馏、不当奖励。",
+  "summary": "只用于评测（〔用法：只做评测/标注〕）：VQA 模型逐题答，答对率就是分数，不蒸馏、不当奖励。",
   "points": [
-   "⑤ 只用于评测/benchmark：给文生图模型打忠实度分并按类别诊断。",
+   "〔用法：只做评测/标注〕 只用于评测/benchmark：给文生图模型打忠实度分并按类别诊断。",
    "推理时：清单（题）由 LM 生成，另一个 VQA 模型在图上作答，题目不当 prompt 喂给被评模型。",
    "无训练用途；不是 RL 奖励，也没蒸馏给学生。",
    "Sec 5.3 用分类别准确率找出模型弱项（多物体组合、空间关系、活动绑定）。"

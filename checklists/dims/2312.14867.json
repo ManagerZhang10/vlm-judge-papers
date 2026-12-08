@@ -26,8 +26,8 @@
  "usage": {
   "summary": "只用于评测：把模板喂给闭源 judge 零样本打分，与人评求相关，不训练也不当奖励。",
   "points": [
-   "⑤ 只用于评测：GPT-4v/GPT-4o/Gemini/LLaVA 等作 judge，输出分数与 reasoning。",
-   "①形式：rubric 作为 prompt 直接喂给 judge 模型，评估时不产出独立清单。",
+   "〔用法：只做评测/标注〕 只用于评测：GPT-4v/GPT-4o/Gemini/LLaVA 等作 judge，输出分数与 reasoning。",
+   "〔用法：当提示词喂给学生〕形式：rubric 作为 prompt 直接喂给 judge 模型，评估时不产出独立清单。",
    "另测了 one-shot ICL（加一个示例）作为变体，不是主方案。",
    "不用于蒸馏，也不用于 RL 奖励（原文未涉及）。"
   ],

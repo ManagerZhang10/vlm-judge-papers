@@ -24,12 +24,12 @@
   "detail": "附录 B.5 生成模板:“1. Visual Quality (Naturalness of the edit and image) E.g., lighting, clarity, color, details, realism … 2. Editing Alignment (Adherence to editing instructions) … 3. Content Preservation (Content consistency)”,要求每维 “at least two points”。奖励模型 prompt(C.6):“logicality: internal consistency, coherent reasoning, and absence of contradictions; accuracy: factual alignment with the source image, edited image, and editing instruction; usefulness: specificity, diagnostic value, and usefulness for reward modeling.”"
  },
  "usage": {
-  "summary": "④当 RL 奖励(给 CoT 评语打分训策略)+⑤零样本评测;不是把清单喂给学生。",
+  "summary": "〔用法：直接当强化学习奖励〕当 RL 奖励(给 CoT 评语打分训策略)+〔用法：只做评测/标注〕零样本评测;不是把清单喂给学生。",
   "points": [
    "训练时:RE-Reward(Qwen3.5-4B + AdaLoRA + 回归头)输出三分,按 0.3/0.4/0.3 加权后作 GRPO 终端奖励,训练 ReasonEdit(Qwen3.5-9B)。",
    "训练时:SFT 阶段先用 12K CoT + EBench-18K 纯打分样本训,GRPO 里加 Huber 辅助损失稳住回归头。",
    "推理时:ReasonEdit 直接输出评语+三分;RE-Reward 有 score-only 模式(prefill 末 token 即可出分,不需生成评语)。",
-   "评测用:在 ReasonEdit-Reward-113K 上拿零样本 MLLM 当评语质量判官做对比(⑤)。"
+   "评测用:在 ReasonEdit-Reward-113K 上拿零样本 MLLM 当评语质量判官做对比(〔用法：只做评测/标注〕)。"
   ],
   "detail": "原文 5.3:“we sample a group of G = 4 distinct output responses from the old policy model. For each generated response, we assign a terminal reward R_RM = 0.3 s_log + 0.4 s_acc + 0.3 s_use”。附录 F.1:score-only 模式 “saves a lot of time and would be useful as an online reward model, with exactly the same performance as CoT enabled”。清单文字本身没有当 prompt 喂给策略模型。"
  },

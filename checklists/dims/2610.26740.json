@@ -1,5 +1,6 @@
 {
- "id": "2610.26740", "short": "CheckDistill",
+ "id": "2610.26740",
+ "short": "CheckDistill",
  "one_line": "闭源模型现写带bbox清单只做训练特权信息，自蒸馏成直出四分的学生",
  "source": {
   "summary": "训练时 Gemini-3.0-Flash 只看原图+指令、每个编辑条件现写一份清单；上线时学生模型不写清单。画质（PQ）用人工写死的固定 rubric。",
@@ -26,10 +27,10 @@
  "usage": {
   "summary": "清单只在训练期当「特权信息」做自蒸馏，学生上线不看不写清单；学生最终当 RL 奖励模型。",
   "points": [
-   "训练时 ③：Gemini 按清单打分得到标签 g、判决 J、理由 A；清单+J+A 只喂给老师（学生自己的另一个视角）。",
+   "训练时 〔用法：闭源按清单打标签→蒸馏〕：Gemini 按清单打分得到标签 g、判决 J、理由 A；清单+J+A 只喂给老师（学生自己的另一个视角）。",
    "Stage I SFT（10K）：混合两种格式——直接出四分，以及给定清单后输出判决+理由+分数。",
    "Stage II CR-OPSD（全部 40K）：老师=同一模型+特权信息 z=(C,J,A)，学生无特权，在学生自己采样的轨迹上做 top-K 蒸馏。",
-   "推理时 ④：学生不输出清单、不推理，约 10 个输出 token 给出四个分数分布，取期望值做 DiffusionNFT 奖励。",
+   "推理时 〔用法：直接当强化学习奖励〕：学生不输出清单、不推理，约 10 个输出 token 给出四个分数分布，取期望值做 DiffusionNFT 奖励。",
    "对照：清单也可当推理 prompt 喂给零样本模型（Fig.5 的 input scaling），但这不是最终方案。"
   ],
   "detail": "Sec 3.3: \"CR-OPSD builds on OPSD by using the structured evidence z = (C, J, A) as privileged information and introducing reliability-aware weighting to reduce the influence of inaccurate teacher predictions\"。奖励用 R = R_SC^λ × S_PQ^(1-λ)，经 DiffusionNFT 训练编辑模型（Table 2）。注意消融显示老师不应再看到真值分数 g（Table 3a）。"

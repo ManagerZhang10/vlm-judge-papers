@@ -26,8 +26,8 @@
  "usage": {
   "summary": "训练期用偏好对离线造清单；用时整份当 prompt 喂给大模型判官做成对比较，再把判官的胜负直接当 RL 奖励（RPO）。",
   "points": [
-   "推理/评测：①整份 rubric 作 system prompt 喂给 VLM 判官（Qwen3-VL-8B、GPT-5、Gemini 3.1 Pro），零样本成对比较。",
-   "训练生成模型：④直接当 RL 奖励——冻结的 rubric 判官对同一 prompt 采样的 2 张图比较，胜者 +λ、负者 −γ，通过 RPO（类 GRPO 的扩散策略梯度）训练 FLUX.1-dev 与 Qwen-Image-Edit-2509。",
+   "推理/评测：〔用法：当提示词喂给学生〕整份 rubric 作 system prompt 喂给 VLM 判官（Qwen3-VL-8B、GPT-5、Gemini 3.1 Pro），零样本成对比较。",
+   "训练生成模型：〔用法：直接当强化学习奖励〕直接当 RL 奖励——冻结的 rubric 判官对同一 prompt 采样的 2 张图比较，胜者 +λ、负者 −γ，通过 RPO（类 GRPO 的扩散策略梯度）训练 FLUX.1-dev 与 Qwen-Image-Edit-2509。",
    "不涉及学生自己生成清单，也不蒸馏判官；判官始终是冻结的外部 VLM。",
    "清单构建本身只在训练前离线做一次，不在每个样本上重做。"
   ],

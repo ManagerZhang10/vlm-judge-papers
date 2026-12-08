@@ -27,9 +27,9 @@
  "usage": {
   "summary": "清单只当 RL 奖励（GRPO / DiffusionNFT）；另外在评测里拿来做 Best-of-8 选图对照。",
   "points": [
-   "④ 直接当 RL 奖励：o4-mini 按 rubric 逐条判分，通过率作奖励，经 GRPO 组内标准化后更新策略。",
+   "〔用法：直接当强化学习奖励〕 直接当 RL 奖励：o4-mini 按 rubric 逐条判分，通过率作奖励，经 GRPO 组内标准化后更新策略。",
    "生成模型用 SimpleAR 式 AR 模型（Phi3-3.8B、Qwen2.5-0.5B），另用 DiffusionNFT 微调 Qwen-Image 与 FLUX。",
-   "⑤ 也用于 Best-of-N：SFT 模型采 8 条，用 rubric 奖励挑前 4 条评测（Table 7）。",
+   "〔用法：只做评测/标注〕 也用于 Best-of-N：SFT 模型采 8 条，用 rubric 奖励挑前 4 条评测（Table 7）。",
    "上线时学生不看清单、不输出清单，只吃训练后的权重。"
   ],
   "detail": "Eq.3：A_i = (R_i - mean_g) / std_g。Sec.3.4 另提出 rollout 级动态采样：每个 prompt 过采样 N'=16 条，选 4 条（top-K 高奖励 + 随机补足）参与更新。实现：8 张 A100，学习率 1e-5，batch 28，3 个 epoch（Sec.4.1）。"

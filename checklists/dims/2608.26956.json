@@ -27,9 +27,9 @@
  "usage": {
   "summary": "上线是学生自己写清单再按清单打分（成对判断）；训练时清单来自教师，GRPO 阶段固定教师 rubric 只让学生练打分。",
   "points": [
-   "推理时：②学生自己生成清单再按清单打分，输出两图逐维分数、加权总分和 \\boxed{A}/\\boxed{B}；用于文生图和图像编辑的成对偏好评测/奖励。",
-   "训练 SFT：③式的教师合成轨迹，但学生要完整学会输出清单+打分（上线时仍输出清单，所以不是蒸馏后不输出清单）。",
-   "训练 GRPO：④式的维度级奖励，但是只 rollout 打分部分，rubric 固定用教师的（Fixed-Rubric Rollout），保证维度一一对应。",
+   "推理时：〔用法：学生自写清单再打分〕学生自己生成清单再按清单打分，输出两图逐维分数、加权总分和 \\boxed{A}/\\boxed{B}；用于文生图和图像编辑的成对偏好评测/奖励。",
+   "训练 SFT：〔用法：闭源按清单打标签→蒸馏〕式的教师合成轨迹，但学生要完整学会输出清单+打分（上线时仍输出清单，所以不是蒸馏后不输出清单）。",
+   "训练 GRPO：〔用法：直接当强化学习奖励〕式的维度级奖励，但是只 rollout 打分部分，rubric 固定用教师的（Fixed-Rubric Rollout），保证维度一一对应。",
    "论文只在偏好准确率基准上评测 RubricRM，原文未见把它当奖励去训练生成/编辑模型的实验。"
   ],
   "detail": "原文 3.3.2：\"During training, Rj is treated as a given evaluation protocol ... This fixed-rubric design is used only during training. At inference time, RubricRM still generates the rubric and scores the candidates end to end.\"（训练固定 rubric，推理端到端自己写）。A.2 说明：GRPO 应理解为校准“给定 rubric 下的打分”，而不是直接优化 rubric 生成。奖励公式 R = sum w_i * b_i * phi_i，其中 b_i = 1 - |Δpred - Δgt| / (2(smax-smin))，方向因子 phi 为 1.0/0.6/0.1（同向/一边为零/反向）。GRPO 超参：G=8、lr 5e-7、KL 0.05、σth=0.05。"

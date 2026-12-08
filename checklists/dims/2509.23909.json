@@ -25,10 +25,10 @@
  "usage": {
   "summary": "EditScore 本身直接当 RL 奖励；清单说明只是它的 prompt，上线时是学生模型自己输出推理+分数。",
   "points": [
-   "训练奖励模型时：GPT-4.1 按固定说明打分产标签→SFT（LoRA）蒸馏给 Qwen2.5-VL 7B/32B/72B，学生输出推理+分数（类型③）。",
-   "训练编辑模型时：EditScore 分数直接当 RL 奖励（类型④），用 OmniGen2、Flux.1-Kontext-dev 做策略模型。",
+   "训练奖励模型时：GPT-4.1 按固定说明打分产标签→SFT（LoRA）蒸馏给 Qwen2.5-VL 7B/32B/72B，学生输出推理+分数（类型〔用法：闭源按清单打标签→蒸馏〕）。",
+   "训练编辑模型时：EditScore 分数直接当 RL 奖励（类型〔用法：直接当强化学习奖励〕），用 OmniGen2、Flux.1-Kontext-dev 做策略模型。",
    "推理时可自集成：K 次独立采样取分数均值，K=4 即 Avg@4。",
-   "同一说明也零样本评测各 VLM；EditReward-Bench 3072 对偏好对评奖励模型（类型⑤）。"
+   "同一说明也零样本评测各 VLM；EditReward-Bench 3072 对偏好对评奖励模型（类型〔用法：只做评测/标注〕）。"
   ],
   "detail": "原文 4.1.2：we perform K independent, stochastic forward passes ... aggregate only the scalar scores ... arithmetic mean（做 K 次独立采样，只对分数取算术平均）。6.3：EditScore 作为 online RL 的直接奖励信号。训练超参见附录；SFT 用 LoRA（5.1）。"
  },

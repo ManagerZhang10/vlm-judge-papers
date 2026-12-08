@@ -23,12 +23,12 @@
   "detail": "16维定义见 Appendix A.2，如 D9 'Low-level perceptual quality, temporal consistency, and absence of digital artifacts'。每维的tips是随prompt变的执行要点，theme数量固定。"
  },
  "usage": {
-  "summary": "③④混合：学生自己生成清单并按清单打分，当视频生成RL的奖励；清单本身也用RL训练。",
+  "summary": "〔用法：闭源按清单打标签→蒸馏〕〔用法：直接当强化学习奖励〕混合：学生自己生成清单并按清单打分，当视频生成RL的奖励；清单本身也用RL训练。",
   "points": [
    "训练：偏好奖励 sigmoid(S(yw)-S(yl)) + 格式奖励 + 人工分差校准损失，GRPO联训生成器和打分器(Stage2 生成器用R2，打分器只吃校准损失)。",
-   "推理：同一模型先写清单，再把清单(theme+tips)放进打分prompt，逐theme出分(②学生自己生成再打分)。",
-   "下游：该模型作奖励，对 Wan-2.2-A14B 做 GRPO(Visual Quality)，属④直接当RL奖励。",
-   "也用于零样本pointwise评测(⑤)。"
+   "推理：同一模型先写清单，再把清单(theme+tips)放进打分prompt，逐theme出分(〔用法：学生自写清单再打分〕学生自己生成再打分)。",
+   "下游：该模型作奖励，对 Wan-2.2-A14B 做 GRPO(Visual Quality)，属〔用法：直接当强化学习奖励〕直接当RL奖励。",
+   "也用于零样本pointwise评测(〔用法：只做评测/标注〕)。"
   ],
   "detail": "原文：Stage1 用固定种子rubric更新共享策略的打分角色；Stage2 学习生成器。'The generator and scorer share the same backbone and are distinguished by role-specific prompts'。Gemini只在离线造种子时用，上线不参与。"
  },

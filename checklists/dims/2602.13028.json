@@ -28,10 +28,10 @@
   "points": [
    "训练时：原文未给出（无训练）。",
    "推理时：把清单直接写进 prompt 喂给闭源 MLLM（默认 GPT-5-mini，对比 Gemini-2.5-pro），一次调用输出全部 12 因子的 JSON。",
-   "用途：①评测编辑模型的细粒度表现；②与 25 名人工标注对齐的 benchmark；③与传统指标（L1/L2/SSIM/PSNR/LPIPS/CLIP/DINO）对比。",
+   "用途：〔用法：当提示词喂给学生〕评测编辑模型的细粒度表现；〔用法：学生自写清单再打分〕与 25 名人工标注对齐的 benchmark；〔用法：闭源按清单打标签→蒸馏〕与传统指标（L1/L2/SSIM/PSNR/LPIPS/CLIP/DINO）对比。",
    "作者只在文中建议数据集可用于 SFT、训练奖励模型、偏好学习（Appendix F），原文未实际做。"
   ],
-  "detail": "对应选项⑤只用于评测/标注，兼带①推理时当 prompt 喂给（闭源）模型。原文 Sec 1：「we release a high-quality benchmark for others to leverage for fine-tuning」；Appendix F：人工分数或偏好信号「can be used to train reward models」。均为展望，没有对应实验。"
+  "detail": "对应选项〔用法：只做评测/标注〕只用于评测/标注，兼带〔用法：当提示词喂给学生〕推理时当 prompt 喂给（闭源）模型。原文 Sec 1：「we release a high-quality benchmark for others to leverage for fine-tuning」；Appendix F：人工分数或偏好信号「can be used to train reward models」。均为展望，没有对应实验。"
  },
  "judge_agg": {
   "summary": "每因子 1-7 分整数 + 一句理由，一次出 12 个；没有汇总公式，按因子/编辑类型报均值。",

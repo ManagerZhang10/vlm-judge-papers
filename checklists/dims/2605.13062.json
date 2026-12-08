@@ -27,9 +27,9 @@
  "usage": {
   "summary": "主要是只用于评测/标注：闭源判官按 rubric 打 1-5 分；同一套 prompt 也拿去评 reward model，不用于训练和 RL 奖励。",
   "points": [
-   "⑤只用于评测：Gemini-3.1-Pro 零样本按 prompt 给 29 个编辑模型打分（Edit-Compass）。",
+   "〔用法：只做评测/标注〕只用于评测：Gemini-3.1-Pro 零样本按 prompt 给 29 个编辑模型打分（Edit-Compass）。",
    "同一 rubric 框架用来评 21 个 reward model / MLLM（EditReward-Compass，2251 对偏好对）。",
-   "①作为 system prompt 喂给 Qwen3-VL-4B/8B/32B 当判官，并与 EditScore 的 prompt 做对比（Table 6）。",
+   "〔用法：当提示词喂给学生〕作为 system prompt 喂给 Qwen3-VL-4B/8B/32B 当判官，并与 EditScore 的 prompt 做对比（Table 6）。",
    "训练时：原文未给出用清单训练学生或做 RL 奖励；论文提及 reward model 用于 RL 场景，但属动机。"
   ],
   "detail": "正文 4 节：'We evaluate reward models using the same rubric-based judging framework as Edit-Compass'（用同一套基于 rubric 的判官框架评 reward model）。5.4 'Impact of System Prompts' 比较 EditReward-Compass 的 prompt 与 EditScore 的 prompt。"
