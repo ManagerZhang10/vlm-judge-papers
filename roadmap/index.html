@@ -1,0 +1,275 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VLM as a Judge 发展路线图</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+
+.card h4{margin-bottom:6px}.card .chip{margin:0 4px}svg.chart a{cursor:pointer}svg.chart a:hover rect{fill:var(--accent-soft)}.sub{margin-bottom:4px}</style></head><body>
+<div class="layout"><nav class="toc"><div class="toct">目录</div><a href="#s1" class="">一、一页看懂</a><a href="#s2" class="">二、时间线</a><a href="#s3" class="">三、分阶段</a><a href="#stage1" class="s">阶段一 · 2023</a><a href="#stage2" class="s">阶段二 · 2024</a><a href="#stage3" class="s">阶段三 · 2025</a><a href="#stage4" class="s">阶段四 · 2026</a><a href="#s4" class="">四、三条技术主线</a><a href="#s5" class="">五、对修图 judge 的映射</a><a href="#s6" class="">六、推荐阅读顺序</a></nav><div class="wrap"><header><h1>VLM as a Judge 发展路线图</h1><div class="meta sub">覆盖范围：图像生成 / 图像编辑 / 视频生成评测里的「打分器、奖励模型、MLLM 裁判」，共 22 篇，首发年月取 arXiv 编号前四位（YYMM）。</div></header>
+<section id="s1"><h2>一、一页看懂</h2><div class="concl"><ul class="b">
+<li><b>从「给总分」到「讲道理」。</b>2023 年的打分器只给一个标量；GPT-4V 类零样本判官能给理由，但和人的相关性只有 0.4 左右（VIEScore）；此后判官越来越像一个会写标准、会写理由的评审员。</li>
+<li><b>从「通用」到「专用」。</b>2025 年起，大规模人类偏好（200K 级）训出的专用奖励模型，在编辑场景明显胜过通用 VLM，并被证明能真正用来筛数据、做 RL。</li>
+<li><b>从「整图一个分」到「标准显式化」。</b>2024–2026 年的 checklist / rubric / 细粒度因子，把「好」拆成可逐条检查的小问题，再用蒸馏把慢的细判官压成快的小判官。</li>
+<li><b>判官自己也要被检验。</b>2026 年出现了专门审计判官的工作：调换候选顺序最多翻转 60.9% 的成对判断（EditJudgeBias）；也出现了专判「不该改的地方」的判官（PreserveReward）。</li></ul></div></section>
+<section id="s2"><h2>二、时间线</h2><div class="leg"><span><i class="c0" style="border-color:var(--c0)"></i>阶段一 2023 打分器 + 零样本裁判</span><span><i style="border-color:var(--c3)"></i>阶段二 2024 多维问题</span><span><i style="border-color:var(--c2)"></i>阶段三 2025 专用奖励模型 + 思维链 + RL</span><span><i style="border-color:var(--c1)"></i>阶段四 2026 rubric / 审计 / 专判保持</span></div>
+<div class="tw" style="padding:8px"><svg class="chart" viewBox="0 0 1274 400" role="img" aria-label="时间线">
+<rect x="40.0" y="8" width="384.0" height="384" class="c0" fill-opacity=".07" stroke="none"/>
+<text x="46.0" y="26" class="c0" stroke="none" font-size="12" font-weight="600">阶段一 · 2023</text>
+<rect x="424.0" y="8" width="144.0" height="384" class="c3" fill-opacity=".07" stroke="none"/>
+<text x="430.0" y="26" class="c3" stroke="none" font-size="12" font-weight="600">阶段二 · 2024</text>
+<rect x="568.0" y="8" width="288.0" height="384" class="c2" fill-opacity=".07" stroke="none"/>
+<text x="574.0" y="26" class="c2" stroke="none" font-size="12" font-weight="600">阶段三 · 2025</text>
+<rect x="856.0" y="8" width="288.0" height="384" class="c1" fill-opacity=".07" stroke="none"/>
+<text x="862.0" y="26" class="c1" stroke="none" font-size="12" font-weight="600">阶段四 · 2026</text>
+<line class="axis" x1="40" x2="1234" y1="190" y2="190"/>
+<line class="grid" x1="76.0" x2="76.0" y1="186" y2="194"/><text class="tick" x="76.0" y="208" text-anchor="middle">23-04</text>
+<line class="grid" x1="148.0" x2="148.0" y1="186" y2="194"/><text class="tick" x="148.0" y="208" text-anchor="middle">23-07</text>
+<line class="grid" x1="220.0" x2="220.0" y1="186" y2="194"/><text class="tick" x="220.0" y="208" text-anchor="middle">23-10</text>
+<line class="grid" x1="292.0" x2="292.0" y1="186" y2="194"/><text class="tick" x="292.0" y="208" text-anchor="middle">24-01</text>
+<line class="grid" x1="364.0" x2="364.0" y1="186" y2="194"/><text class="tick" x="364.0" y="208" text-anchor="middle">24-04</text>
+<line class="grid" x1="436.0" x2="436.0" y1="186" y2="194"/><text class="tick" x="436.0" y="208" text-anchor="middle">24-07</text>
+<line class="grid" x1="508.0" x2="508.0" y1="186" y2="194"/><text class="tick" x="508.0" y="208" text-anchor="middle">24-10</text>
+<line class="grid" x1="580.0" x2="580.0" y1="186" y2="194"/><text class="tick" x="580.0" y="208" text-anchor="middle">25-01</text>
+<line class="grid" x1="652.0" x2="652.0" y1="186" y2="194"/><text class="tick" x="652.0" y="208" text-anchor="middle">25-04</text>
+<line class="grid" x1="724.0" x2="724.0" y1="186" y2="194"/><text class="tick" x="724.0" y="208" text-anchor="middle">25-07</text>
+<line class="grid" x1="796.0" x2="796.0" y1="186" y2="194"/><text class="tick" x="796.0" y="208" text-anchor="middle">25-10</text>
+<line class="grid" x1="868.0" x2="868.0" y1="186" y2="194"/><text class="tick" x="868.0" y="208" text-anchor="middle">26-01</text>
+<line class="grid" x1="940.0" x2="940.0" y1="186" y2="194"/><text class="tick" x="940.0" y="208" text-anchor="middle">26-04</text>
+<line class="grid" x1="1012.0" x2="1012.0" y1="186" y2="194"/><text class="tick" x="1012.0" y="208" text-anchor="middle">26-07</text>
+<line class="grid" x1="1084.0" x2="1084.0" y1="186" y2="194"/><text class="tick" x="1084.0" y="208" text-anchor="middle">26-10</text>
+<line x1="76.0" x2="76.0" y1="190" y2="168" class="c0" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="76.0" cy="190" r="4" class="c0" stroke="none"/>
+<a href="#c2304_05977"><rect x="31.700000000000003" y="144" width="88.6" height="24" rx="5" class="c0" style="fill:var(--card)" stroke-width="1.5"/><text x="76.0" y="160" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">ImageReward</text><title>ImageReward · 2023-04</title></a>
+<line x1="124.0" x2="124.0" y1="190" y2="212" class="c0" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="124.0" cy="190" r="4" class="c0" stroke="none"/>
+<a href="#c2306_09341"><rect x="99.5" y="212" width="49.0" height="24" rx="5" class="c0" style="fill:var(--card)" stroke-width="1.5"/><text x="124.0" y="228" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">HPSv2</text><title>HPSv2 · 2023-06</title></a>
+<line x1="220.0" x2="220.0" y1="190" y2="168" class="c0" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="220.0" cy="190" r="4" class="c0" stroke="none"/>
+<a href="#c2310_01596"><rect x="182.3" y="144" width="75.4" height="24" rx="5" class="c0" style="fill:var(--card)" stroke-width="1.5"/><text x="220.0" y="160" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">ImagenHub</text><title>ImagenHub · 2023-10</title></a>
+<line x1="268.0" x2="268.0" y1="190" y2="212" class="c0" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="268.0" cy="190" r="4" class="c0" stroke="none"/>
+<a href="#c2312_10240"><rect x="227.0" y="212" width="82.0" height="24" rx="5" class="c0" style="fill:var(--card)" stroke-width="1.5"/><text x="268.0" y="228" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">RichHF-18K</text><title>RichHF-18K · 2023-12</title></a>
+<line x1="268.0" x2="268.0" y1="190" y2="138" class="c0" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="268.0" cy="190" r="4" class="c0" stroke="none"/>
+<a href="#c2312_14867"><rect x="233.6" y="114" width="68.8" height="24" rx="5" class="c0" style="fill:var(--card)" stroke-width="1.5"/><text x="268.0" y="130" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">VIEScore</text><title>VIEScore · 2023-12</title></a>
+<line x1="556.0" x2="556.0" y1="190" y2="168" class="c3" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="556.0" cy="190" r="4" class="c3" stroke="none"/>
+<a href="#c2412_21059"><rect x="508.4" y="144" width="95.19999999999999" height="24" rx="5" class="c3" style="fill:var(--card)" stroke-width="1.5"/><text x="556.0" y="160" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">VisionReward</text><title>VisionReward · 2024-12</title></a>
+<line x1="580.0" x2="580.0" y1="190" y2="212" class="c2" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="580.0" cy="190" r="4" class="c2" stroke="none"/>
+<a href="#c2501_13918"><rect x="539.0" y="212" width="82.0" height="24" rx="5" class="c2" style="fill:var(--card)" stroke-width="1.5"/><text x="580.0" y="228" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">VideoAlign</text><title>VideoAlign · 2025-01</title></a>
+<line x1="604.0" x2="604.0" y1="190" y2="138" class="c2" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="604.0" cy="190" r="4" class="c2" stroke="none"/>
+<a href="#c2502_06812"><rect x="582.8" y="114" width="42.4" height="24" rx="5" class="c2" style="fill:var(--card)" stroke-width="1.5"/><text x="604.0" y="130" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">HALO</text><title>HALO · 2025-02</title></a>
+<line x1="676.0" x2="676.0" y1="190" y2="242" class="c2" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="676.0" cy="190" r="4" class="c2" stroke="none"/>
+<a href="#c2505_03318"><rect x="605.3" y="242" width="141.39999999999998" height="24" rx="5" class="c2" style="fill:var(--card)" stroke-width="1.5"/><text x="676.0" y="258" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">UnifiedReward-Think</text><title>UnifiedReward-Think · 2025-05</title></a>
+<line x1="748.0" x2="748.0" y1="190" y2="168" class="c2" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="748.0" cy="190" r="4" class="c2" stroke="none"/>
+<a href="#c2508_20751"><rect x="710.3" y="144" width="75.4" height="24" rx="5" class="c2" style="fill:var(--card)" stroke-width="1.5"/><text x="748.0" y="160" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">Pref-GRPO</text><title>Pref-GRPO · 2025-08</title></a>
+<line x1="772.0" x2="772.0" y1="190" y2="212" class="c2" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="772.0" cy="190" r="4" class="c2" stroke="none"/>
+<a href="#c2509_23909"><rect x="734.3" y="212" width="75.4" height="24" rx="5" class="c2" style="fill:var(--card)" stroke-width="1.5"/><text x="772.0" y="228" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">EditScore</text><title>EditScore · 2025-09</title></a>
+<line x1="772.0" x2="772.0" y1="190" y2="138" class="c2" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="772.0" cy="190" r="4" class="c2" stroke="none"/>
+<a href="#c2509_26346"><rect x="731.0" y="114" width="82.0" height="24" rx="5" class="c2" style="fill:var(--card)" stroke-width="1.5"/><text x="772.0" y="130" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">EditReward</text><title>EditReward · 2025-09</title></a>
+<line x1="892.0" x2="892.0" y1="190" y2="168" class="c1" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="892.0" cy="190" r="4" class="c1" stroke="none"/>
+<a href="#c2602_13028"><rect x="801.5" y="144" width="181.0" height="24" rx="5" class="c1" style="fill:var(--card)" stroke-width="1.5"/><text x="892.0" y="160" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">Human-Aligned MLLM Judges</text><title>Human-Aligned MLLM Judges · 2026-02</title></a>
+<line x1="916.0" x2="916.0" y1="190" y2="212" class="c1" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="916.0" cy="190" r="4" class="c1" stroke="none"/>
+<a href="#c2603_14916"><rect x="878.3" y="212" width="75.4" height="24" rx="5" class="c1" style="fill:var(--card)" stroke-width="1.5"/><text x="916.0" y="228" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">EditHF-1M</text><title>EditHF-1M · 2026-03</title></a>
+<line x1="964.0" x2="964.0" y1="190" y2="138" class="c1" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="964.0" cy="190" r="4" class="c1" stroke="none"/>
+<a href="#c2605_07477"><rect x="923.0" y="114" width="82.0" height="24" rx="5" class="c1" style="fill:var(--card)" stroke-width="1.5"/><text x="964.0" y="130" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">ReasonEdit</text><title>ReasonEdit · 2026-05</title></a>
+<line x1="964.0" x2="964.0" y1="190" y2="242" class="c1" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="964.0" cy="190" r="4" class="c1" stroke="none"/>
+<a href="#c2605_08354"><rect x="886.7" y="242" width="154.6" height="24" rx="5" class="c1" style="fill:var(--card)" stroke-width="1.5"/><text x="964.0" y="258" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">Auto-Rubric as Reward</text><title>Auto-Rubric as Reward · 2026-05</title></a>
+<line x1="964.0" x2="964.0" y1="190" y2="108" class="c1" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="964.0" cy="190" r="4" class="c1" stroke="none"/>
+<a href="#c2605_18984"><rect x="909.8" y="84" width="108.39999999999999" height="24" rx="5" class="c1" style="fill:var(--card)" stroke-width="1.5"/><text x="964.0" y="100" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">Artifact-Bench</text><title>Artifact-Bench · 2026-05</title></a>
+<line x1="1036.0" x2="1036.0" y1="190" y2="168" class="c1" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="1036.0" cy="190" r="4" class="c1" stroke="none"/>
+<a href="#c2608_26956"><rect x="1001.6" y="144" width="68.8" height="24" rx="5" class="c1" style="fill:var(--card)" stroke-width="1.5"/><text x="1036.0" y="160" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">RubricRM</text><title>RubricRM · 2026-08</title></a>
+<line x1="1060.0" x2="1060.0" y1="190" y2="212" class="c1" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="1060.0" cy="190" r="4" class="c1" stroke="none"/>
+<a href="#c2609_22947"><rect x="1015.7" y="212" width="88.6" height="24" rx="5" class="c1" style="fill:var(--card)" stroke-width="1.5"/><text x="1060.0" y="228" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">RewardVerse</text><title>RewardVerse · 2026-09</title></a>
+<line x1="1084.0" x2="1084.0" y1="190" y2="272" class="c1" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="1084.0" cy="190" r="4" class="c1" stroke="none"/>
+<a href="#c2610_01670"><rect x="977.0" y="272" width="214.0" height="24" rx="5" class="c1" style="fill:var(--card)" stroke-width="1.5"/><text x="1084.0" y="288" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">Do MLLM Judges Judge the Edit?</text><title>Do MLLM Judges Judge the Edit? · 2026-10</title></a>
+<line x1="1084.0" x2="1084.0" y1="190" y2="138" class="c1" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="1084.0" cy="190" r="4" class="c1" stroke="none"/>
+<a href="#c2610_26740"><rect x="1036.4" y="114" width="95.19999999999999" height="24" rx="5" class="c1" style="fill:var(--card)" stroke-width="1.5"/><text x="1084.0" y="130" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">CheckDistill</text><title>CheckDistill · 2026-10</title></a>
+<line x1="1108.0" x2="1108.0" y1="190" y2="242" class="c1" stroke-width="1" stroke-opacity=".5"/>
+<circle cx="1108.0" cy="190" r="4" class="c1" stroke="none"/>
+<a href="#c2611_34446"><rect x="1053.8" y="242" width="108.39999999999999" height="24" rx="5" class="c1" style="fill:var(--card)" stroke-width="1.5"/><text x="1108.0" y="258" text-anchor="middle" font-size="11" font-family="var(--mono)" style="fill:var(--ink)" stroke="none">PreserveReward</text><title>PreserveReward · 2026-11</title></a>
+</svg></div><div class="fine">点击节点跳到下文卡片；横轴为首发年月。</div></section>
+<section id="s3"><h2>三、分阶段：解决什么、怎么做、留下什么</h2><h3 id="stage1">阶段一 · 2023：偏好打分器与零样本裁判</h3><p><b>解决了什么：</b>以前用 FID / CLIP Score 评文生图，和人的感受对不上。这一阶段做了两件事：一是把「人觉得哪张好」变成数据（ImageReward 137k 比较、HPSv2 近 80 万次选择）；二是发现通用 MLLM 不训练也能当裁判，还能说理由（VIEScore）。RichHF 则第一次不只给总分，而是标出「哪块区域不对、哪个词没画出来」。</p>
+<p><b>典型做法：</b></p><ul class="b">
+<li>输入输出：CLIP/BLIP 类打分器 = 「prompt + 一张图」→ 一个标量分（ImageReward、HPSv2）；零样本 MLLM = 「prompt + 图」→ 分数 + 文字理由（VIEScore）；RichHF = 图 → 热力图 + 缺失词 + 多项分数。</li>
+<li>训练：打分器用成对偏好（Bradley-Terry 一类的「赢家分高于输家分」）训练；VIEScore 不训练；RichHF 用监督回归/预测。</li></ul>
+<p><b>留下的问题：</b>标量分是黑箱、难解释，容易被 reward hacking；零样本 GPT 判官在编辑任务上明显不如生成任务（VIEScore）；ImagenHub 指出多数自动指标与人的相关性不到 0.2。→ 需要把「好不好」拆开，并且用更多人类数据训专用判官。</p><div class="grid2"><div class="card b0" id="c2304_05977" style="border-top:3px solid var(--c0)"><h4>ImageReward <span class="chip">2023-04</span> <a class="fine" href="https://arxiv.org/abs/2304.05977">arXiv:2304.05977</a></h4><div>首个通用文生图人类偏好奖励模型：137k 专家比较（评分+排序）训练；并提出 ReFL，直接用打分器微调扩散模型。</div><div class="fine" style="margin-top:6px">基座/模型：BLIP 系列骨干（具体权重此处未核）</div></div><div class="card b0" id="c2306_09341" style="border-top:3px solid var(--c0)"><h4>HPSv2 <span class="chip">2023-06</span> <a class="fine" href="https://arxiv.org/abs/2306.09341">arXiv:2306.09341</a></h4><div>HPD v2：798,090 次人类选择、433,760 对图；微调 OpenCLIP 得到 HPS v2，并研究评测用 prompt 的设计。</div><div class="fine" style="margin-top:6px">基座/模型：OpenCLIP ViT-H/14</div></div><div class="card b0" id="c2310_01596" style="border-top:3px solid var(--c0)"><h4>ImagenHub <span class="chip">2023-10</span> <a class="fine" href="https://arxiv.org/abs/2310.01596">arXiv:2310.01596</a></h4><div>统一 7 类条件生成/编辑任务的推理与人评（语义一致性 SC + 感知质量 PQ），评了约 30 个模型；发现除主体驱动生成外，现有自动指标与人的 Spearman 都不到 0.2。</div><div class="fine" style="margin-top:6px">基座/模型：无（人评与评测库，不训模型）</div></div><div class="card b0" id="c2312_14867" style="border-top:3px solid var(--c0)"><h4>VIEScore <span class="chip">2023-12</span> <a class="fine" href="https://arxiv.org/abs/2312.14867">arXiv:2312.14867</a></h4><div>用 MLLM 零样本给 SC / PQ 打分并输出理由；GPT-4o 版与人的 Spearman 为 0.4（人与人 0.45），开源 MLLM 明显更弱，编辑任务上不如生成任务。</div><div class="fine" style="margin-top:6px">基座/模型：零样本；主力 GPT-4v / GPT-4o</div></div><div class="card b0" id="c2312_10240" style="border-top:3px solid var(--c0)"><h4>RichHF-18K <span class="chip">2023-12</span> <a class="fine" href="https://arxiv.org/abs/2312.10240">arXiv:2312.10240</a></h4><div>在 18K 生成图上标「不合理/不对齐的区域」和「图里缺失或画错的词」+ 多项分数，训练多模态 Transformer 预测；预测结果可用来筛训练数据、用热力图做 inpaint 的 mask。</div><div class="fine" style="margin-top:6px">基座/模型：ViT-B16 图像编码器 + T5 base 编解码器（T5X）</div></div></div>
+<h3 id="stage2">阶段二 · 2024：拆成多维检查问题</h3><p><b>解决了什么：</b>总分太笼统。VisionReward 把偏好拆成 9 个维度、64 个「是/否」检查问题，由 VLM 逐题回答，再用线性权重合成总分，因此能看出「哪一条拉低了分数」。</p>
+<p><b>典型做法：</b>输入图（或视频）+ 一组二分类问题 → 每题答 yes/no → 线性加权（权重从人类偏好对里学）。训练 = 在 CogVLM2 上微调回答问题 + 学权重，两步分开。</p>
+<p><b>留下的问题：</b>问题清单是通用的、人工设计的，换任务（比如修图）要重新设计；且仍是「单张图 + 问题」的形态。→ 2025 年起转向直接用大规模偏好数据训端到端奖励模型，并让它「先想再判」。</p><div class="grid2"><div class="card b3" id="c2412_21059" style="border-top:3px solid var(--c3)"><h4>VisionReward <span class="chip">2024-12</span> <a class="fine" href="https://arxiv.org/abs/2412.21059">arXiv:2412.21059</a></h4><div>把偏好拆成 9 个大维度、64 个二分类细问题，再用线性加权合成总分（可解释）；偏好预测准确率比 VideoScore 高 17.2%。</div><div class="fine" style="margin-top:6px">基座/模型：CogVLM2（图像）/ CogVLM2-Video（视频）</div></div></div>
+<h3 id="stage3">阶段三 · 2025：大规模偏好训专用奖励模型 + 思维链 + RL</h3><p><b>解决了什么：</b>RL 训练生成/编辑模型需要又准又稳的奖励。这一年的共识：通用 VLM（包括很大的开源模型）给的信号不够，必须拿大规模、协议严格的人类偏好去训专用奖励模型（VideoAlign 182k 视频三元组；EditReward 200K+ 编辑偏好对；EditScore 7B–72B 系列），并用它在 RL 或数据筛选里真正涨点。</p>
+<p><b>典型做法：</b></p><ul class="b">
+<li>输入输出：视频/编辑场景下「原图（或视频）+ 指令 + 候选」→ 多维标量分（VideoReward 的 VQ/MQ/TA；EditReward 的编辑评分）或成对偏好。</li>
+<li>训练：BT / 带平局的成对损失、回归（EditScore、EditReward 都对比过回归与成对不确定性损失）；UnifiedReward-Think 用「冷启动 SFT → 拒绝采样 → GRPO」让判官写思维链；Pref-GRPO 则把奖励换成组内成对胜率。</li>
+<li>局部性：HALO 蒸馏 GPT-4o 做 patch 级奖励，补「整段分数看不见局部瑕疵」。</li></ul>
+<p><b>留下的问题：</b>数据贵（200K 级专家标注）；分数仍是黑箱或维度固定；判官会漂移、会有偏差却无人审计；「该保持不变的区域」没人专门判。→ 2026 年的 rubric/checklist、细粒度因子、判官审计与专判保持。</p><div class="grid2"><div class="card b2" id="c2501_13918" style="border-top:3px solid var(--c2)"><h4>VideoAlign <span class="chip">2025-01</span> <a class="fine" href="https://arxiv.org/abs/2501.13918">arXiv:2501.13918</a></h4><div>182k 视频三元组、按 VQ / MQ / TA 三维成对标注，训练 VideoReward；并给出 Flow-DPO / Flow-RWR / Flow-NRG 三种对齐方式。</div><div class="fine" style="margin-top:6px">基座/模型：Qwen2-VL-2B</div></div><div class="card b2" id="c2502_06812" style="border-top:3px solid var(--c2)"><h4>HALO <span class="chip">2025-02</span> <a class="fine" href="https://arxiv.org/abs/2502.06812">arXiv:2502.06812</a></h4><div>蒸馏 GPT-4o 得到 patch（局部）奖励模型，和整段视频奖励一起用 Gran-DPO 训练，专治「局部瑕疵」。</div><div class="fine" style="margin-top:6px">基座/模型：视频奖励用 VideoScore；patch 奖励基座此处未核</div></div><div class="card b2" id="c2505_03318" style="border-top:3px solid var(--c2)"><h4>UnifiedReward-Think <span class="chip">2025-05</span> <a class="fine" href="https://arxiv.org/abs/2505.03318">arXiv:2505.03318</a></h4><div>让奖励模型先写多维度长链思考再给结论：冷启动（蒸馏 CoT）→ 拒绝采样 → GRPO 三阶段，成对比较输出「哪张更好」。</div><div class="fine" style="margin-top:6px">基座/模型：LLaVA-OneVision-7B（另有 Qwen2.5-VL-7B 版）</div></div><div class="card b2" id="c2508_20751" style="border-top:3px solid var(--c2)"><h4>Pref-GRPO <span class="chip">2025-08</span> <a class="fine" href="https://arxiv.org/abs/2508.20751">arXiv:2508.20751</a></h4><div>不是新判官而是新用法：把点分奖励改成「组内两两比较的胜率」当 GRPO 奖励，缓解分差极小导致的虚假优势和 reward hacking；并配 UniGenBench。</div><div class="fine" style="margin-top:6px">基座/模型：判官用 UnifiedReward；被训策略含 FLUX.1-dev</div></div><div class="card b2" id="c2509_23909" style="border-top:3px solid var(--c2)"><h4>EditScore <span class="chip">2025-09</span> <a class="fine" href="https://arxiv.org/abs/2509.23909">arXiv:2509.23909</a></h4><div>EditReward-Bench + EditScore 系列（7B–72B）；自集成后最大版在基准上超过 GPT-5；证明高保真奖励是编辑模型在线 RL 的前提（对 OmniGen2 做 RL）。</div><div class="fine" style="margin-top:6px">基座/模型：Qwen2.5-VL（7B–72B）；另有 Qwen3-VL-8B 版本</div></div><div class="card b2" id="c2509_26346" style="border-top:3px solid var(--c2)"><h4>EditReward <span class="chip">2025-09</span> <a class="fine" href="https://arxiv.org/abs/2509.26346">arXiv:2509.26346</a></h4><div>200K+ 专家标注的编辑偏好对（EditReward-Data）；在 GenAI-Bench、AURORA-Bench、ImagenHub、EditReward-Bench 上人类对齐 SOTA；用它从 ShareGPT-4o-Image 筛子集训 Step1X-Edit 更好。</div><div class="fine" style="margin-top:6px">基座/模型：Qwen2.5-VL-7B-Instruct</div></div></div>
+<h3 id="stage4">阶段四 · 2026：rubric/checklist、细粒度因子、判官审计、专判保持</h3><p><b>解决了什么：</b>四个方向并行：(a) 把判官的标准写成显式的 rubric / checklist，按题目动态生成，缓解点分漂移与位置偏差（Auto-Rubric、RubricRM、RewardVerse、CheckDistill）；(b) 把评测拆成更细的因子或维度（Human-Aligned 12 因子、EditHF 三维、ReasonEdit 的可解释理由）；(c) 审计判官本身：EditJudgeBias 发现调换候选顺序最多让 60.9% 的成对判断翻转，Artifact-Bench 说明 MLLM 对视频瑕疵的感知远不可靠；(d) 专门判「不该改的地方」（PreserveReward）。</p>
+<p><b>典型做法：</b></p><ul class="b">
+<li>输入输出：「原图 + 编辑图 + 指令」→ rubric/checklist（先生成标准）→ 逐条/分维度打分 → 聚合；或学生模型直接吐出分数分布（CheckDistill）。</li>
+<li>训练：SFT + GRPO（RubricRM、ReasonEdit、RewardVerse 的 RGPO）；on-policy 自蒸馏，把带 checklist/教师信息的老师压进不带推理的学生（CheckDistill、PreserveReward）；零样本/少样本（Auto-Rubric）。</li></ul>
+<p><b>留下的问题：</b>rubric 生成本身质量难控；蒸馏出的小判官对「看不见的细节」仍有天花板；判官偏差只被审计、尚未被系统修复；修图这类强调「保持 + 微调」的场景，公开数据和基准仍少。</p><div class="grid2"><div class="card b1" id="c2602_13028" style="border-top:3px solid var(--c1)"><h4>Human-Aligned MLLM Judges <span class="chip">2026-02</span> <a class="fine" href="https://arxiv.org/abs/2602.13028">arXiv:2602.13028</a></h4><div>把编辑评测拆成 12 个细粒度因子（保持 / 编辑质量 / 指令忠实），建人类验证基准，证明传统指标分不清「改过头」和「语义不准」。</div><div class="fine" style="margin-top:6px">基座/模型：默认 GPT-5-mini（可换任意 MLLM）</div></div><div class="card b1" id="c2603_14916" style="border-top:3px solid var(--c1)"><h4>EditHF-1M <span class="chip">2026-03</span> <a class="fine" href="https://arxiv.org/abs/2603.14916">arXiv:2603.14916</a></h4><div>百万级编辑偏好数据（29M+ 偏好对、148K MOS，三维：视觉质量 / 指令对齐 / 属性保持）；EditHF 读「原图+编辑图+指令」打三维分，EditHF-Reward 微调 Qwen-Image-Edit。</div><div class="fine" style="margin-top:6px">基座/模型：InternVL3.5（具体尺寸此处未核）</div></div><div class="card b1" id="c2605_07477" style="border-top:3px solid var(--c1)"><h4>ReasonEdit <span class="chip">2026-05</span> <a class="fine" href="https://arxiv.org/abs/2605.07477">arXiv:2605.07477</a></h4><div>ReasonEdit-22K：22K 编辑图 + 113K 条 CoT 解释 + 1.3M 条对解释的人评；用 RE-Reward 当奖励、GRPO 训出会写理由的编辑评测器。</div><div class="fine" style="margin-top:6px">基座/模型：RE-Reward：Qwen3.5-4B；评测器 ReasonEdit：Qwen-3.5-9B</div></div><div class="card b1" id="c2605_08354" style="border-top:3px solid var(--c1)"><h4>Auto-Rubric as Reward <span class="chip">2026-05</span> <a class="fine" href="https://arxiv.org/abs/2605.08354">arXiv:2605.08354</a></h4><div>先让 VLM 把隐含偏好外化为「针对本题的 rubric」，再逐条比较；可零样本/少样本，且抑制位置偏差；RPO 把它蒸成二元奖励用于训练。</div><div class="fine" style="margin-top:6px">基座/模型：Qwen3-VL-8B（Instruct）为主要实验模型</div></div><div class="card b1" id="c2605_18984" style="border-top:3px solid var(--c1)"><h4>Artifact-Bench <span class="chip">2026-05</span> <a class="fine" href="https://arxiv.org/abs/2605.18984">arXiv:2605.18984</a></h4><div>AI 生成视频瑕疵基准：三层瑕疵分类、三类任务（真假分类 / 成对真实感比较 / 细粒度瑕疵识别），测 19 个 MLLM，多数在难设置下接近随机。</div><div class="fine" style="margin-top:6px">基座/模型：无（评测基准）</div></div><div class="card b1" id="c2608_26956" style="border-top:3px solid var(--c1)"><h4>RubricRM <span class="chip">2026-08</span> <a class="fine" href="https://arxiv.org/abs/2608.26956">arXiv:2608.26956</a></h4><div>成对生成式奖励：先生成输入专属 rubric（维度、权重、评分标准）再逐条打分；SFT 教范式 + GRPO 用维度级奖励优化。</div><div class="fine" style="margin-top:6px">基座/模型：Qwen3.5-4B（文生图）/ Qwen3.5-9B（编辑）</div></div><div class="card b1" id="c2609_22947" style="border-top:3px solid var(--c1)"><h4>RewardVerse <span class="chip">2026-09</span> <a class="fine" href="https://arxiv.org/abs/2609.22947">arXiv:2609.22947</a></h4><div>视频奖励：用动态 rubric 当「语义锚」，缓解点分的 scalar drift（分数尺度随 prompt 漂移）；RGPO 两阶段联合优化 rubric 生成器与打分器；16 维 EvalVerse 基准。</div><div class="fine" style="margin-top:6px">基座/模型：Qwen2.5-VL-7B</div></div><div class="card b1" id="c2610_01670" style="border-top:3px solid var(--c1)"><h4>Do MLLM Judges Judge the Edit? <span class="chip">2026-10</span> <a class="fine" href="https://arxiv.org/abs/2610.01670">arXiv:2610.01670</a></h4><div>EditJudgeBias：1,196 条真实编辑 + 13 种「不改变质量」的干扰线索，审计 5 个 MLLM 判官；调换候选顺序最多让 60.9% 的成对判断翻转（重复提问仅 1.0–10.5%）。</div><div class="fine" style="margin-top:6px">基座/模型：被审计：gpt-5.5、gemini-3.5-flash 等 5 个 + 另测 qwen3-vl-32b-instruct</div></div><div class="card b1" id="c2610_26740" style="border-top:3px solid var(--c1)"><h4>CheckDistill <span class="chip">2026-10</span> <a class="fine" href="https://arxiv.org/abs/2610.26740">arXiv:2610.26740</a></h4><div>把「逐条原子化 checklist」的判断蒸进学生模型：上线时不用 checklist、不写推理，直接输出 4 个维度的分数分布；MMRB2 / MER-Bench / EditReward-Bench 聚合准确率 72.30% / 56.67% / 82.90%。</div><div class="fine" style="margin-top:6px">基座/模型：Qwen3-VL-8B-Instruct</div></div><div class="card b1" id="c2611_34446" style="border-top:3px solid var(--c1)"><h4>PreserveReward <span class="chip">2026-11</span> <a class="fine" href="https://arxiv.org/abs/2611.34446">arXiv:2611.34446</a></h4><div>只判「该保持不变的地方有没有被动」：回归打分 + 双教师在线自蒸馏（局部裁剪教师看细微变化，联合教师判断变化是否符合指令）。</div><div class="fine" style="margin-top:6px">基座/模型：Qwen3.5-9B / Qwen3.8-27B</div></div></div></section>
+<section id="s4"><h2>四、三条技术主线对比</h2><div class="tw"><table><thead><tr><th>主线</th><th>输出形态</th><th>训练信号</th><th>代表作</th><th>优点</th><th>缺点</th></tr></thead><tbody>
+<tr><td><b>A 标量/偏好打分器</b></td><td>一个标量分（点分）；或在两张图之间选赢家（成对）。多数只给总分，VideoReward、EditHF 给多维分</td><td>人类成对偏好（BT / 带平局 / 不确定性损失）、人类打分回归</td><td><a href="#c2304_05977">ImageReward</a>、<a href="#c2306_09341">HPSv2</a>、<a href="#c2501_13918">VideoAlign</a>、<a href="#c2509_26346">EditReward</a>、<a href="#c2603_14916">EditHF-1M</a></td><td>推理快、一次前向就出分；可直接当 RL 奖励；数据足够时与人对齐最好（EditReward 200K+ 对）</td><td>黑箱、不解释；依赖昂贵的大规模标注；点分在 RL 里易 hacking / 虚假优势（Pref-GRPO 指出）</td></tr>
+<tr><td><b>B 带理由的生成式判官</b></td><td>先写思维链/理由，再输出分数或「谁更好」；零样本或微调均可</td><td>零样本（VIEScore）；SFT 冷启动 + 拒绝采样 + GRPO（UnifiedReward-Think）；GRPO 训理由质量（ReasonEdit）</td><td><a href="#c2312_14867">VIEScore</a>、<a href="#c2505_03318">UnifiedReward-Think</a>、<a href="#c2605_07477">ReasonEdit</a>、<a href="#c2509_23909">EditScore</a></td><td>可解释、可诊断；能利用通用模型的推理；少量数据即可起步</td><td>长推理慢、做在线 RL 奖励贵；理由可能不忠实；对候选顺序等线索敏感（EditJudgeBias）</td></tr>
+<tr><td><b>C 多维拆解 / rubric / checklist</b></td><td>先有一组可验证的维度/问题/评分标准，再逐条打分后聚合；rubric 可固定或按题目动态生成</td><td>固定问题 + 线性权重（VisionReward）；动态 rubric + SFT/GRPO（RubricRM、RewardVerse）；零样本外化（Auto-Rubric）；蒸进无推理学生（CheckDistill）</td><td><a href="#c2412_21059">VisionReward</a>、<a href="#c2605_08354">Auto-Rubric as Reward</a>、<a href="#c2608_26956">RubricRM</a>、<a href="#c2609_22947">RewardVerse</a>、<a href="#c2610_26740">CheckDistill</a>、<a href="#c2602_13028">Human-Aligned MLLM Judges</a></td><td>标准显式、可审计、可复用人类经验；缓解点分漂移与位置偏差；便于定位具体毛病</td><td>标准本身需要设计或生成，质量难控；逐条判断成本高；聚合权重仍需数据</td></tr>
+</tbody></table></div>
+<p class="fine">三条线不是互斥的：EditReward 用 A 的形态做出最强的人类对齐；CheckDistill 把 C 的 checklist 蒸进 A 形态的快判官；UnifiedReward-Think 是 B，其输出里也包含分维度打分。</p></section>
+<section id="s5"><h2>五、对修图 judge 的映射</h2><h3 id="m1">痛点一：高效把人的判断经验蒸馏进模型（标注体系）</h3>
+<div class="tw"><table><thead><tr><th>论文</th><th>为什么相关</th></tr></thead><tbody>
+<tr><td><a href="#c2509_26346">EditReward</a></td><td>最完整的「编辑偏好」标注范例：200K+ 偏好对，由培训过的专家按严格协议标注，并展示了怎样用它筛训练数据。</td></tr>
+<tr><td><a href="#c2312_10240">RichHF-18K</a></td><td>标注形态的教科书：不只总分，还标区域和缺失词。修图里「哪里被改坏」同样适合区域化标注。</td></tr>
+<tr><td><a href="#c2412_21059">VisionReward</a></td><td>把经验写成 64 个二分类检查问题 + 线性权重：标注者只需回答是/否，一致性更高，可看到每一条的贡献。</td></tr>
+<tr><td><a href="#c2605_08354">Auto-Rubric as Reward</a>、<a href="#c2608_26956">RubricRM</a></td><td>把专家的隐含偏好外化成 rubric；Auto-Rubric 报告零样本/少样本即可部署，对少量标注很友好。</td></tr>
+<tr><td><a href="#c2610_26740">CheckDistill</a></td><td>用 checklist 老师教无推理的快学生，解决「标准细致但推理太慢」的矛盾。</td></tr>
+<tr><td><a href="#c2603_14916">EditHF-1M</a></td><td>三维（质量 / 指令对齐 / 属性保持）+ 148K MOS 与 29M+ 偏好对，示范如何把一个标注体系规模化。</td></tr>
+<tr><td><a href="#c2310_01596">ImagenHub</a></td><td>培训评审员、定统一指南并报告评审员间一致性（Krippendorff's alpha）的流程。</td></tr>
+</tbody></table></div>
+<h3 id="m2">痛点二：看清细节、同时看两张图、对照要求判断</h3>
+<div class="tw"><table><thead><tr><th>论文</th><th>为什么相关</th></tr></thead><tbody>
+<tr><td><a href="#c2611_34446">PreserveReward</a></td><td>专判「未编辑区域有没有被动」：局部裁剪教师看细微变化，联合教师再判断这些变化是否符合指令——与「看两张图的差别」最贴近。</td></tr>
+<tr><td><a href="#c2602_13028">Human-Aligned MLLM Judges</a></td><td>12 个因子把「保持 / 编辑质量 / 指令忠实」拆开，并证明传统指标分不清过度编辑。</td></tr>
+<tr><td><a href="#c2312_14867">VIEScore</a></td><td>基线：GPT 零样本在编辑任务上的短板，说明「读两张图」本身就是难点。</td></tr>
+<tr><td><a href="#c2610_01670">Do MLLM Judges Judge the Edit?</a></td><td>必须知道的坑：成对判断对候选顺序极敏感，设计两图比较时要双向各问一次。</td></tr>
+<tr><td><a href="#c2509_23909">EditScore</a>、<a href="#c2509_26346">EditReward</a></td><td>输入是「原图 + 编辑图 + 指令」的专用编辑判官；EditScore 还讨论自集成与开源大模型信号不足。</td></tr>
+<tr><td><a href="#c2605_07477">ReasonEdit</a>、<a href="#c2505_03318">UnifiedReward-Think</a></td><td>让判官先写出差异再下结论，理由可用来查它到底看到了什么。</td></tr>
+<tr><td><a href="#c2502_06812">HALO</a></td><td>局部（patch）奖励的思路——整体分会漏掉局部瑕疵，可迁移到图像局部放大判断。</td></tr>
+</tbody></table></div></section>
+<section id="s6"><h2>六、推荐阅读顺序</h2><h3 id="r1">必读 5 篇</h3><ol class="b">
+<li><a href="../papers/2023-12_VIEScore/index.html"><b>VIEScore</b></a>（2312）：零样本 MLLM 判官的起点，建立「分数 + 理由」的形态和基线。</li>
+<li><a href="../papers/2023-12_RichHF-18K/index.html"><b>RichHF-18K</b></a>（2312）：细粒度、区域化标注体系的范例。</li>
+<li><a href="../papers/2024-12_VisionReward/index.html"><b>VisionReward</b></a>（2412）：把偏好拆成可检查的小问题，理解 checklist 路线的源头。</li>
+<li><a href="../papers/2025-05_UnifiedReward-Think/index.html"><b>UnifiedReward-Think</b></a>（2505）：判官「先想后判」的训练配方（冷启动 → 拒绝采样 → GRPO）。</li>
+<li><a href="../papers/2025-09_EditReward/index.html"><b>EditReward</b></a>（2509）：编辑场景最完整的偏好数据与奖励模型，并验证其对数据筛选的价值。</li></ol>
+<p><b>参考篇（视频）：</b><a href="../papers/2025-01_VideoAlign/index.html"><b>VideoAlign</b></a>（2501，引用 388，本方向引用最高的 VLM 奖励模型）：视频多维偏好数据 + VideoReward，看它的标注与损失设计，视频特有部分作参考。</p>
+<p class="fine">建议顺序即上述编号：先看形态（1）、标注（2）、拆维度（3），再看训练方法（4），最后落到编辑场景（5）。</p><h3 id="r2">延伸阅读（按主题）</h3><h3 id="x1">打分器与基准（补背景）</h3><ul class="b"><li><a href="#c2304_05977">ImageReward</a>、<a href="#c2306_09341">HPSv2</a>、<a href="#c2310_01596">ImagenHub</a></li></ul>
+<h3 id="x2">编辑专用判官与基准</h3><ul class="b"><li><a href="#c2509_23909">EditScore</a>、<a href="#c2602_13028">Human-Aligned MLLM Judges</a>、<a href="#c2603_14916">EditHF-1M</a>、<a href="#c2605_07477">ReasonEdit</a>、<a href="#c2610_26740">CheckDistill</a>、<a href="#c2611_34446">PreserveReward</a></li></ul>
+<h3 id="x3">rubric / checklist 路线</h3><ul class="b"><li><a href="#c2605_08354">Auto-Rubric as Reward</a>、<a href="#c2608_26956">RubricRM</a>、<a href="#c2609_22947">RewardVerse</a>、<a href="#c2610_26740">CheckDistill</a></li></ul>
+<h3 id="x4">RL 里怎么用奖励</h3><ul class="b"><li><a href="#c2508_20751">Pref-GRPO</a>、<a href="#c2501_13918">VideoAlign</a>、<a href="#c2509_23909">EditScore</a></li></ul>
+<h3 id="x5">判官偏差与可靠性审计</h3><ul class="b"><li><a href="#c2610_01670">Do MLLM Judges Judge the Edit?</a>、<a href="#c2605_18984">Artifact-Bench</a></li></ul>
+<h3 id="x6">视频方向</h3><ul class="b"><li><a href="#c2501_13918">VideoAlign</a>、<a href="#c2502_06812">HALO</a>、<a href="#c2609_22947">RewardVerse</a>、<a href="#c2605_18984">Artifact-Bench</a></li></ul>
+<p class="fine">点击论文名跳到本页对应卡片；每篇的 arXiv 链接在卡片里。必读 5 篇之外尚未全部生成精读页。</p></section></div></div><script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

@@ -1,0 +1,224 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>RichHF-18K / RAHF 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+
+.fg{margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}.fg img{width:100%;display:block;border-radius:4px;cursor:zoom-in}.fg figcaption{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.5}.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row4 img,.row2 img{width:100%;display:block;border-radius:4px;cursor:zoom-in}.row4 .c,.row2 .c{font-size:12px;color:var(--sub);text-align:center;margin-top:3px}.en{color:var(--sub);font-size:12.5px;border-left:2px solid var(--line);padding-left:10px;margin:4px 0}</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div><a href="#s1">一、一句话看懂</a><a href="#s2">二、任务：这个 judge 判什么</a><a class="s" href="#s2a">瑕疵定义</a><a class="s" href="#s2b">不对齐定义</a><a href="#s3">三、输入输出样例</a><a class="s" href="#s3a">瑕疵热力图</a><a class="s" href="#s3b">不对齐热力图</a><a class="s" href="#s3c">四个分数</a><a class="s" href="#s3d">关键词样例</a><a href="#s4">四、数据与标注</a><a class="s" href="#s4a">来源与规模</a><a class="s" href="#s4b">界面与流程</a><a class="s" href="#s4c">合并方式</a><a class="s" href="#s4d">分布与一致性</a><a class="s" href="#s4e">标注问题</a><a href="#s5">五、训练方法</a><a class="s" href="#s5a">结构</a><a class="s" href="#s5b">两种变体</a><a class="s" href="#s5c">损失与超参</a><a href="#s6">六、评测</a><a class="s" href="#s6a">分数（Tab.1）</a><a class="s" href="#s6b">瑕疵热力图（Tab.2）</a><a class="s" href="#s6c">不对齐热力图（Tab.3）</a><a class="s" href="#s6d">关键词（Tab.4）</a><a href="#s7">七、用 RAHF 改进生成：实验</a><a class="s" href="#s7a">微调 Muse</a><a class="s" href="#s7b">Guidance</a><a class="s" href="#s7c">Inpainting</a><a href="#s8">八、对修图 judge 的启发</a><a class="s" href="#s8a">标注体系</a><a class="s" href="#s8b">看细节</a><a href="#s9">九、局限</a><a class="s" href="#s9a">原文承认</a><a class="s" href="#s9b">本页观察</a><a href="#s10">附：关键原文摘录</a></nav><div class="wrap"><header><h1>RichHF-18K / RAHF：给文生图结果做「点标 + 打分」的丰富反馈，并训小模型自动预测</h1>
+<div class="sub meta">Rich Human Feedback for Text-to-Image Generation · <a href="https://arxiv.org/abs/2312.10240">arXiv 2312.10240</a> · 2023-12 · CVPR 2024</div></header>
+<section id="s1"><h2>一、一句话看懂</h2><div class="concl"><ul class="b">
+<li><b>它判什么：</b>给一张文生图的结果，输出四个 1–5 分制的分数（合理性、图文对齐、美学、总分），外加「哪里有瑕疵/不合理」「哪里和 prompt 对不上」两张热力图，以及 prompt 里哪些词没被画出来。</li>
+<li><b>怎么训出来：</b>在 Pick-a-Pic 的 18K 张图上，每张由 3 位标注员在同一个界面里点点（点的是区域）、点词、打分，得到 RichHF-18K；然后用 ViT + T5X 的多模态 Transformer（RAHF）做回归 + 序列生成，损失是热力图 MSE、分数 MSE、关键词序列交叉熵的加权和。</li>
+<li><b>最该记住：</b>RAHF <b>不是通用 VLM</b>，是 ViT-B/16 + T5-base 的小模型（原文未说明具体预训练权重来源），靠「点标区域」把判断落到像素上；预测出的热力图可直接当 inpainting mask，预测分数可筛选微调数据 / 当引导，并在没见过的 Muse 上也有提升。</li></ul></div>
+<p class="fine">注意：本文的「judge」是任务专用的小型判别模型，没有语言理由输出，不是 LLM-as-a-judge。</p></section><section id="s2"><h2>二、任务：这个 judge 判什么</h2><p>大白话：不只告诉你「这图 3.2 分」，而是告诉你「哪里坏了、哪个词没画出来、每个维度大概几分」。</p>
+<p><b>输入：</b>一张生成图 + 生成它用的文本 prompt。<b>输出（共 7 个预测头 / 3 类）：</b></p>
+<div class="tw"><table><tr><th>输出</th><th>形式</th><th>含义（原文口径）</th></tr>
+<tr><td>瑕疵/不合理热力图</td><td>像素级热力图</td><td>artifacts / implausibility 区域，如变形的人体、畸形物体、乱码文字、无意义表示、过度模糊</td></tr>
+<tr><td>图文不对齐热力图</td><td>像素级热力图</td><td>与 prompt 不符的区域</td></tr>
+<tr><td>不对齐关键词</td><td>token 序列</td><td>prompt 里被画错或漏画的词（被错画的词在目标序列里加特殊后缀）</td></tr>
+<tr><td>Plausibility / Alignment / Aesthetics / Overall</td><td>4 个标量，1–5 Likert，训练时归一到 [0,1]</td><td>合理性 / 图文对齐 / 美学 / 总体</td></tr></table></div>
+<h3 id="s2a">瑕疵（artifact / implausibility）定义，补充材料 8.1</h3>
+<ul class="b"><li>人/动物身体或脸变形、缺失、多出部位（prompt 指明的除外）；</li><li>非人/动物物体变形（家具、车辆、建筑等）；</li><li>文字变形、无意义或拼错；</li><li>不真实 / 无意义 / 难以理解的表示；</li><li>过度模糊或缺乏清晰度（对焦于局部可以）；</li><li>其他未覆盖的瑕疵。</li></ul>
+<h3 id="s2b">图文不对齐定义与「点哪里」，补充材料 8.2</h3>
+<div class="tw"><table><tr><th>类型</th><th>定义</th><th>标注动作</th></tr>
+<tr><td>Something is missing</td><td>prompt 里的人/动物/物体在图中缺失</td><td>点 prompt 里该词</td></tr>
+<tr><td>Incorrect attributes</td><td>属性（如颜色）不对</td><td>点该属性词 + 点图上物体区域</td></tr>
+<tr><td>Incorrect actions</td><td>动作未表现</td><td>点该动作词 + 点图上错误动作区域</td></tr>
+<tr><td>Incorrect numbers</td><td>数量不符</td><td>点数字词</td></tr>
+<tr><td>Incorrect position</td><td>空间位置关系不符</td><td>点位置词</td></tr>
+<tr><td>Other</td><td>其他不一致</td><td>点相应词</td></tr></table></div></section><section id="s3"><h2>三、输入输出样例</h2><p>以下都是论文里的真实样例。RAHF 没有文字理由输出，所以「输出」就是热力图、分数和关键词。</p>
+<h3 id="s3a">样例 1：瑕疵热力图（原文 Fig. 5）</h3>
+<p>Prompt：<code>photo of a slim asian little girl ballerina with long hair wearing white tights running on a beach from behind nikon D5</code></p><div class="row4"><div><img class="src" src="fig/h_art_img.jpg"><div class="c">(a) Image</div></div><div><img class="src" src="fig/h_art_gt.jpg"><div class="c">(b) GT（人工点标平均）</div></div><div><img class="src" src="fig/h_art_ours.jpg"><div class="c">(c) RAHF</div></div><div><img class="src" src="fig/h_art_resnet.jpg"><div class="c">(d) ResNet-50 基线</div></div></div>
+<p class="fine">热力图颜色越暖表示越可能有瑕疵。原文用此例说明 RAHF 比 ResNet-50 更接近人工标注（原文未逐字描述热点位置）。</p>
+<h3 id="s3b">样例 2：图文不对齐热力图（原文 Fig. 6）</h3>
+<p>Prompt：<code>A snake on a mushroom.</code>（图里没有蛇）</p><div class="row4"><div><img class="src" src="fig/h_mis_img.jpg"><div class="c">(a) Image</div></div><div><img class="src" src="fig/h_mis_gt.jpg"><div class="c">(b) GT</div></div><div><img class="src" src="fig/h_mis_ours.jpg"><div class="c">(c) RAHF</div></div><div><img class="src" src="fig/h_mis_clip.jpg"><div class="c">(d) CLIP gradient 基线</div></div></div>
+<h3 id="s3c">样例 3：四个分数（原文 Fig. 7）</h3>
+<p>GT 是三位标注员的平均分（归一化后）。</p><div class="row4"><div><img class="src" src="fig/s1.jpg"><div class="c">(a) gamer playing league of legends at night。Plausibility GT 0.333 / 模型 0.410；Overall GT 0.417 / 模型 0.457</div></div><div><img class="src" src="fig/s2.jpg"><div class="c">(b) An endless wavy ocean under a colorful night sky artistic painting pastel。Plausibility GT 1.0 / 0.979；Overall GT 1.0 / 0.848</div></div><div><img class="src" src="fig/s3.jpg"><div class="c">(c) Mechanical bee flying in nature electronics motors wires buttons lcd。Alignment GT 0.583 / 0.408；Aesthetics GT 0.75 / 0.722</div></div><div><img class="src" src="fig/s4.jpg"><div class="c">(d) anime fortnite character。Alignment GT 1.0 / 0.897；Aesthetics GT 0.75 / 0.713</div></div></div>
+<h3 id="s3d">样例 4：不对齐关键词（补充材料 Fig. 14a）</h3><div class="en">The prompt is: Two cats watering roses in a greenhouse. The ground truth labels two, watering, greenhouse as misaligned keywords and our model predicts two, greenhouse as misaligned keywords.</div><p>Prompt 是「两只猫在温室里给玫瑰浇水」。人工标的不对齐词是 two、watering、greenhouse，模型预测 two、greenhouse（漏了 watering）。</p><figure class="fg" style="max-width:520px"><img class="src" src="fig/kw1.jpg"><figcaption>补充材料 Fig. 14(a) 对应的图（图中是三只猫、没有浇水动作）。</figcaption></figure>
+<h3 id="s3e">样例 5：第二个关键词例子（补充材料 Fig. 14b）</h3><div class="en">A close up photograph of a fat orange cat with lasagna in its mouth, shot on Leica M6. The ground truth labels fat, lasagna, Leica, M6 as misaligned keywords and our model predicts lasagna, Leica, M6.</div><p>人工标 fat、lasagna、Leica、M6，模型预测 lasagna、Leica、M6（漏了 fat）。</p>
+<p class="fine">以上三个中文翻译为本页自译；样例图为 arXiv 源码包中的论文配图。</p></section><section id="s4"><h2>四、数据与标注</h2><div class="concl"><ul class="b"><li>数据来自 Pick-a-Pic（主要是 Stable Diffusion 系列生成的图）；RichHF-18K = 16K 训练 + 1K 验证 + 1K 测试。</li><li>每图 3 人标注；27 位标注员；共约 3,000 rater-hours。</li><li>区域用「点」而不是框：每个点有 1/20 图高的有效半径。</li></ul></div>
+<h3 id="s4a">数据来源与规模</h3>
+<ul class="b"><li>用 PaLI VQA 对 Pick-a-Pic 样本问两个问题——是否照片级真实；类别属于 human / animal / object / indoor scene / outdoor scene——据此采样出多样、均衡的 17K 图文对，随机拆成 16K 训练 + 1K 验证。测试集：Pick-a-Pic test set 的唯一 prompt 及其对应图。合计 18K。</li>
+<li>过滤：prompt 少于 3 词或多于 20 词、非英文、含 emoji 的剔除；含不当内容的图让标注员打特殊标记并跳过，所以训练集比 16K 少约 300。测试集中 995 个样本（其中 69 个瑕疵热力图为空，144 个不对齐热力图为空）。</li>
+<li>他们自己的抽样发现：Pick-a-Pic 里只有约 10% 的图没有瑕疵和不合理。</li></ul>
+<h3 id="s4b">标注界面与流程</h3><figure class="fg" style="max-width:760px"><img class="src" src="fig/f1_ui.jpg"><figcaption>原文 Fig. 1：标注界面。红点 = 瑕疵/不合理区域，蓝点 = 与文本不对齐的区域；点击 prompt 里的词标记不对齐关键词（下划线加底色），再选四个 1–5 分。</figcaption></figure>
+<ul class="b"><li>界面：左边图，右边面板（顶部显示 prompt）。先在图上点区域，再点关键词，最后给四个分。设计原则：单个图文对要快；全部标注在同一界面完成，使分数基于刚标过的区域和关键词。</li>
+<li>为什么用点：作者发现点比框快得多，配上有效半径后能覆盖各种形状的区域。</li>
+<li>指南：每个定义配 4–10 个示例；标注员需上网查不熟悉的概念，遇到全是怪异概念的 prompt 可跳过；全体标注员先培训、校准，之后才正式标，并在过程中频繁给反馈，减少「挑剔」。</li></ul>
+<h3 id="s4c">多人标注怎么合并（3.2）</h3>
+<div class="tw"><table><tr><th>标注</th><th>合并方式</th></tr><tr><td>分数</td><td>三人平均</td></tr><tr><td>不对齐关键词</td><td>多数投票，取每个词最常见的标签</td></tr><tr><td>点标注</td><td>每个标注转成热力图（每点一个圆盘），再对三人取平均热力图；三人都点到的区域值高</td></tr></table></div>
+<h3 id="s4d">分数分布与一致性（3.4）</h3><figure class="fg"><img class="src" src="fig/f2_hist.png"><figcaption>原文 Fig. 2：训练集四个平均分的分布，近似高斯；plausibility 和 alignment 在 1.0 处略高。</figcaption></figure><figure class="fg"><img class="src" src="fig/f4_maxdiff.png"><figcaption>原文 Fig. 4：每个样本三位标注员分数的最大差（归一化后）。</figcaption></figure>
+<p>一致性指标是 maxdiff = max(scores) − min(scores)：约 25% 的样本三人完全一致，约 85% 的样本 maxdiff ≤ 0.25（即 5 分制里差不超过 1 分）。原文没有给 kappa 或 ICC 之类的统计量。</p>
+<h3 id="s4e">原文自己指出的标注问题</h3>
+<ul class="b"><li>瑕疵区域有过度标注：标注员倾向于标过多的人脸和手（部分因为这些部位确实问题多，部分因为人天然更关注）。</li><li>Pick-a-Pic 主体以人、狗、猫为主，多样性有限。</li><li>不对齐区域更难定义，例如「图里根本没有的物体」点哪里很模糊。</li></ul></section><section id="s5"><h2>五、训练方法</h2><div class="warnbox" style="color:var(--ink);background:var(--warn-soft);border-color:var(--warn)">这不是 Qwen-VL / LLaVA 这类通用 VLM。RAHF 是按论文任务定制的 ViT + T5X 小模型，没有指令跟随能力，也不会写理由。</div>
+<h3 id="s5a">结构</h3><figure class="fg"><img class="src" src="fig/f3_arch.png"><figcaption>原文 Fig. 3：两路输入。图像经 ViT 得 image tokens，prompt 经 text embed 得 text tokens；拼接后做 self-attention；图像 tokens 重排成 feature map，接卷积/反卷积出热力图，接卷积 + 线性层出分数；视觉与文本 tokens 一起送 T5X decoder 生成关键词序列。</figcaption></figure>
+<ul class="b"><li><b>基座：</b>原文写「a vision-language model based on ViT and T5X models, inspired by the Spotlight model architecture」，修改了模型和预训练数据；预训练任务混合里加入了 WebLI 上的自然图像描述任务。具体预训练检查点 / 参数量原文未给出。</li>
+<li>补充材料 9：ViT-B/16（patch 16×16，12 层 12 头，隐藏维 768，MLP 3072）；T5 base encoder（12 层 12 头，隐藏 768，MLP 2048）；T5 base decoder（12 层，输出 token 长度 64）。</li>
+<li>分数头：4 层卷积（滤波器 [768,384,128,64]，核 [2,2,2,2]）+ 3 个全连接（2048、1024、1，最后 sigmoid）。热力图头：2 层卷积 + 4 层反卷积上采样，每个反卷积后有 2 个 readout 卷积，最后 sigmoid。</li>
+<li>关键词序列：输入原 prompt，目标是「改过的 prompt」，每个不对齐词后加特殊后缀（例：<code>a yellow 0 cat</code> 表示 yellow 不对齐）。</li></ul>
+<h3 id="s5b">两种变体</h3>
+<ul class="b"><li><b>Multi-head：</b>每个分数/热力图一个头，共 7 个头。</li><li><b>Augmented prompt：</b>只留热力图、分数、序列 3 个头，在 prompt 前拼接任务字符串（如 <code>implausibility heatmap</code>），让特征图和文本编码随任务变化。</li></ul>
+<h3 id="s5c">损失与超参</h3>
+<ul class="b"><li>损失：热力图像素级 MSE + 分数 MSE + 关键词序列 teacher-forcing 交叉熵，三者加权求和（权重原文未给出）。</li>
+<li>训练：batch 256、20K iterations、AdamW、基础学习率 0.015，前 2000 步线性 warmup，之后 reciprocal-sqrt 衰减，64 块 TPU v3。</li>
+<li>增强：50% 概率随机裁剪 80–100% 宽高（热力图同步裁）；10% 概率亮度/对比度/色相/饱和度/JPEG 噪声增强；10% 概率转灰度。</li>
+<li>超参在 1K 验证集上调。</li></ul></section><section id="s6"><h2>六、评测</h2><p>基线：ResNet-50（微调，多层全连接 + 反卷积头）、现成 PickScore、现成 CLIP（余弦相似度，只对 alignment）、微调 CLIP、CLIP gradient 图（对不对齐热力图）。指标：分数用 PLCC / SRCC；热力图用 MSE 与显著图指标（CC/KLD/SIM/NSS/AUC-Judd，仅在 GT 非空样本上）；关键词用 token 级 P/R/F1。</p>
+<h3 id="s6a">分数预测（原文 Table 1，PLCC / SRCC）</h3>
+<div class="tw"><table><tr><th>模型</th><th>Plausibility</th><th>Aesthetics</th><th>Alignment</th><th>Overall</th></tr>
+<tr><td>ResNet-50</td><td class="n">0.495 / 0.487</td><td class="n">0.370 / 0.363</td><td class="n">0.108 / 0.119</td><td class="n">0.337 / 0.308</td></tr>
+<tr><td>PickScore（现成）</td><td class="n">0.0098 / 0.0280</td><td class="n">0.131 / 0.140</td><td class="n">0.346 / 0.340</td><td class="n">0.202 / 0.226</td></tr>
+<tr><td>CLIP（现成）</td><td class="n">−</td><td class="n">−</td><td class="n">0.185 / 0.130</td><td class="n">−</td></tr>
+<tr><td>CLIP（微调）</td><td class="n">0.390 / 0.378</td><td class="n">0.357 / 0.360</td><td class="n">0.398 / 0.390</td><td class="n">0.353 / 0.352</td></tr>
+<tr><td>RAHF multi-head</td><td class="n">0.666 / 0.654</td><td class="n"><b>0.605 / 0.591</b></td><td class="n"><b>0.487</b> / 0.500</td><td class="n"><b>0.582</b> / 0.561</td></tr>
+<tr><td>RAHF augmented prompt</td><td class="n"><b>0.693 / 0.681</b></td><td class="n">0.600 / 0.589</td><td class="n">0.474 / 0.496</td><td class="n">0.580 / <b>0.562</b></td></tr></table></div>
+<p class="fine">alignment 维度整体最低（最好 0.487 PLCC），说明图文对齐最难学。</p>
+<h3 id="s6b">瑕疵热力图（原文 Table 2）</h3>
+<div class="tw"><table><tr><th>模型</th><th>MSE 全部</th><th>MSE GT=0</th><th>CC↑</th><th>KLD↓</th><th>SIM↑</th><th>NSS↑</th><th>AUC-Judd↑</th></tr>
+<tr><td>ResNet-50</td><td class="n">0.00996</td><td class="n">0.00093</td><td class="n">0.506</td><td class="n">1.669</td><td class="n">0.338</td><td class="n">2.924</td><td class="n">0.909</td></tr>
+<tr><td>RAHF multi-head</td><td class="n">0.01216</td><td class="n">0.00141</td><td class="n">0.425</td><td class="n">1.971</td><td class="n">0.302</td><td class="n">2.330</td><td class="n">0.877</td></tr>
+<tr><td>RAHF augmented prompt</td><td class="n"><b>0.00920</b></td><td class="n">0.00095</td><td class="n"><b>0.556</b></td><td class="n"><b>1.652</b></td><td class="n"><b>0.409</b></td><td class="n"><b>3.085</b></td><td class="n"><b>0.913</b></td></tr></table></div>
+<p class="fine">multi-head 版在这项上比 ResNet-50 还差；作者的解释是 7 个任务共用同一份特征和文本编码，难以折中，augmented prompt 让特征随任务适配。</p>
+<h3 id="s6c">不对齐热力图（原文 Table 3）</h3>
+<div class="tw"><table><tr><th>模型</th><th>MSE 全部</th><th>MSE GT=0</th><th>CC↑</th><th>KLD↓</th><th>SIM↑</th><th>NSS↑</th><th>AUC-Judd↑</th></tr>
+<tr><td>CLIP gradient</td><td class="n">0.00817</td><td class="n">0.00551</td><td class="n">0.015</td><td class="n">3.844</td><td class="n">0.041</td><td class="n">0.143</td><td class="n">0.643</td></tr>
+<tr><td>RAHF multi-head</td><td class="n">0.00303</td><td class="n">0.00015</td><td class="n">0.206</td><td class="n">2.932</td><td class="n">0.093</td><td class="n">1.335</td><td class="n">0.838</td></tr>
+<tr><td>RAHF augmented prompt</td><td class="n">0.00304</td><td class="n">0.00006</td><td class="n">0.212</td><td class="n">2.933</td><td class="n">0.106</td><td class="n">1.411</td><td class="n">0.841</td></tr></table></div>
+<p class="fine">绝对水平远低于瑕疵热力图（CC 0.21 vs 0.56），作者归因于不对齐区域更难定义、标注更噪。</p>
+<h3 id="s6d">不对齐关键词（原文 Table 4）</h3>
+<div class="tw"><table><tr><th>模型</th><th>Precision</th><th>Recall</th><th>F1</th></tr><tr><td>Multi-head</td><td class="n">62.9</td><td class="n">33.0</td><td class="n">43.3</td></tr><tr><td>Augmented prompt</td><td class="n">61.3</td><td class="n">34.1</td><td class="n">43.9</td></tr></table></div>
+<p class="fine">召回只有三分之一左右：模型宁可少报。</p></section><section id="s7"><h2>七、用 RAHF 改进生成：实验</h2><p>为了检验预测的丰富反馈有没有实用价值，作者主要拿 <b>Muse</b>（掩码 Transformer，和训练数据里的 Stable Diffusion 系不同）做目标模型，以验证泛化。</p>
+<h3 id="s7a">1. 用预测分数筛数据、微调 Muse</h3>
+<ul class="b"><li>用 PaLM 2 从种子 prompt 合成 12,564 个 prompt；Muse 对每个 prompt 生成 8 张图；RAHF 打分，若每个 prompt 最高分超过阈值就入选微调集（图中示例用 plausibility，阈值 0.8）。作者称这可视为一个简化版的偏好优化。</li>
+<li>评测：100 个新 prompt（取自 TIFA），6 位标注员在 plausibility 上做原版 vs 微调版的并排比较，不告知来源，五档选项。</li></ul><div class="row4"><div><img class="src" src="fig/m_cat_before.jpg"><div class="c">(a) Muse 微调前</div></div><div><img class="src" src="fig/m_cat_after.jpg"><div class="c">(b) Muse 微调后（按 plausibility 分数筛选）</div></div><div><img class="src" src="fig/rg_before.jpg"><div class="c">(c) Latent Diffusion 无引导</div></div><div><img class="src" src="fig/rg_after.jpg"><div class="c">(d) LD + aesthetic 分数作 classifier guidance</div></div></div>
+<p class="fine">原文 Fig. 8。(a)(b) prompt：A cat sleeping on the ground using a shoe as a pillow；(c)(d) prompt：a macro lens closeup of a paperclip。</p>
+<div class="tw"><table><tr><th colspan="5">原文 Table 5：微调 Muse vs 原版 Muse 的人工偏好</th></tr><tr><th>显著更好 ≫</th><th>略好 &gt;</th><th>差不多 ≈</th><th>略差 &lt;</th><th>显著更差 ≪</th></tr><tr><td class="n">21.5%</td><td class="n">30.33%</td><td class="n">31.33%</td><td class="n">12.67%</td><td class="n">4.17%</td></tr></table></div>
+<p>即微调版更好的合计 51.83%，更差的合计 16.84%。</p>
+<h3 id="s7b">2. 用分数当 classifier guidance</h3>
+<p>把 RAHF 的 aesthetic 分数作为 Latent Diffusion 的 classifier guidance（思路类似 Bansal 等的 Universal Guidance），见上图 (c)(d)；补充材料另给了 overall 分数引导的例子。原文只给了定性例子，没有定量。</p>
+<h3 id="s7c">3. 用热力图做 inpainting</h3>
+<p>流程：预测瑕疵热力图 → 阈值化 + 膨胀得到 mask → 用 Muse inpainting 重画 mask 内区域 → 生成多张，选 RAHF 预测 plausibility 分最高的一张。</p>
+<p>原文 Fig. 9(a)：prompt a baseball with the parthenon on its cover, sitting on the pitcher's mound。从左到右：原图、预测热力图、mask、inpaint 后的新图。</p><figure class="fg" style="max-width:900px"><img class="src" src="fig/inp1.jpg"><figcaption>Fig. 9(a)：热点落在棒球下方的文字区域，mask 覆盖 Parthenon 图案及文字，重画后图案变化（热点位置为看图所得，原文未逐字描述）。</figcaption></figure>
+<p>原文 Fig. 9(b)：prompt A photograph of a beautiful, modern house…（同样四联图）。</p><figure class="fg" style="max-width:900px"><img class="src" src="fig/inp2.jpg"><figcaption>Fig. 9(b)：房子的门窗等处被标为不合理，mask 覆盖后重画。</figcaption></figure>
+<p class="fine">inpainting 只有定性展示，没有定量指标。</p></section><section id="s8"><h2>八、对修图 judge 的启发</h2><h3 id="s8a">(1) 如何把人的判断经验蒸馏进模型（标注体系）</h3>
+<ul class="b"><li><b>点比框便宜，圆盘半径统一就够用。</b>标注员只点点，系统自动转成圆盘热力图，多人平均即「共识强度」。修图里「哪里改坏了」可以照搬：点出皮肤过磨、边缘伪影、不该动的区域。</li>
+<li><b>一个界面里先定位、再选词、后打分。</b>分数建立在刚标的证据上，打分更有依据；缺点是没有证据的维度（如美学）还是纯主观。</li>
+<li><b>标注规范配「标注动作」。</b>每类不对齐定义都规定了点哪里（点词 / 点词 + 点区域）。修图可做成「指令要求 × 点哪里」的对照表。</li>
+<li><b>没解决：</b>只有单图标注，没有两图对比；点标注的评测是和人工热力图比 CC/NSS，没有「改没改对」的因果判断；一致性只给 maxdiff，没有 kappa。</li></ul>
+<h3 id="s8b">(2) 看细节：同时看两张图、对照要求判断</h3>
+<ul class="b"><li><b>定位式输出可作为细节监督。</b>热力图强迫模型「看哪里」，不只给总分；修图 judge 可以让模型额外输出「改动区域」「破坏区域」。</li>
+<li><b>图像 token 与文本 token 联合 self-attention。</b>对照指令判断就靠这个结构；但 RAHF 只吃一张图，修图需要把原图和编辑图一起输入（原文未涉及）。</li>
+<li><b>augmented prompt 的教训：</b>多任务共用同一份特征会互相拖累（Table 2 中 multi-head 比 ResNet-50 还差），按任务拼接任务字符串明显更好，可用于多维度 judge。</li>
+<li><b>没解决：</b>原文没有双图输入，没有语言理由，也没有评估热力图对「小幅度改动」的敏感度；alignment 维度最难（最好 PLCC 0.487），说明「对照要求」的判断本身难。</li></ul></section><section id="s9"><h2>九、局限</h2><h3 id="s9a">原文承认的</h3>
+<ul class="b"><li>不对齐热力图比瑕疵热力图差，可能因为标注噪声更大，如「图中缺失物体」该点哪里并不明确。</li><li>需要收集 Pick-a-Pic（Stable Diffusion）之外更多生成模型的数据，并研究其对 RAHF 的影响。</li><li>过度标注人脸和手；主体多样性不足（人、猫、狗为主）。</li><li>热力图 / 分数 / 关键词作为强化学习奖励、热力图加权、关键词用于改进生成等方向还没探索。</li></ul>
+<h3 id="s9b">本页读后观察（非原文）</h3>
+<ul class="b"><li>关键词召回只有约 34%，高精度低召回，不适合直接做「全覆盖」的错误检测。</li><li>生成改进的证据偏弱：微调只有 100 个 prompt、6 位标注员的 plausibility 偏好；guidance 和 inpainting 无定量结果。</li><li>只有一个标注者群体、只有单图；不能直接用于「编辑前后」对比。</li><li>分数相关性中等（PLCC 0.47–0.69），作为过滤器可用，作为精确打分器不稳。</li></ul></section><section id="s10"><h2>附：关键原文摘录</h2><details><summary>展开 12 条支撑上文数字的原句</summary><ul class="b"><li><b>Abstract</b>：<span class="en" style="display:block">…we enrich the feedback signal by (i) marking image regions that are implausible or misaligned with the text, and (ii) annotating which words in the text prompt are misrepresented or missing on the image. We collect such rich human feedback on 18K generated images (RichHF-18K)…</span></li><li><b>§3.1</b>：<span class="en" style="display:block">The annotators are told that each marked point has an “effective radius” (1/20 of the image height), which forms an imaginary disk centering at the marked point.</span></li><li><b>§3.2</b>：<span class="en" style="display:block">…each image-text pair is annotated by three annotators… For the scores, we simply average… For the misaligned keyword annotations, we perform majority voting…</span></li><li><b>§3.3</b>：<span class="en" style="display:block">Our RichHF-18K dataset consists of 16K training, 1K validation, and 1K test samples.</span></li><li><b>§3.4</b>：<span class="en" style="display:block">…around 25% of the samples have perfect annotator agreement and around 85% of the samples have good annotator agreement (maxdiff is less than or equal to 0.25 after the standardization or 1 in the 5-point Likert scale).</span></li><li><b>§4.1.1</b>：<span class="en" style="display:block">We adopt a vision-language model based on ViT [14] and T5X [41] models, inspired by the Spotlight model architecture [34], but modifying both the model and pretraining datasets to better suit our tasks.</span></li><li><b>§4.1.3</b>：<span class="en" style="display:block">The final loss function is the weighted combination of the heatmap MSE loss, score MSE loss, and the sequence teacher-forcing cross-entropy loss.</span></li><li><b>Table 1</b>：<span class="en" style="display:block">RAHF augmented prompt: Plausibility PLCC 0.693 / SRCC 0.681; Overall 0.580 / 0.562.</span></li><li><b>§5</b>：<span class="en" style="display:block">…finetuning with RAHF scores… we generate eight images for each of the 12,564 prompts… This approach could be viewed as a simplified version of Direct Preference Optimization.</span></li><li><b>Table 5</b>：<span class="en" style="display:block">Fine-tuned Muse vs original: ≫ 21.5%, > 30.33%, ≈ 31.33%, < 12.67%, ≪ 4.17%.</span></li><li><b>Supp. 9</b>：<span class="en" style="display:block">We train the model on the datasets with a batch size of 256 for 20K iterations. We utilize the AdamW optimizer with a base learning rate of 0.015… We trained the model using 64 Google Cloud TPU v3 chips.</span></li><li><b>Supp. 8.3</b>：<span class="en" style="display:block">Our annotation took around 3,000 rater-hours in total… All the annotators (27 in total) are trained with the annotation guidelines and calibrated.</span></li></ul></details></section></div></div><script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

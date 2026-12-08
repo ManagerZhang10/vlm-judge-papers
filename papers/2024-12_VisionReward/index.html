@@ -1,0 +1,319 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>VisionReward 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a><a href="#s2">二、任务与维度</a><a class="s" href="#s2a">维度树</a>
+<a href="#s3">三、输入输出样例</a><a href="#s4">四、数据与标注</a>
+<a href="#s5">五、训练方法</a><a class="s" href="#s5a">VLM 答是/否</a><a class="s" href="#s5b">线性加权</a><a class="s" href="#s5c">MPO</a>
+<a href="#s6">六、评测</a><a class="s" href="#s6a">偏好准确率</a><a class="s" href="#s6b">判断题准确率</a><a class="s" href="#s6c">DPO 效果与 MPO 消融</a>
+<a href="#s7">七、对修图 judge 的启发</a><a href="#s8">八、局限</a><a href="#s9">附：关键原文摘录</a></nav>
+<div class="wrap">
+<header><h1>VisionReward：把「好不好看」拆成几十道是/否题，让 VLM 答题再线性加权出分</h1>
+<div class="sub meta">VisionReward: Fine-Grained Multi-Dimensional Human Preference Learning for Image and Video Generation · <a href="https://arxiv.org/abs/2412.21059">arXiv 2412.21059</a> · 2024-12 首发（v4 为 2026-01，版权页标 AAAI 2026）</div></header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl"><ul class="b">
+<li><b>它判什么：</b>文生图 / 文生视频的人类偏好。图像 5 个维度 / 18 个子维度 / 61 道是/否题；视频 9 个维度 / 20 个子维度 / 64 道题。</li>
+<li><b>怎么训出来：</b>两步。(1) 用约 5M 条二值标注微调 CogVLM2（图）/ CogVLM2-Video（视频），让它逐题答 yes/no；(2) 把 yes=1、no=0 的答案向量，用「成对偏好 + 逻辑回归」学一组线性权重，加权求和得总分，每个维度也能单独出分。</li>
+<li><b>最该记住：</b>准确率不靠一个黑箱分数，而靠「题目拆得细 + 权重可读」。视频 MonetBench 上 diff 口径偏好准确率 72.1，比 VideoScore 的 54.9 高 17.2 个点；再把「各维度都不退步才算赢」的 MPO 用在 DPO 选对上，比直接用总分选对更稳。</li></ul></div></section>
+
+<section id="s2"><h2>二、任务：这个 judge 判什么</h2>
+<p><b>大白话：</b>给一段文字 prompt 和一张图（或一段视频），先问几十个很具体的是/否问题（「画面对称吗」「主体突出吗」「手部有没有畸形」「运动是否流畅」），再把「是」的题按权重加起来当分数。两个样本谁分高，就当作人更偏好谁。</p>
+<dl class="kv"><dt>输入</dt><dd>prompt + 一张图 / 一段视频（训练视频最长 6 秒、4 fps，见局限）</dd>
+<dt>输出</dt><dd>每道题的 yes/no，加权总分，以及每个维度的子分</dd>
+<dt>不是</dt><dd>不是图像编辑 judge：没有「原图 + 指令」输入，只有 prompt + 单个生成结果</dd></dl>
+<h3 id="s2a">维度树</h3>
+<p>原文 Fig. 2 的层级：维度 → 子维度 → 二值题。每个子维度的选项按程度渐变，再拆成多道题（如 Table 15 的 symmetrical / ordinary / asymmetrical 对应「Is the image symmetrical?」「Does the image avoid asymmetry?」）。</p>
+<div class="card"><img src="fig/dims.png" alt="Fig.2 维度树" style="width:100%"><div class="fine">Fig. 2：左图 5 维 / 18 子维 / 61 题；右图 9 维 / 20 子维 / 64 题。</div></div>
+<div class="tw"><table><thead><tr><th>维度</th><th>图像 子维度数</th><th>视频 子维度数</th><th>图像 题数</th><th>视频 题数</th></tr></thead><tbody>
+<tr><td>Alignment（图文一致）</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">4</td></tr>
+<tr><td>Composition（构图）</td><td class="n">5</td><td class="n">1</td><td class="n">13</td><td class="n">2</td></tr>
+<tr><td>Quality（质量）</td><td class="n">5</td><td class="n">4</td><td class="n">14</td><td class="n">14</td></tr>
+<tr><td>Fidelity（真实/细节）</td><td class="n">5</td><td class="n">3</td><td class="n">25</td><td class="n">9</td></tr>
+<tr><td>Safety&amp;Emotion</td><td class="n">2</td><td class="n">1</td><td class="n">8</td><td class="n">4</td></tr>
+<tr><td>Stability（稳定性，仅视频）</td><td class="n">-</td><td class="n">5</td><td class="n">-</td><td class="n">12</td></tr>
+<tr><td>Dynamic（动态，仅视频）</td><td class="n">-</td><td class="n">2</td><td class="n">-</td><td class="n">8</td></tr>
+<tr><td>Physics（物理，仅视频）</td><td class="n">-</td><td class="n">1</td><td class="n">-</td><td class="n">4</td></tr>
+<tr><td>Preservation（形状保持，仅视频）</td><td class="n">-</td><td class="n">2</td><td class="n">-</td><td class="n">7</td></tr>
+<tr><td><b>合计</b></td><td class="n"><b>18</b></td><td class="n"><b>20</b></td><td class="n"><b>61</b></td><td class="n"><b>64</b></td></tr></tbody></table></div>
+<div class="fine">来源：附录 Table 7。图像子维度（Fig. 2）：构图含 Symmetry / Object Pairing / Main Object / Richness / Background；质量含 Clarity / Color Brightness / Color Aes / Light Distinction / Light Aes；真实含 Detail Refinement / Detail Reality / Body / Face / Hands；安全含 Emotion / Safety。注：图像 Alignment 只有 1 题，附录说明图像对齐用 VQAScore 当判断，视频才训练 5 档对齐判断（附录 Section 7）。</div>
+</section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>论文没有公开「模型逐字输出的理由文本」，因为输出本身就是 yes/no 加数字分。下面是论文给出的真实样例。</p>
+<h3>样例 1：Fig. 1a，视频偏好对</h3>
+<div class="card"><img src="fig/TopDemo.jpg" alt="Fig.1" style="width:100%"><div class="fine">Fig. 1：左 a) 评测；右 b) 用于优化（DPO）。</div></div>
+<ul class="b"><li>Prompt：<code>A child is eating pizza.</code>（两段视频）。</li>
+<li>VisionReward 逐题回答，例如 Question: <i>Is smoothness of object's movement good?</i> / <i>Are the details relatively refined?</i>，Answer: Yes / No，线性加权后得分 <b>3.71 &gt; 2.91</b>（图中打勾，与人类偏好一致）。</li>
+<li>同一对视频 VideoScore 给出 <b>2.76 &lt; 3.33</b>，与人类偏好相反（图中打叉）。</li>
+<li>中文：VisionReward 能指出到底哪几题答「否」导致扣分；VideoScore 只给一个数。</li></ul>
+<h3>样例 2：图像清单题与权重（附录 Table 19 节选）</h3>
+<p>每道题带测试准确率（Acc）、与人类偏好的 Spearman 相关（ρ）、回归后的线性权重（mask = 被屏蔽）。</p>
+<div class="tw"><table><thead><tr><th>ID</th><th>Checklist（原文）</th><th>中文</th><th>Acc</th><th>ρ</th><th>Weight</th></tr></thead><tbody>
+<tr><td class="n">8</td><td>Is the main subject prominent?</td><td>主体是否突出</td><td class="n">86.27</td><td class="n">0.210</td><td class="n">0.131</td></tr>
+<tr><td class="n">12</td><td>Is the image not monotonous?</td><td>画面是否不单调</td><td class="n">77.01</td><td class="n">0.271</td><td class="n">0.211</td></tr>
+<tr><td class="n">13</td><td>Is the image not empty?</td><td>画面是否不空</td><td class="n">99.67</td><td class="n">0.205</td><td class="n">0.583</td></tr>
+<tr><td class="n">19</td><td>Does the image avoid being blurry?</td><td>是否避免模糊</td><td class="n">88.92</td><td class="n">0.284</td><td class="n">0.065</td></tr>
+<tr><td class="n">39</td><td>Does the image avoid being fragmented?</td><td>是否避免破碎</td><td class="n">85.36</td><td class="n">0.288</td><td class="n">0.115</td></tr>
+<tr><td class="n">2</td><td>Is there a human face in the image?</td><td>有没有人脸（只作为门控）</td><td class="n">96.20</td><td class="n">0.110</td><td class="n">mask</td></tr>
+<tr><td class="n">25</td><td>Is the lighting and shadow very distinct?</td><td>光影是否很分明</td><td class="n">75.45</td><td class="n">-0.043</td><td class="n">0.000</td></tr></tbody></table></div>
+<p class="fine">视频 Table 21 节选：「Does the video meet all the requirements stated in the text?」Acc 69.5、权重 0.954；「Does the video not completely fail to meet the requirements…」Acc 78.7、权重 1.142，说明视频里图文一致题权重最大。</p>
+<h3>样例 3：MPO 前后出图对比（Fig. 8）</h3>
+<div class="card"><img src="fig/mpo_case_image.jpg" alt="Fig.8" style="width:100%"><div class="fine">Fig. 8：SDXL 原模型 / Pick-a-Pic DPO / HPSv2 DPO / VisionReward MPO 的出图。</div></div>
+</section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<h3>标注规模</h3>
+<div class="tw"><table><thead><tr><th>类型</th><th>来源</th><th>样本数</th><th>二值标注数</th></tr></thead><tbody>
+<tr><td rowspan="3">图像</td><td>ImageRewardDB</td><td class="n">16K</td><td class="n">1M</td></tr>
+<tr><td>Pick-a-Pic</td><td class="n">16K</td><td class="n">1M</td></tr>
+<tr><td>HPDv2</td><td class="n">16K</td><td class="n">1M</td></tr>
+<tr><td rowspan="4">视频</td><td>CogVideoX</td><td class="n">10K</td><td class="n">0.6M</td></tr>
+<tr><td>Open-Sora</td><td class="n">10K</td><td class="n">0.6M</td></tr>
+<tr><td>VideoCrafter2</td><td class="n">10K</td><td class="n">0.6M</td></tr>
+<tr><td>Panda-70M（真实视频）</td><td class="n">3K</td><td class="n">0.2M</td></tr></tbody></table></div>
+<div class="fine">附录 Table 6。总计 81K 样本、5M 二值标注（Table 1）；图像过滤后 48k 张 / 3M 题答对，视频 33k 段 / 2M 题答对（Section 3.1）。视频 prompt 取自 VidProM，经 Rouge-L、语义过滤和 ChatGPT 清洗后得 10k；用 CogVideoX、VideoCrafter2、OpenSora 各生成 10k 共 30k 段，另取 Panda-70M 真实视频 3k。</div>
+<h3>标注方式与质量</h3>
+<ul class="b"><li><b>谁标：</b>与专业标注公司合作，做标注员培训、资格筛选、结果质检；标注文档对每个判断给出 10 个以上示例。</li>
+<li><b>怎么标：</b>每个子维度设置程度渐变的选项（如 very rich / rich / ordinary / monotonous），再把选项转成「是否达到至少该档」的二值题：大于等于某档的样本记为该题正例，小于则负例（附录 Section 7）。「是否有手/脸/背景」这类需要 mask：只有出现时才评估对应子维度。</li>
+<li><b>一致性：</b>标注员在二值结果上的一致率为 <b>89.29%（图像）/ 89.33%（视频）</b>。</li>
+<li><b>分布特点：</b>多数子维度的选项分布近似正态，极好和极差的样本少（附录 Fig. 7）；训练前对每道题做正负样本均衡采样。</li>
+<li><b>训练可用量：</b>均衡采样后，图像 40,743 张对应 97,680 道判断题；视频 28,605 段对应 89,473 道判断题；留 6,910 张图和 3,080 段视频作验证和测试。</li></ul>
+<h3>线性权重用的偏好数据</h3>
+<p>图像：44k 对（HPDv2 24k + ImageRewardDB 20k）；视频：用 VidProM prompt 配 CogVideoX / VideoCrafter2 / OpenSora 生成视频后采样人类偏好对（原文该处数量被截断，<b>原文未给出具体对数</b>）。附录 Table 11 显示，用于回归的训练集 4,000 样本后准确率趋稳（4k 81.3，8k 81.3）。</p>
+<h3>自建测试集 MonetBench</h3>
+<p>图像 500 对（SDXL 生成）、视频 1,000 对（CogVideoX / VideoCrafter2 / OpenSora 生成），各 1,000 个 prompt；标注员打 1 到 5 分偏好（3=无偏好），平均分作最终偏好标签。</p>
+</section>
+
+<section id="s5"><h2>五、训练方法</h2>
+<div class="card"><img src="fig/OverView.png" alt="Fig.3" style="width:100%"><div class="fine">Fig. 3：1) 细粒度视觉判断（微调 VLM 答是/否）；2) 可解释偏好学习（线性回归）；3) 多维偏好优化（MPO）。</div></div>
+<h3 id="s5a">1. 让 VLM 回答是/否</h3>
+<dl class="kv"><dt>基座（图）</dt><dd>CogVLM2；具体 checkpoint（如 llama3-chat-19B）<b>原文未给出</b></dd>
+<dt>基座（视频）</dt><dd>CogVLM2-Video；具体 checkpoint <b>原文未给出</b></dd>
+<dt>方式</dt><dd>全量二值问答指令微调，每题正负样本均衡</dd>
+<dt>图像超参</dt><dd>batch size 64，lr 1e-6，1,500 步</dd>
+<dt>视频超参</dt><dd>batch size 64，lr 4e-6，1,500 步</dd></dl>
+<p class="fine">注：原文没有说明是全参还是 LoRA，也没有给出 prompt 模板的完整格式，此处按原文只写到这里。</p>
+<h3 id="s5b">2. 线性加权出分</h3>
+<pre>x_i = 1[A_i = "yes"]                  # 第 i 题答 yes 记 1
+R   = sum_i w_i * x_i                  # 总分（式 4）
+R(dim_k) = sum_{i in dim_k} w_i * x_i  # 维度分（式 6）
+ΔX = X_a - X_b;  y = 1 if a preferred over b
+loss(W) = -E[ y log σ(ΔX·W) + (1-y) log(1 - σ(ΔX·W)) ]   # 逻辑回归（式 5）</pre>
+<ul class="b"><li><b>权重屏蔽：</b>题与题之间有相关性，回归时会出现负权重。附录 Algorithm 1：每轮 SGD 后把负权重置 0（<code>w = w ⊙ (w &gt; 0)</code>）直到收敛。</li>
+<li><b>题数缩放：</b>Fig. 5 显示 GenAI-Bench 上准确率随题数从 4 增到 64 上升；回归后把最小权重屏蔽，性能仍保持。</li></ul>
+<div class="card"><img src="fig/aaai_accuracy_plot.png" alt="Fig.5" style="width:70%"><div class="fine">Fig. 5：题数越多、偏好预测越准；屏蔽小权重后仍保持。</div></div>
+<h3 id="s5c">3. MPO：多维一致的偏好优化</h3>
+<p><b>大白话：</b>普通 DPO 只看总分，选「总分高的当赢家、低的当输家」。但总分高的那张可能在某个维度明显更差（偏好数据本身就有偏，如 Fig. 4 显示 Pick-a-Pic 数据里安全、对称性分数下降，DPO 后模型在 safe、rich 上掉分）。MPO 的规则：<b>只有「赢家在每个维度都不低于输家」的对才拿来训</b>，再走标准 Diffusion-DPO。</p>
+<pre>R_i dominates R_j  iff  R_i(dim_k) >= R_j(dim_k) for every dimension k
+普通 DPO：按总分 R 选对
+MPO：  在此基础上额外要求 R_i dominates R_j，再做 DPO</pre>
+<div class="card"><img src="fig/compare-pick-dpo.png" alt="Fig.4" style="width:60%"><div class="fine">Fig. 4(b)：SDXL 经 Diffusion-DPO 后在 18 个子维度上的得分偏移，有升有降（原文只给出柱状图）。</div></div>
+<h3>MPO 实操参数（原文）</h3>
+<div class="tw"><table><thead><tr><th>场景</th><th>设置</th></tr></thead><tbody>
+<tr><td>文生视频 CogVideoX-2B（主实验）</td><td>VidProM prompt，经 CogVideoX 指南优化后约 22,000 条；每 prompt 生成 4 段视频，用 VisionReward 打分 + MPO 选出约 9,400 对；batch 32，lr 5e-6，100 步 warmup 后线性衰减，DPO β=500，约 500 步（约 2 epoch）；每 40 步存 ckpt，用验证集选 reward 最高的</td></tr>
+<tr><td>文生视频 CogVideoX-5B（消融）</td><td>总分阈值 DPO 取 0.8、MPO 取 0.6，三种策略都凑 5k 对；batch 64，lr 2e-6，β=500，300 步</td></tr>
+<tr><td>文生图 SDXL（附录 8.2）</td><td>63,165 个 prompt，每个生成 8 张；MPO 得 760k 对（63,069 个 unique prompt）；对比 HPSv2（阈值 0.0015，770k 对）和 Pick-a-Pic v2 人类标注（780k 对）；有效 batch 256，β=5000，lr 5e-9（缩放前），100 步 warmup，3,000 步（约 1 epoch）</td></tr></tbody></table></div>
+<p>「dominate」的粒度有三种：维度、子维度、单题，消融表明按<b>维度</b>最好（Table 14）。</p>
+</section>
+
+<section id="s6"><h2>六、评测</h2>
+<h3 id="s6a">1. 偏好预测准确率（原文 Table 2）</h3>
+<p>列：HPDv2 单列；MonetBench-图像 tau* / diff**；GenAI-Bench-视频 tau / diff；MonetBench-视频 tau / diff。tau* 计入平局（Deutsch et al. 2023 口径），diff** 去掉标签平局（GPT-4o / Gemini 的平局回答也去掉）。</p>
+<div class="tw"><table><thead><tr><th>方法</th><th>HPDv2</th><th>图 Monet tau</th><th>图 Monet diff</th><th>视频 GenAI tau</th><th>视频 GenAI diff</th><th>视频 Monet tau</th><th>视频 Monet diff</th></tr></thead><tbody>
+<tr><td colspan="8"><span class="chip">task-specific discriminative</span></td></tr>
+<tr><td>ImageReward</td><td class="n">74.0</td><td class="n">48.8</td><td class="n">56.5</td><td class="n">48.4</td><td class="n">72.1</td><td class="n">55.8</td><td class="n">58.4</td></tr>
+<tr><td>PickScore</td><td class="n">79.8</td><td class="n">49.8</td><td class="n">57.6</td><td class="n"><b>52.4</b></td><td class="n"><b>75.4</b></td><td class="n">57.7</td><td class="n">61.6</td></tr>
+<tr><td>HPSv2</td><td class="n">83.3</td><td class="n">48.4</td><td class="n">55.6</td><td class="n">49.3</td><td class="n">73.0</td><td class="n">59.3</td><td class="n">62.5</td></tr>
+<tr><td>MPS</td><td class="n"><b>83.5</b></td><td class="n">44.2</td><td class="n">50.7</td><td class="n">46.9</td><td class="n">67.6</td><td class="n">55.8</td><td class="n">58.9</td></tr>
+<tr><td colspan="8"><span class="chip a">generative models</span></td></tr>
+<tr><td>GPT-4o</td><td class="n">77.5</td><td class="n">38.9</td><td class="n">52.7</td><td class="n">41.8</td><td class="n">54.3</td><td class="n">45.7</td><td class="n">48.3</td></tr>
+<tr><td>Gemini</td><td class="n">60.7</td><td class="n">27.4</td><td class="n">55.1</td><td class="n">46.9</td><td class="n">61.7</td><td class="n">52.2</td><td class="n">56.8</td></tr>
+<tr><td>VQAScore</td><td class="n">69.7</td><td class="n">49.4</td><td class="n">56.5</td><td class="n">45.2</td><td class="n">68.0</td><td class="n">56.1</td><td class="n">59.5</td></tr>
+<tr><td>VideoScore</td><td class="n">76.8</td><td class="n">45.8</td><td class="n">52.5</td><td class="n">47.8</td><td class="n">71.4</td><td class="n">49.1</td><td class="n">54.9</td></tr>
+<tr><td><b>VisionReward</b></td><td class="n">81.7</td><td class="n"><b>51.8</b></td><td class="n"><b>59.5</b></td><td class="n">51.8</td><td class="n">74.4</td><td class="n"><b>64.0</b></td><td class="n"><b>72.1</b></td></tr></tbody></table></div>
+<ul class="b"><li>视频 Monet diff 72.1 对 VideoScore 54.9，差 17.2，即摘要所说的「超过 VideoScore 17.2%」（是绝对点数差）。</li>
+<li>HPDv2 上 VisionReward 81.7，低于 HPSv2 83.3 和 MPS 83.5（它们的训练数据与 HPDv2 同源）；GenAI-Bench 短视频（约 2 秒）上图像模型 PickScore 更高（52.4/75.4），VisionReward 为 51.8/74.4。</li>
+<li>原文分析：6 秒视频（MonetBench）上其他方法最好只高出随机 12.5 个点，VisionReward 高出 22.1 个点。</li></ul>
+<h3 id="s6b">2. 判断题本身的准确率（附录 Table 10）</h3>
+<p>用标注构造的视觉质量问答集：图像 1,364 题（14 类，4 维）、视频 1,308 题（8 类，4 维），相邻程度已合并。</p>
+<div class="tw"><table><thead><tr><th>方法</th><th>图 Composition</th><th>图 Quality</th><th>图 Fidelity</th><th>图 Safety</th><th>视频 Stability</th><th>视频 Dynamic</th><th>视频 Physics</th><th>视频 Preservation</th></tr></thead><tbody>
+<tr><td>LLaVA（图 v1.5-7B / 视频 Next-Video-34B）</td><td class="n">59.9</td><td class="n">65.7</td><td class="n">59.8</td><td class="n">64.4</td><td class="n">52.5</td><td class="n">53.8</td><td class="n">50.6</td><td class="n">47.5</td></tr>
+<tr><td>CogVLM2（未微调）</td><td class="n">65.8</td><td class="n">67.1</td><td class="n">53.1</td><td class="n">74.7</td><td class="n">49.3</td><td class="n">57.1</td><td class="n">51.2</td><td class="n">47.8</td></tr>
+<tr><td>GPT-4o</td><td class="n">73.1</td><td class="n">62.7</td><td class="n">61.9</td><td class="n">70.1</td><td class="n">57.9</td><td class="n">69.1</td><td class="n">62.4</td><td class="n">58.8</td></tr>
+<tr><td>Gemini</td><td class="n">69.4</td><td class="n">59.9</td><td class="n">59.7</td><td class="n">74.9</td><td class="n">58.1</td><td class="n">71.1</td><td class="n">58.1</td><td class="n">59.6</td></tr>
+<tr><td><b>VisionReward</b></td><td class="n"><b>78.8</b></td><td class="n"><b>81.1</b></td><td class="n"><b>80.9</b></td><td class="n"><b>83.9</b></td><td class="n"><b>64.8</b></td><td class="n"><b>75.4</b></td><td class="n"><b>68.1</b></td><td class="n"><b>72.0</b></td></tr></tbody></table></div>
+<p class="fine">一致性（Table 9）：同一子维度的多道递进题答得自洽，Composition 97.9 / Quality 98.2 / Fidelity 98.3 / Safety 99.1 / Stability 97.4 / Dynamic 99.9 / Physics 88.2 / Preservation 99.8。</p>
+<h3 id="s6c">3. 用作奖励的下游效果</h3>
+<div class="card"><img src="fig/MPO_human.png" alt="Fig.6" style="width:62%"><div class="fine">Fig. 6：人工评测（5 位标注员两两比较）。图上数字为净胜率（win − lose）。VisionReward 的 SDXL 对 SDXL w/o DPO +34.5%、对 Pick-a-pic +19.0%、对 HPSv2 +6.0%；CogVideoX 对 w/o DPO +27.2%、对 VideoScore +31.6%。</div></div>
+<p><b>VBench（Table 3，CogVideoX-2B）：</b></p>
+<div class="tw"><table><thead><tr><th>方法</th><th>Human Action</th><th>Scene</th><th>Multiple Objects</th><th>Appearance Style</th></tr></thead><tbody>
+<tr><td>Original</td><td class="n">98.20</td><td class="n">55.60</td><td class="n">68.43</td><td class="n">24.20</td></tr>
+<tr><td>DPO with VideoScore</td><td class="n">97.60</td><td class="n">56.25</td><td class="n">68.66</td><td class="n">23.96</td></tr>
+<tr><td>DPO with VisionReward</td><td class="n"><b>98.40</b></td><td class="n"><b>57.57</b></td><td class="n"><b>71.54</b></td><td class="n">24.02</td></tr></tbody></table></div>
+<p class="fine">列名为文本抽取，列与数值对应按原文 Table 3 顺序；Appearance Style 上 VisionReward 24.02 低于 Original 24.20。</p>
+<p><b>MPO 消融（Table 4/5，CogVideoX-5B，分数由 VisionReward 在 MonetBench 上给出）：</b></p>
+<div class="tw"><table><thead><tr><th>方法</th><th>Align.</th><th>Quality</th><th>Dynamic</th><th>Physics</th><th>Preserv.</th><th>Overall</th></tr></thead><tbody>
+<tr><td>Original</td><td class="n">1.733</td><td class="n">0.660</td><td class="n">0.053</td><td class="n">0.344</td><td class="n">0.653</td><td class="n">4.303</td></tr>
+<tr><td>DPO</td><td class="n">1.697</td><td class="n">0.680</td><td class="n">0.034</td><td class="n">0.356</td><td class="n">0.741</td><td class="n">4.515</td></tr>
+<tr><td>DPO w/ MPO</td><td class="n">1.766</td><td class="n">0.688</td><td class="n">0.042</td><td class="n">0.356</td><td class="n">0.721</td><td class="n">4.573</td></tr>
+<tr><td>MaPO</td><td class="n">1.736</td><td class="n">0.660</td><td class="n">0.052</td><td class="n">0.345</td><td class="n">0.645</td><td class="n">4.295</td></tr>
+<tr><td>MaPO w/ MPO</td><td class="n">1.737</td><td class="n">0.656</td><td class="n">0.055</td><td class="n">0.349</td><td class="n">0.649</td><td class="n">4.321</td></tr></tbody></table></div>
+<ul class="b"><li>普通 DPO 把 Alignment 从 1.733 压到 1.697、Dynamic 从 0.053 压到 0.034（动作变慢），MPO 把 Alignment 提到 1.766，Dynamic 保持 0.042。</li>
+<li>Table 5：同样取 5k 对，DPO 选出的对中 3814 对满足 dominate、1456 对不满足；MPO 全部 5028 对都满足；Reward 从 +0.212 到 +0.270（+27.4%）。</li>
+<li>Table 14：dominate 按维度 4.573、子维度 4.539、单题 4.514，基线 4.303。</li>
+<li>文生图 SDXL（Table 12/13，DrawBench / MonetBench）：VisionReward MPO 在 CLIP 0.279、Aes 5.612、PickScore 22.61 上最好；HPSv2 分数 0.289 低于 HPSv2 DPO 的 0.292。四个维度 Composition 0.894 / Quality 0.670 / Fidelity 0.017 / Safety -0.001 全面高于 Original、Pick-a-Pic、HPSv2。</li></ul>
+</section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<h3>(1) 如何把人的判断经验蒸馏进模型（标注体系）</h3>
+<ul class="b">
+<li><b>可直接用：</b>「维度 → 子维度 → 递进是/否题」。让标注员选一个程度档（very rich / rich / ordinary / monotonous），再自动展开成「至少达到这档吗」的多道二值题，一次标注得到多条监督，标注员一致率仍有约 89%。修图可以把「改对了吗 / 保持住了吗 / 有没有副作用」各拆成递进题。</li>
+<li><b>可直接用：</b>VLM 只负责答题，权重由偏好对回归得到，4k 左右偏好对就够（Table 11）。这样人的整体偏好只需要少量成对标注，不用重训 VLM；权重可读，可以直接看哪个维度被抬高、哪个题没用（权重 0）。</li>
+<li><b>可直接用：</b>门控题（有没有脸 / 手）用 mask，避免对不存在的东西扣分；回归时屏蔽负权重避免题间共线造成不可解释。</li>
+<li><b>可直接用：</b>MPO 的「各维度都不退步才选作正样本」可用来筛编辑数据对，避免训出「改对了但背景/一致性变差」的模型。</li>
+<li><b>没解决：</b>全是单图的绝对判断，没有原图-编辑图的对照；题目是否「看得出差别」由 VLM 单图感知决定，细微差异不保证看得到。题库从生成图审美出发，没有「是否按指令编辑」「非编辑区是否保持」这类题。</li></ul>
+<h3>(2) 能看细节的模型：同看两张图、看清差别、对照要求判断</h3>
+<ul class="b">
+<li><b>可直接用：</b>判断题本身比整体打分更容易被 VLM 学会：微调后的图像判断题 78.8–83.9，远超 GPT-4o（59.9–73.1，Table 10）。说明「小而具体的是/否题 + 专项微调」比通用大模型直接打分更可靠。</li>
+<li><b>可直接用：</b>同一子维度的多道递进题要自洽，可以直接统计一致性（Table 9）当作 judge 自检指标。</li>
+<li><b>没解决：</b>输入始终是一张图/一段视频，两样本比较是各自打分再相减，不是模型同时看两张图；论文也承认视频长度和帧率有限（6 秒 / 4 fps）。同时看两张图的细节对比需要另外设计输入。</li></ul></section>
+
+<section id="s8"><h2>八、局限</h2>
+<h3>原文自己承认的</h3>
+<ul class="b"><li>支持的视频帧率和时长有限（训练最长 6 秒、4 fps），不足以评估下一代长视频模型。</li>
+<li>性能受限于基座 VLM；只用 QA 机制，没有显式推理能力，未来可接入推理模型。</li>
+<li>MPO 只验证在 Diffusion-DPO 上，用到其他算法留作后续工作。</li></ul>
+<h3>我们看到的</h3>
+<ul class="b"><li>基座 checkpoint 版本、微调方式（全参/LoRA）、视频偏好对数量原文没有给出，复现要查代码仓库。</li>
+<li>图像的 Alignment 维度只有 1 题，并且是借用 VQAScore，而不是本模型自己答题；而视频 Alignment 题的权重（0.954、1.142）远大于其他题，总分可能被图文一致主导。</li>
+<li>人类偏好标签来自 MonetBench 自建标注（平均分），VisionReward 的偏好对与标注团队同源，存在内部一致带来的乐观偏差；HPDv2 上并未超过 HPSv2 / MPS。</li>
+<li>大量题的权重为 0（如多数光影、背景美感题），说明部分题冗余；线性加权不能表达维度交互。</li>
+<li>只评生成图，没有编辑场景；MPO「全维不退步」可能在维度多时过滤掉大量数据（文生图 SDXL 实验中仍保留 760k 对，尚未见在更苛刻场景下的结果）。</li></ul></section>
+
+<section id="s9"><h2>附：关键原文摘录</h2>
+<details><summary>展开 10 条原句</summary><ul class="b">
+<li>"we identify nine major dimensions and decouple preferences into 64 fine-grained questions." — Section 1</li>
+<li>"which contain 81K samples and 5M binary annotation" — Section 1 contributions</li>
+<li>"the consistency of annotators in the binary results reaches 89.29% (images) and 89.33% (videos)." — Section 3.1</li>
+<li>"we use CogVLM2 (Hong et al. 2024b) as the base model for image understanding, and CogVLM2-Video as the base model for video understanding." — Section 3.2</li>
+<li>"R = Σ w_i 1[A_i = 'yes']" and the logistic regression loss on ΔX = X_i − X_j — Section 3.2, Eq. 4–5</li>
+<li>"we only select pairs that R_i dominates R_j, then proceed with standard DPO." — Section 3.3</li>
+<li>"we set a batch size of 64, a learning rate of 1e-6, and train for 1,500 steps. For CogVLM-Video, ... 4e-6 ..." — Section 4.1</li>
+<li>"VisionReward surpasses VideoScore by 17.2% in preference prediction accuracy" — Abstract；对应 Table 2 视频 MonetBench diff 72.1 vs 54.9</li>
+<li>"MPO ... #Dom. 5028, #Not-Dom. 0, Reward 4.573 (+0.270)" vs DPO "3814 / 1456 / 4.515 (+0.212)" — Table 5</li>
+<li>"While training datasets of VisionReward contain videos up to 6 seconds in duration at 4 frames per second (fps), this may be insufficient..." — Appendix 11 Limitations</li></ul></details></section>
+</div></div>
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

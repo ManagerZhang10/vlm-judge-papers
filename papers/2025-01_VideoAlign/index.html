@@ -1,0 +1,318 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>VideoAlign / VideoReward 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body>
+<div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a><a href="#s2">二、任务与维度</a><a href="#s3">三、输入输出样例</a>
+<a href="#s4">四、数据与标注</a><a class="s" href="#s4a">数据构成</a><a class="s" href="#s4b">标注规则</a>
+<a href="#s5">五、训练方法</a><a class="s" href="#s5a">基座与结构</a><a class="s" href="#s5b">BT / BTT / 回归</a><a class="s" href="#s5c">分token取分</a><a class="s" href="#s5d">超参</a>
+<a href="#s6">六、评测</a><a class="s" href="#s6a">奖励模型准确率</a><a class="s" href="#s6b">消融</a><a class="s" href="#s6c">对齐实验</a>
+<a href="#s7">七、对修图 judge 的启发</a><a class="s" href="#s7a">能借鉴 vs 借鉴不了</a><a href="#s8">八、局限</a><a href="#s9">附：关键原文摘录</a></nav>
+<div class="wrap">
+<header><h1>VideoAlign（VideoReward）：用 18.2 万条「视觉/动作/文本对齐」成对人类偏好训一个 2B 视频奖励模型，再拿它对齐视频生成</h1>
+<div class="sub meta">Improving Video Generation with Human Feedback · <a href="https://arxiv.org/abs/2501.13918">arXiv 2501.13918</a> · 2025-01 首发（v2 为 2025-10）· NeurIPS 2025</div></header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl"><ul class="b">
+<li><b>它判什么：</b>给一条文字 prompt 和一段文生视频的结果，分别给出 3 个分：视觉质量 VQ、动作质量 MQ、文本对齐 TA；3 个分可以平均成总分。</li>
+<li><b>怎么训出来：</b>16k prompt、12 个 T2V 模型出 108k 视频，配成 182k 个「prompt + 两段视频」，专业标注员对 VQ / MQ / TA 分别标「A 好 / 平局 / B 好」。基座 Qwen2-VL-2B，用「带平局的 Bradley-Terry」（BTT）损失训练，3 个维度用 3 个专用 token 取分。</li>
+<li><b>最该记住：</b>(1) 成对标注比逐条打分更好用；(2) 平局要显式建模，否则平局对会被拉出大分差；(3) VQ/MQ 的 token 放在 prompt 前面，避免同一视频换 prompt 就变分。在 VideoGen-RewardBench 上总体准确率（含平局）61.26，高于 VisionReward 的 56.77。</li></ul></div></section>
+
+<section id="s2"><h2>二、任务：这个 judge 判什么</h2>
+<p><b>大白话：</b>看一段 AI 生成的视频，从「画面好不好看」「动得顺不顺」「是不是 prompt 要的」三个角度各打一个分；两个视频谁分高，就当作人更喜欢谁。这个分还能直接当强化学习的奖励。</p>
+<dl class="kv"><dt>输入</dt><dd>prompt + 一段视频（评测时按 2 fps、约 448×448 采样，保持长宽比）</dd>
+<dt>输出</dt><dd>[VQ, MQ, TA] 三个标量奖励；训练用成对数据，推理是对单个视频逐个打分，再比大小</dd>
+<dt>维度定义（原文附录 G，Table 8）</dt><dd>
+<b>Visual Quality：</b>只看非动态因素，含合理性、清晰度、细节丰富度、审美与创意、安全。<br>
+<b>Motion Quality：</b>只看动态过程，含稳定性（帧间连续）、合理性（符合物理）、动态美感、动态融合（边缘清晰）、运动清晰度、动态幅度（几乎静止要给低分）。<br>
+<b>Text Alignment：</b>与 prompt 的相关性，含主体、动作、环境、风格、镜头运动。</dd></dl></section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>原文 Fig. 1 给了完整的一次流程：同一 prompt 交给两个视频模型，标注员按三维打 👍/👎；奖励模型输入是视频 token、评测指令、[VQ] [MQ] token、prompt、[TA] token，输出三维奖励。</p>
+<div class="card"><img src="fig/sample_left.png" style="width:100%;max-width:760px" alt="Fig.1 左半">
+<p class="meta">论文 Fig. 1(a)(b)。</p></div>
+<dl class="kv"><dt>prompt</dt><dd>A motorcycle racer in a red suit moves forward.（一个穿红色赛车服的摩托车手向前行驶。）</dd>
+<dt>标注（图中示意）</dt><dd>视频 A（骑手近景、画面好看）：VQ 👍、MQ 👎、TA 👎；视频 B（骑手在赛道上骑行）：VQ 👎、MQ 👍、TA 👍。即 A 画质更好，B 动作和文本更好，三维可以互相不一致。</dd>
+<dt>奖励模型输出（图中示意）</dt><dd>Rewards: [1.53, -0.67, 2.14]，依次对应 VQ、MQ、TA。原文没说明这组数字对应哪一段视频，只是图示。</dd></dl>
+<h3>样例 2：对齐前后的生成对比（原文 Fig. 4，prompt 原文）</h3>
+<div class="card"><img src="fig/result1.jpg" style="width:100%" alt="Fig.4 对齐前后">
+<p class="meta">每行左 3 帧为 Original、右 3 帧为 Flow-DPO 对齐后；图中自上而下依次是：A cowboy rides his horse across an open plain at sunset, with warm sky colors and soft lighting on the landscape.（牛仔在日落平原策马）/ A woman with long brown hair in a pink nightgown walks to and lies on the bed in a cozy, warmly lit bedroom.（长发女子穿粉色睡裙走到床边躺下）/ An alchemist with potion vials gathers herbs in an enchanted forest where mushrooms glow and flowers whisper.（炼金术士在发光蘑菇的魔法森林采药）。这张图只展示定性效果，原文未在图上给出具体分数。</p></div>
+<h3>评测用的输入模板（原文附录 K，节选）</h3>
+<pre>[VIDEO] You are tasked with evaluating a generated video based on three distinct criteria: Visual Quality, Motion Quality, and Text Alignment. Please provide a rating from 0 to 10 for each of the three categories ... Each evaluation should be independent of the others.
+**Visual Quality:** ... Please provide the ratings of Visual Quality: &lt;|VQ reward|&gt;
+**Motion Quality:** ... Please provide the ratings of Motion Quality: &lt;|MQ reward|&gt;
+**Text Alignment:** ... Textual prompt - [PROMPT]  Please provide the ratings of Text Alignment: &lt;|TA reward|&gt;</pre>
+<p class="meta">中文：「请对生成视频按三个独立标准各打 0–10 分」。注意：模板里写 0–10，但实际分数来自 &lt;|…reward|&gt; 位置的线性头，是标量，不是模型生成的文字。</p></section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<h3 id="s4a">数据构成</h3>
+<p><b>大白话：</b>找互联网上的 prompt，扩写清洗成 16k 条，让 12 个视频模型各生成一遍，两两配对让人标。故意同时用「Sora 之前」的老模型和「现代」模型，但新模型占大头。</p>
+<div class="concl"><ul class="b">
+<li>prompt：从互联网收集，分 8 大类（animal / architecture / food / people / plants / scenes / vehicles / objects），用 GPT-4o 扩写，去除重复、无关、不安全条目，再用内部 prompt 改写器润色，共 16000 条。</li>
+<li>规模：12 个 T2V 模型生成 108k 视频，配成 <b>182k</b> 个标注三元组（prompt + 两段来自不同模型的视频）；另留 13000 个三元组做验证集，prompt 不出现在训练中。</li></ul></div>
+<div class="tw"><table><thead><tr><th>T2V 模型（Table 1）</th><th>日期</th><th>#视频</th><th>#标注三元组</th><th>分辨率</th><th>时长</th></tr></thead><tbody>
+<tr><td>Gen2 · SVD · Pika 1.0 · Vega · PixVerse v1（各）</td><td class="n">23.06–24.01</td><td class="n">6k</td><td class="n">13k</td><td>576×1024 – 768×1408</td><td class="n">3–4s</td></tr>
+<tr><td>HiDream</td><td class="n">24.01</td><td class="n">0.3k</td><td class="n">0.3k</td><td>768×1344</td><td class="n">5s</td></tr>
+<tr><td>Dreamina</td><td class="n">24.03</td><td class="n">16k</td><td class="n">68k</td><td>720×1280</td><td class="n">6s</td></tr>
+<tr><td>Luma</td><td class="n">24.06</td><td class="n">16k</td><td class="n">57k</td><td>752×1360</td><td class="n">5s</td></tr>
+<tr><td>Gen3</td><td class="n">24.06</td><td class="n">16k</td><td class="n">55k</td><td>768×1280</td><td class="n">5s</td></tr>
+<tr><td>Kling 1.0</td><td class="n">24.06</td><td class="n">6k</td><td class="n">33k</td><td>384×672</td><td class="n">5s</td></tr>
+<tr><td>PixVerse v2</td><td class="n">24.07</td><td class="n">16k</td><td class="n">58k</td><td>576×1024</td><td class="n">5s</td></tr>
+<tr><td>Kling 1.5</td><td class="n">24.09</td><td class="n">7k</td><td class="n">28k</td><td>704×1280</td><td class="n">5s</td></tr></tbody></table></div>
+<p class="meta">Table 1。前 6 行为论文所称 Pre-Sora-Era，后 6 行为 Modern。对比旧数据集（Table 7）：VideoFeedback 256×256–576×1024、1–3s；VideoDPO 320×512、2s；LiFT-HRA 480×720、6s；本数据 384×672–768×1408、3–6s。</p>
+<div class="card"><img src="fig/dataset_analysis.png" style="width:100%" alt="数据统计"><p class="meta">Fig. 8：prompt 类别、词云、长度、视频时长与分辨率、人类偏好分布。</p></div>
+<div class="card"><img src="fig/model_coverage.png" style="width:60%" alt="模型覆盖"><p class="meta">Fig. 10：各基线的训练集 / 评测集覆盖了哪些时期的 T2V 模型。VideoScore、VisionReward、GenAI-Bench 主要是 Sora 之前的模型；本文训练集和 VideoGen-RewardBench 集中在最新模型。</p></div>
+<h3 id="s4b">标注规则</h3>
+<ul class="b">
+<li><b>谁标：</b>专业标注员，事先有详细评分指南、培训和参考样例。</li>
+<li><b>怎么标：</b>每个三元组分别对 VQ / MQ / TA 标「A wins / Ties / B wins」，得到一个三维标签向量；<b>同一批标注员还给每个单独视频打 1–5 的 Likert 分</b>，所以后面能公平比较「逐条打分」和「成对比较」。</li>
+<li><b>一致性：</b>每个样本由 3 名独立标注员评估；分歧时由额外审核员裁决，最终标签以审核员为准。一致率数字：原文未给出。</li>
+<li><b>平局：</b>平局是显式选项，被直接保留并用于训练（见第五节 BTT）。</li>
+<li><b>安全：</b>标注员需标记不安全内容，不安全视频被排除。</li>
+<li><b>评测集 VideoGen-RewardBench：</b>基于第三方 VideoGen-Eval 的视频（9 个闭源 + 3 个开源模型），标注 VQ / MQ / TA 以及额外的 Overall Quality，只做成对偏好，共 12 个模型、420 条 prompt、<b>26.5k</b> 对。分辨率 480×720–576×1024，时长 4–6s。</li></ul></section>
+
+<section id="s5"><h2>五、训练方法</h2>
+<h3 id="s5a">基座与结构</h3>
+<dl class="kv"><dt>基座</dt><dd>Qwen2-VL-2B（原文引用 Qwen2-VL，写作 Qwen2-VL-2B，未标 Instruct 与否，具体 checkpoint 原文未给出）</dd>
+<dt>结构</dt><dd>VLM + 一个共享线性层；在序列里插入 [VQ] [MQ] [TA] 三个特殊 token，取其最后一层 embedding 经线性层得到三个标量。</dd>
+<dt>输入顺序</dt><dd>视频 → 评测指令 → [VQ] [MQ] → prompt → [TA]</dd>
+<dt>训练哪些参数</dt><dd>视觉编码器全量训练，语言模型用 LoRA（r=64，alpha=128）。</dd></dl>
+<h3 id="s5b">BT / BTT / 回归：三种损失</h3>
+<p><b>大白话：</b>回归是「给每个视频打个绝对分，让模型去拟合」；BT 是「只学谁比谁好」；BTT 在 BT 基础上增加「两个差不多」这一类，让平局对的分差被压到 0 附近。</p>
+<pre>回归：  L_reg = E || r(x, y) - z ||^2                       （z 是 1-5 的 Likert 分）
+BT：    L_BT  = -E log σ( r(x_w, y) - r(x_l, y) )
+BTT：   P(c | y, A, B) =
+          A 好：  exp(rA) / ( exp(rA) + θ·exp(rB) )
+          B 好：  exp(rB) / ( θ·exp(rA) + exp(rB) )
+          平局：  (θ^2 - 1)·exp(rA)·exp(rB) / ( (exp(rA)+θ·exp(rB)) · (θ·exp(rA)+exp(rB)) )
+        L_BTT = -E Σ_c 1(c) · log P(c | y, A, B)           θ = 5.0（经验设定；θ>1，越大越容易判平局）</pre>
+<p class="meta">公式出自原文 Eq. 1、2；原文 A 好一行的分母在文本抽取里排版错位，此处按 B 好一行的对称形式整理，细节以论文为准。</p>
+<ul class="b">
+<li><b>回归 vs BT（Fig. 2）：</b>随训练数据增多两者都变好，BT 一直更好。原因：成对标注能表达细微差别，即便两个视频逐条打分相同，标注员仍能分出高低。</li>
+<li><b>BT vs BTT（Fig. 3）：</b>BT 会给很多平局对一个明显的分差，把平局和明确偏好混在一起；BTT 让平局的 Δr 集中在 0 附近，同时保留明确胜负的大间隔。</li></ul>
+<div class="grid2"><div class="card"><img src="fig/BT_vs_reg.png" style="width:100%"><p class="meta">Fig. 2：BT vs 回归，随数据比例的准确率曲线（具体数值原文只给曲线）。</p></div>
+<div class="card"><img src="fig/BT_vs_BTT_boxplot.png" style="width:100%"><p class="meta">Fig. 3：验证集上 Δr = r(A) - r(B) 的分布，左 BT，右 BTT。</p></div></div>
+<h3 id="s5c">分 token 取分</h3>
+<p>常见做法是在最后一个 token 上接线性头输出多个维度，等于让「只看画面」的维度也读到了 prompt，同一个视频换个 prompt 画质分就变（原文称 context leakage）。VideoReward 的做法：[VQ]、[MQ] 放在视频之后、prompt 之前，只能看到视频；[TA] 放在 prompt 之后，能同时看视频和文本。</p>
+<h3 id="s5d">超参（原文 Table 11）</h3>
+<div class="tw"><table><tbody>
+<tr><td>优化器 / 学习率</td><td class="n">Adam / 2e-6</td></tr><tr><td>Epoch / Batch size</td><td class="n">2 / 32</td></tr>
+<tr><td>GPU</td><td class="n">8 × A800 80G</td></tr><tr><td>BTT θ</td><td class="n">5.0</td></tr>
+<tr><td>采样</td><td>2 fps，约 448×448；原文提到「按固定采样间隔而不是固定帧数」对 MQ 帮助很大，且更高分辨率、更多帧有帮助</td></tr></tbody></table></div>
+</section>
+
+<section id="s6"><h2>六、评测</h2>
+<h3 id="s6a">奖励模型：成对偏好准确率（Table 2）</h3>
+<p>两个评测集：<b>VideoGen-RewardBench</b>（现代模型，主评测）和 <b>GenAI-Bench</b>（Sora 之前的短视频，2 秒左右）。指标是成对准确率，分「含平局」（用 Deutsch 等人的算法遍历平局阈值取三分类最高准确率）和「不含平局」。基线都是逐条打分再比大小。</p>
+<div class="tw"><table><thead><tr><th rowspan="2">方法</th><th colspan="2">GenAI-Bench 总体</th><th colspan="2">VGRB 总体</th><th colspan="2">VGRB VQ</th><th colspan="2">VGRB MQ</th><th colspan="2">VGRB TA</th></tr>
+<tr><th>含平局</th><th>不含</th><th>含平局</th><th>不含</th><th>含平局</th><th>不含</th><th>含平局</th><th>不含</th><th>含平局</th><th>不含</th></tr></thead><tbody>
+<tr><td>Random</td><td class="n">33.67</td><td class="n">49.84</td><td class="n">41.86</td><td class="n">50.30</td><td class="n">47.42</td><td class="n">49.86</td><td class="n">59.07</td><td class="n">49.64</td><td class="n">37.25</td><td class="n">50.40</td></tr>
+<tr><td>VideoScore</td><td class="n">49.03</td><td class="n">71.69</td><td class="n">41.80</td><td class="n">50.22</td><td class="n">47.41</td><td class="n">47.72</td><td class="n">59.05</td><td class="n">51.09</td><td class="n">37.24</td><td class="n">50.34</td></tr>
+<tr><td>LiFT</td><td class="n">37.06</td><td class="n">58.39</td><td class="n">39.08</td><td class="n">57.26</td><td class="n">47.53</td><td class="n">55.97</td><td class="n">59.04</td><td class="n">54.91</td><td class="n">33.79</td><td class="n">55.43</td></tr>
+<tr><td>VisionReward</td><td class="n"><b>51.56</b></td><td class="n">72.41</td><td class="n">56.77</td><td class="n">67.59</td><td class="n">47.43</td><td class="n">59.03</td><td class="n">59.03</td><td class="n">60.98</td><td class="n">46.56</td><td class="n">61.15</td></tr>
+<tr><td><b>VideoReward（Ours）</b></td><td class="n">49.41</td><td class="n"><b>72.89</b></td><td class="n"><b>61.26</b></td><td class="n"><b>73.59</b></td><td class="n"><b>59.68</b></td><td class="n"><b>75.66</b></td><td class="n"><b>66.03</b></td><td class="n"><b>74.70</b></td><td class="n"><b>53.80</b></td><td class="n"><b>72.20</b></td></tr></tbody></table></div>
+<p class="meta">原文 Table 2（VGRB = VideoGen-RewardBench）。基线版本：VideoScore 为 VideoScore（论文引用 [19]）；VisionReward 以 CogVLM2-Video-12B 为基座，答 64 道是/否题加权；LiFT 输出 1–3 离散分，不含平局口径时把预测平局以 50% 随机转为胜负。在 GenAI-Bench 上 VideoReward 只用 TA 分计算总体，因为该集视频和训练数据在画质与动作上差距太大。</p>
+<ul class="b"><li><b>VideoScore：</b>在老数据 GenAI-Bench 不错（71.69），在现代视频上接近随机（50.22）——泛化不到现代模型。</li>
+<li><b>VisionReward：</b>GenAI-Bench 上最强（含平局 51.56），在现代视频的 VQ / MQ 含平局口径下几乎等于随机（47.43、59.03）。</li>
+<li><b>VideoReward：</b>VGRB 上全面领先，GenAI-Bench 上持平，说明虽然训练集和 GenAI-Bench 不重合，仍能泛化。</li></ul>
+<h3 id="s6b">奖励模型消融（Table 6）</h3>
+<div class="tw"><table><thead><tr><th>变体</th><th>类型</th><th>分 token</th><th>GenAI 含平局</th><th>GenAI 不含</th><th>VGRB 总体 含平局</th><th>VGRB 总体 不含</th><th>VQ 含/不含</th><th>MQ 含/不含</th><th>TA 含/不含</th></tr></thead><tbody>
+<tr><td>I</td><td>回归</td><td>-</td><td class="n">48.28</td><td class="n">71.13</td><td class="n">58.39</td><td class="n">70.16</td><td class="n">54.23/73.61</td><td class="n">61.16/65.56</td><td class="n">52.60/70.95</td></tr>
+<tr><td>II</td><td>BT</td><td>-</td><td class="n">47.74</td><td class="n">71.21</td><td class="n">61.22</td><td class="n">72.58</td><td class="n">52.33/77.10</td><td class="n">59.43/73.50</td><td class="n">53.06/71.62</td></tr>
+<tr><td>III</td><td>BTT</td><td>-</td><td class="n">48.27</td><td class="n">70.89</td><td class="n">61.50</td><td class="n">73.39</td><td class="n">60.52/76.31</td><td class="n">64.64/72.40</td><td class="n">53.55/72.12</td></tr>
+<tr><td>IV（最终）</td><td>BTT</td><td>✓</td><td class="n">49.41</td><td class="n">72.89</td><td class="n">61.26</td><td class="n">73.59</td><td class="n">59.68/75.66</td><td class="n">66.03/74.70</td><td class="n">53.80/72.20</td></tr></tbody></table></div>
+<ul class="b"><li>回归 → BT：不含平局总体 70.16 → 72.58，BT 略好。</li><li>BT → BTT：不含平局基本持平（72.58 vs 73.39），<b>含平局</b>的 VQ 从 52.33 到 60.52、MQ 从 59.43 到 64.64，提升集中在平局口径。</li><li>加分 token（III → IV）：MQ 含平局 64.64 → 66.03、不含 72.40 → 74.70，其余基本持平；VGRB 总体含平局 61.50 → 61.26 略降，原文称「进一步提升」，按数字看增益主要在 MQ。</li></ul>
+<p class="meta">另有一项 reward guidance 用的噪声潜空间奖励消融：用加噪潜变量训练时 MQ 胜率 74.6，用干净潜变量训练只有 38.6（低于不引导）。</p>
+<h3 id="s6c">对齐实验：Flow-DPO / Flow-RWR / Reward Guidance</h3>
+<p><b>大白话：</b>拿 VideoReward 当「裁判」，对一个内部的、基于 rectified flow 的视频生成模型做三种对齐：(1) Flow-DPO：用裁判挑出的「好/差」成对数据做偏好优化；(2) Flow-RWR：按奖励加权的监督回归；(3) Flow-NRG（Reward Guidance）：不训生成模型，推理时用奖励梯度推着去噪走。</p>
+<ul class="b"><li><b>统一目标：</b>max E[r(x0,y)] - β·KL(pθ‖pref)。</li>
+<li><b>Flow-DPO：</b>由 Diffusion-DPO 推到 rectified flow，噪声预测误差换成速度误差，推导出 β_t = β(1-t)²；<b>但作者发现这个随时间变化的 β 会奖励作弊、产生伪影，改成常数 β 才稳定</b>。</li>
+<li><b>Flow-RWR：</b>损失 exp(r) · ‖v - vθ‖²，同样去掉 (1-t)² 因子。</li>
+<li><b>Flow-NRG：</b>速度场修正 ṽ = v - w·t/(1-t)·∇r(xt, y)；为避免穿过 VAE 解码器，直接在潜空间训练一个随时间步变化的轻量奖励模型：对一对视频加同样噪声，用 BT 损失训练，复用预训练视频扩散主干的前几层。</li>
+<li><b>训练设定：</b>三者均 LoRA（r=64，alpha=128，作用于 q/k/v/o proj），Adam，学习率 5e-6，1 epoch，batch 64，16 × A800；Flow-DPO β=500。作者说全参微调会降质甚至崩溃。SFT 只用「被选中」的数据。训练数据用 VideoReward 重新打标，保证评测者与标注者一致。</li>
+<li><b>多维度对齐：</b>线性标量化 r = (r_vq + r_mq + r_ta)/3，选 r 更高的作 chosen。</li>
+<li><b>评测：</b>VideoReward 胜率（对齐后 vs 预训练）、VBench 分数、人评（每样本 2 人评，第 3 人裁决），prompt 来自 VBench、VideoGen-Eval 和新建的 TA-Hard（复杂语义，多主体、多动作）。</li></ul>
+<div class="tw"><table><thead><tr><th rowspan="2">方法（Table 3，VQ:MQ:TA=1:1:1）</th><th colspan="6">VBench prompts（左 3 列 VBench 分，右 3 列奖励胜率）</th><th colspan="3">VideoGen-Eval 胜率</th><th colspan="3">TA-Hard 胜率</th></tr><tr><th>Total</th><th>Quality</th><th>Semantic</th><th>VQ</th><th>MQ</th><th>TA</th><th>VQ</th><th>MQ</th><th>TA</th><th>VQ</th><th>MQ</th><th>TA</th></tr></thead><tbody><tr><td>Pretrained</td><td class="n">83.19</td><td class="n">84.37</td><td class="n">78.46</td><td class="n">50.0</td><td class="n">50.0</td><td class="n">50.0</td><td class="n">50.0</td><td class="n">50.0</td><td class="n">50.0</td><td class="n">50.0</td><td class="n">50.0</td><td class="n">50.0</td></tr><tr><td>SFT</td><td class="n">82.31</td><td class="n">83.13</td><td class="n">79.04</td><td class="n">51.28</td><td class="n">65.21</td><td class="n">52.84</td><td class="n">61.27</td><td class="n">76.13</td><td class="n">46.35</td><td class="n">57.75</td><td class="n">76.06</td><td class="n">57.75</td></tr><tr><td>Flow-RWR</td><td class="n">82.27</td><td class="n">83.19</td><td class="n">78.59</td><td class="n">51.55</td><td class="n">63.9</td><td class="n">53.43</td><td class="n">59.05</td><td class="n">69.7</td><td class="n">48.35</td><td class="n">61.97</td><td class="n">78.87</td><td class="n">55.71</td></tr><tr><td>Flow-DPO（β_t=β(1-t)²）</td><td class="n">80.90</td><td class="n">81.52</td><td class="n">78.42</td><td class="n">87.78</td><td class="n">82.36</td><td class="n">51.02</td><td class="n">88.44</td><td class="n">91.23</td><td class="n">28.14</td><td class="n">84.29</td><td class="n">83.10</td><td class="n">38.03</td></tr><tr><td><b>Flow-DPO（常数 β）</b></td><td class="n">83.41</td><td class="n">84.19</td><td class="n">80.26</td><td class="n">93.42</td><td class="n">69.08</td><td class="n">75.43</td><td class="n">90.95</td><td class="n">81.01</td><td class="n">68.26</td><td class="n">77.46</td><td class="n">71.43</td><td class="n">73.24</td></tr></tbody></table></div>
+<p class="meta">原文 Table 3 表头只写 VBench / VideoGen-Eval / TA-Hard 三组，每行 12 个数；按「Total、Quality、Semantic + VQ、MQ、TA」为 VBench 组、其后两组各 VQ、MQ、TA 的顺序理解（与 Pretrained 行 3 个分数 + 9 个 50.0 吻合）。「VBench prompts 上的奖励胜率」这一读法是按列序推断，表头原文未逐列注明。</p>
+<ul class="b"><li>时间相关 β 的 Flow-DPO 在 VQ/MQ 奖励胜率上很高（如 VideoGen-Eval VQ 88.44、MQ 91.23），但 TA 胜率低于 50（VideoGen-Eval 28.14，TA-Hard 38.03），VBench Total 降到 80.90：典型奖励作弊。</li>
+<li>常数 β 的 Flow-DPO 三个维度都高于 50（VideoGen-Eval 90.95 / 81.01 / 68.26），VBench Total 83.41 高于预训练 83.19。注意 MQ 胜率反而低于时间相关 β 的版本，换来的是 TA 不崩。</li>
+<li>SFT 与 Flow-RWR 的 VBench Total 反而低于预训练（82.31、82.27 vs 83.19）。</li></ul>
+<div class="tw"><table><thead><tr><th>单维度对齐 TA（Table 4）</th><th>VBench Total</th><th>Quality</th><th>Semantic</th><th>VBench TA 胜率</th><th>VideoGen-Eval TA</th><th>TA-Hard TA</th></tr></thead><tbody>
+<tr><td>Pretrained</td><td class="n">83.19</td><td class="n">84.37</td><td class="n">78.46</td><td class="n">50.00</td><td class="n">50.00</td><td class="n">50.00</td></tr>
+<tr><td>SFT</td><td class="n">82.71</td><td class="n">83.48</td><td class="n">79.62</td><td class="n">52.88</td><td class="n">53.81</td><td class="n">64.79</td></tr>
+<tr><td>Flow-RWR</td><td class="n">82.40</td><td class="n">83.36</td><td class="n">78.58</td><td class="n">59.66</td><td class="n">49.50</td><td class="n">66.20</td></tr>
+<tr><td>Flow-DPO（β_t）</td><td class="n">82.35</td><td class="n">83.00</td><td class="n">79.75</td><td class="n">63.67</td><td class="n">55.95</td><td class="n">71.83</td></tr>
+<tr><td><b>Flow-DPO（常数 β）</b></td><td class="n"><b>83.38</b></td><td class="n"><b>84.28</b></td><td class="n"><b>79.80</b></td><td class="n"><b>69.09</b></td><td class="n"><b>65.49</b></td><td class="n"><b>84.51</b></td></tr></tbody></table></div>
+<p class="meta">原文 Table 4：VBench（Total / Quality / Semantic / TA）、VideoGen-Eval TA、TA-Hard TA。</p>
+<h3>Reward Guidance：自定义维度权重（Table 5，VideoGen-Eval 胜率，w=100）</h3>
+<div class="tw"><table><thead><tr><th>VQ:MQ:TA 权重</th><th>VQ</th><th>MQ</th><th>TA</th></tr></thead><tbody>
+<tr><td>0 : 0 : 1</td><td class="n">60.56</td><td class="n">46.48</td><td class="n">70.42</td></tr>
+<tr><td>0.1 : 0.1 : 0.8</td><td class="n">66.50</td><td class="n">63.73</td><td class="n">60.86</td></tr>
+<tr><td>0.1 : 0.1 : 0.6</td><td class="n">68.94</td><td class="n">67.59</td><td class="n">53.28</td></tr>
+<tr><td>0.5 : 0.5 : 0</td><td class="n">86.43</td><td class="n">93.23</td><td class="n">26.65</td></tr></tbody></table></div>
+<p class="meta">解读：只推 TA，TA 70.42 但 MQ 低于 50；只推 VQ+MQ，TA 掉到 26.65。三维之间有真实的拉扯，权重可以在推理时调，不用重训。</p>
+<div class="grid2"><div class="card"><img src="fig/discussion_beta_ta.png" style="width:100%"><p class="meta">Fig. 6：常数 β 与时间相关 β 在不同 β 值下的 TA 准确率，常数 β 一致更好。作者推测原因：T2V 模型对所有噪声级共享权重，β 随时间变化导致训练不均衡。</p></div>
+<div class="card"><img src="fig/videogen_eval_win_tie_lose.png" style="width:100%"><p class="meta">Fig. 5：VideoGen-Eval 上 Flow-DPO 对齐模型 vs 预训练模型的人评胜/平/负（具体百分比原文只给图）。</p></div></div>
+</section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<p><b>(1) 如何高效把人的判断经验蒸馏进模型（标注体系）</b></p>
+<ul class="b">
+<li><b>成对标注 + 显式平局。</b>BT 比回归好，BTT 在含平局口径上又明显更好（VQ 52.33 → 60.52）。修图 judge 同样会遇到「两张差不多」，应保留「同好 / 同差」选项并用 BTT 建模，而不是丢掉或强行二分。</li>
+<li><b>维度拆开标，标注员同批给单个打分和成对。</b>这样能在同一批人身上对比标注范式（原文 Fig. 2 就是这么做的）。</li>
+<li><b>评测集和训练集的「时代」要一致。</b>旧数据训出的 VideoScore 在现代视频上掉到随机。对修图：评测集要覆盖当前在线模型的输出，别用老模型的数据。</li>
+<li><b>没解决：</b>标注员一致率没有报告；三维标签是否独立、维度间相关性没分析；没有逐条理由类监督，只有偏好。</li></ul>
+<p><b>(2) 能看细节的模型：同时看两张图、看清差别、对照要求判断</b></p>
+<ul class="b">
+<li><b>用 token 位置控制「该看什么」。</b>[VQ]/[MQ] 放 prompt 之前，只能看内容；[TA] 放 prompt 之后。对修图可类比：「画质/保真」类 token 只看图，「指令遵循」类 token 才看指令；这是不改模型规模就能解耦维度的便宜办法。</li>
+<li><b>输入分辨率与采样：</b>原文发现提高分辨率、更多帧有帮助。对修图应让关键区域有足够分辨率。</li>
+<li><b>没解决：</b>VideoReward 是<b>逐个打分再比大小</b>，评测时一次只看一个视频；它不让模型同时对比两张图，不能直接学到「两个都对但细节有差」的判断。也没有「原图 + 指令」的条件输入。</li></ul>
+<h3 id="s7a">能借鉴 vs 借鉴不了</h3>
+<div class="tw"><table><thead><tr><th>能借鉴到图像编辑 judge</th><th>视频特有、借鉴不了</th></tr></thead><tbody>
+<tr><td><b>BTT 损失（含平局）和平局阈值校准评测：</b>修图里「差不多」很多，直接可用。</td><td><b>动作质量 MQ 维度及其子项</b>（帧间稳定、物理合理、动态幅度）：图像编辑没有时间轴。</td></tr>
+<tr><td><b>成对 + 同批逐条打分</b>的标注设计，用来检验标注范式。</td><td><b>固定采样间隔 / fps 对 MQ 的影响</b>、视频 token 处理。</td></tr>
+<tr><td><b>多维度专用 token + token 位置</b>：把「只看图」与「看指令」的维度解耦。</td><td><b>噪声潜空间奖励模型</b>和 Flow-NRG 推理引导：针对 rectified flow 视频模型，judge 本身不需要。</td></tr>
+<tr><td><b>奖励当 DPO 的偏好对来源</b>，且<b>常数 β 防奖励作弊</b>：若用 judge 去后训练编辑模型，值得参考。</td><td><b>以单个生成结果 + prompt 为输入的假设：</b>编辑 judge 还需要原图，要「两张图 + 指令」，这篇没有这个设计。</td></tr>
+<tr><td><b>评测集与当代模型对齐</b>、用第三方视频集建评测。</td><td>VQ 里「安全」「审美」等子项的视频场景细则，只能当参考。</td></tr></tbody></table></div>
+</section>
+
+<section id="s8"><h2>八、局限</h2>
+<p><b>原文自己承认：</b></p>
+<ul class="b"><li>Flow-DPO 训练过度会明显降低模型质量，所以必须用 LoRA；以后可在 DPO 时混入高质量监督数据。</li>
+<li>只验证了文生视频；图生视频等条件生成待验证。</li>
+<li>VideoReward 仍有奖励作弊风险：人评发现质量明显下降，奖励模型仍给高分，原因是奖励函数可微分、易被钻空子；需要不确定性估计、更多数据增强。</li>
+<li>PPO 等其他 RLHF 算法未试。</li></ul>
+<p><b>我们看到的：</b></p>
+<ul class="b"><li>对齐实验的「胜率」由 VideoReward 自己评，且训练数据也用它重标，存在自评偏差；人评只有图表，数字原文只给图。</li>
+<li>标注一致率没有报；Likert 与成对的详细对照数字也只在曲线里。</li>
+<li>Table 2 的 VGRB 提升有一部分来自自家训练集与评测集模型来源相近（Fig. 10 显示都集中在最新模型）；GenAI-Bench 上并没有赢 VisionReward（含平局 49.41 vs 51.56）。</li>
+<li>2B 模型小，只有三个标量输出，没有理由或细粒度解释，难以定位具体毛病。</li>
+<li>对齐用的是内部、未公开的视频模型，难以复现。</li></ul></section>
+
+<section id="s9"><h2>附：关键原文摘录</h2>
+<details><summary>展开 9 条原句</summary><ul class="b">
+<li>"We first collect 16k high-quality prompts and render them with 12 representative T2V models, producing 182k annotated examples across three key dimensions: Visual Quality (VQ), Motion Quality (MQ), and Text Alignment (TA)." — 1 Introduction</li>
+<li>"Professional annotators were hired to view each triplet and record pairwise preferences (A wins / Ties / B wins) separately for Visual Quality (VQ), Motion Quality (MQ), and Text Alignment (TA)... The same annotators also assign 1–5 Likert scores to each individual video." — 3.1</li>
+<li>"We select the lightweight Qwen2-VL-2B [72] as our backbone." — 3.2</li>
+<li>"As the dataset grows, both the BT and regression-style models improve in accuracy, while the BT model remains consistently superior." — 3.2</li>
+<li>"We empirically set θ = 5.0 and train the BTT model by minimizing negative log-likelihood." — 3.2, Eq. 2</li>
+<li>"BTT learns a flexible decision boundary that clusters ties near zero while preserving large margins for decisive wins and losses." — 3.2, Fig. 3</li>
+<li>"Two context-agnostic tokens, [VQ], [MQ], are inserted immediately after the video and before the prompt... A context-aware token, [TA], is placed after the full prompt." — 3.2</li>
+<li>"VideoScore performs well on GenAI-Bench but fails on VideoGen-RewardBench, indicating poor generalization to modern T2V models." — 5.1, Table 2</li>
+<li>"Flow-DPO with a timestep-dependent β achieves high VQ and MQ reward win rates, it exhibits significant reward hacking. In contrast, Flow-DPO with a constant β achieves high VQ, MQ, and TA scores while avoiding reward hacking." — Table 3 caption</li>
+<li>"Each sample is evaluated by three independent annotators ... In cases where the annotators disagree on a sample, an additional reviewer is tasked with resolving the discrepancy." — Appendix G</li></ul></details></section>
+</div></div>
+
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

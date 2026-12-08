@@ -1,0 +1,320 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>UnifiedReward-Think 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a>
+<a href="#s2">二、任务：判什么</a>
+<a href="#s3">三、输入输出样例</a>
+<a class="s" href="#s3a">样例 1：文生图（含完整思维链）</a>
+<a class="s" href="#s3b">样例 2：图像理解</a>
+<a class="s" href="#s3c">训练时的 prompt 模板</a>
+<a href="#s4">四、数据与标注</a>
+<a href="#s5">五、训练方法</a>
+<a class="s" href="#s5a">基座</a>
+<a class="s" href="#s5b">阶段 1 冷启动</a>
+<a class="s" href="#s5c">阶段 2 拒绝采样</a>
+<a class="s" href="#s5d">阶段 3 GRPO 与奖励</a>
+<a class="s" href="#s5e">多维度打分设计</a>
+<a href="#s6">六、评测</a>
+<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s8">八、局限</a>
+<a href="#s9">附：关键原文摘录</a>
+</nav><div class="wrap">
+<header><h1>UnifiedReward-Think：让奖励模型先「分维度打分、写长思维链」再给结论，用冷启动 + 拒绝采样 + GRPO 三步训出来</h1>
+<div class="sub">Unified Multimodal Chain-of-Thought Reward Model through Reinforcement Fine-Tuning · <a href="https://arxiv.org/abs/2505.03318">arXiv 2505.03318</a> · 2025-05 · NeurIPS 2025</div></header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl"><ul class="b">
+<li><b>它判什么：</b>两两比较（pairwise）。给两张图/两段视频/两个回答，输出「X 更好」。覆盖图像生成、视频生成、图像理解、视频理解四类奖励任务，一个模型通吃。</li>
+<li><b>怎么训：</b>在已有的 UnifiedReward 上，先用 GPT-4o 蒸馏 5K 条长思维链做冷启动（只学格式），再让模型自己在大规模偏好数据上推理、答对的留下来做拒绝采样微调，答错的交给 GRPO（奖励 = 格式 1 分 + 答案对错 1 分）继续探索。</li>
+<li><b>最该记住：</b>思维链被强制写成「每个维度各给两边打分、最后把分数加起来定输赢」，所以结论和推理自洽，训练时只看最终答案对不对就够了。GRPO 阶段贡献最大；去掉思维链直接 GRPO 提升很有限；练过思维链之后，哪怕推理时不输出思维链，准确率也比旧基线高。</li>
+</ul></div></section>
+
+<section id="s2"><h2>二、任务：这个 judge 判什么</h2>
+<p><b>大白话：</b>像一个会写评语的裁判。你给它一对候选，它先逐个维度给两边打 1–10 分并说理由，再把分数加起来，分高的赢。</p>
+<dl class="kv">
+<dt>输入</dt><dd>生成任务：文本 prompt（指令 + caption）+ 一对图像/视频。理解任务：文本 prompt（指令 + 问题）+ 一张图/一段视频 + 一对候选回答（原文 Sec. 3.3）。</dd>
+<dt>输出</dt><dd><code>&lt;think&gt;…分维度打分…Total score…&lt;/think&gt;&lt;answer&gt;Image 2 is better&lt;/answer&gt;</code>，答案固定为「Image/Video/Answer X is better」之一。</dd>
+<dt>判断维度（均出现在原文示例里）</dt><dd>
+图像生成：Semantic consistency（语义一致）、Aesthetics（美学）、Authenticity（真实感）。<br>
+视频生成：Semantic consistency、Temporal coherence（时序连贯）、Authenticity。<br>
+图像/视频理解：Semantic accuracy（语义准确）、Correctness（事实/逻辑正确）、Clarity（清晰流畅）。<br>
+原文 prompt 还鼓励模型「按需加别的维度」（如 temporal reasoning、causal understanding、visual detail 等）。原文未给出每个维度的严格定义，只有 prompt 里一句话的描述，如 “Semantic accuracy: Does the answer align with the visual and temporal content in the video?”</dd>
+</dl></section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>论文总览图（Fig. 1），上面是输入，右侧是模型输出的完整思维链。</p>
+<h3 id="s3a">样例 1：文生图（Fig. 1a，含完整思维链）</h3>
+<figure><img src="fig/fig1.png" style="max-width:100%" alt="Fig.1"><figcaption class="fine">图 1（原文 Fig. 1）：左上为输入的两张图和 caption，右侧为模型输出的思维链和答案；右上「Image 1 is better」是旧版 UnifiedReward 的（错误）直接回答；下方柱状图是各训练阶段的对比。</figcaption></figure>
+<p><b>输入：</b>Which of the following images is better? Text Caption: “A man wearing a brown cap looking sitting at his computer with a black and brown dog resting next to him on the couch.” + Image 1 / Image 2。</p>
+<p><b>真实输出（原文，英文）：</b></p>
+<pre>&lt;think&gt;
+1. Semantic consistency:
+- Image 1 (7/10): The man is wearing a cap and is sitting with a dog, but the dog is not black and brown
+  as described. The setting is cozy, but the computer is not clearly visible.
+- Image 2 (9/10): The man is wearing a brown cap and is clearly using a computer. The dog is black and
+  brown, matching the description. The setting is consistent with the caption.
+2. Aesthetics:
+- Image 1 (8/10): The image has a warm, inviting color palette and good composition, with a cozy atmosphere.
+- Image 2 (9/10): The image is well-composed with good lighting and focus on the man and the dog, creating
+  a realistic and appealing scene.
+3. Authenticity:
+- Image 1 (6/10): The image has a more artistic, illustrative style, which reduces realism.
+- Image 2 (9/10): The image appears realistic and detailed, with attention to the textures of the cap,
+  dog fur, and computer.
+Total score: Image 1: 7+8+6=21
+             Image 2: 9+9+9=27
+&lt;/think&gt;
+&lt;answer&gt;Image 2 is better&lt;/answer&gt;</pre>
+<p><b>中文翻译：</b>语义一致性：图 1 得 7 分，人戴了帽子、和狗坐在一起，但狗不是描述里的黑棕色，电脑也看不清；图 2 得 9 分，人戴棕色帽子、明显在用电脑，狗是黑棕色，和 caption 吻合。美学：图 1 得 8 分，色调温暖、构图好；图 2 得 9 分，光线和对焦好，画面真实自然。真实感：图 1 得 6 分，偏插画风，真实感差；图 2 得 9 分，帽子、狗毛、电脑的质感都很细。总分图 1 为 21，图 2 为 27，所以图 2 更好。</p>
+<p class="fine">这段思维链的结构就是这篇论文的核心：先分维度各自打分，再把分数相加，结论由加法得出，不是「凭感觉」。</p>
+
+<h3 id="s3b">样例 2：图像理解（Fig. 4，评两个回答）</h3>
+<figure><img src="fig/fig4_understanding.png" style="max-width:100%" alt="Fig.4"><figcaption class="fine">图 2（原文 Fig. 4 上半）：问「Can you elaborate on the details of the image?」，两个候选回答，模型逐维度打分。</figcaption></figure>
+<p><b>输出（原文摘要，英文）：</b>Answer 2 (6/10) “Incorrectly mentions several tennis rackets and chairs around the court, which are not visible in the image. The shirt color is described inaccurately as blue instead of teal.” … Total score: Answer 1: 9+9+8=26, Answer 2: 6+5+7=18 → <code>Answer 1 is better</code>。<br>
+<b>中文：</b>回答 2 编造了球场上散落的球拍和椅子，还把青绿色衬衫说成蓝色，事实性扣分，因此回答 1 胜。（视频生成、视频理解的样例见原文 Fig. 3、Fig. 4 下半、Fig. 7/8，此处不重复。）</p>
+
+<h3 id="s3c">训练时的 prompt 模板（原文 Fig. 8 所示的理解类模板）</h3>
+<pre>Given a question and a reference video, please evaluate the two provided answers (Answer 1 and Answer 2).
+Judge them based on the following key dimensions:
+1. Semantic accuracy: ...  2. Correctness: ...  3. Clarity: ...
+You are encouraged to consider any additional dimensions if relevant.
+For each dimension, assign a score from 1 to 10 for both answers and explain briefly. Then, compute and
+explicitly show the total score as an addition of all dimension scores. Wrap your full reasoning in
+&lt;think&gt; tags. In the &lt;answer&gt; tag, output exactly one of: 'Answer 1 is better' or 'Answer 2 is better'.
+No additional commentary is allowed in the &lt;answer&gt; section.</pre>
+<p class="fine">冷启动蒸馏 GPT-4o 时用的是同一类模板（原文 Appendix D、Fig. 5）：独立给每张图打多个维度的分，最终判断基于各维度总分。</p></section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<p><b>大白话：</b>没有新标人工 CoT。偏好标签（哪个更好）全部来自已有公开数据集；思维链是 GPT-4o 或模型自己生成的，靠「最终答案是否等于已有偏好标签」过滤。</p>
+<div class="tw"><table><tr><th>任务</th><th>数据集（原文 Sec. 4.1）</th><th>规模</th></tr>
+<tr><td>图像生成</td><td>HPD / OIP / EvalMuse（经 UnifiedReward 预处理）/ OpenAI-4o_t2i_human_preference（Rapidata 收集）</td><td class="n">25.6K / 7.4K / 3K / 6.7K</td></tr>
+<tr><td>视频生成</td><td>VideoDPO / Text2Video-Human Preferences（Rapidata 收集）</td><td class="n">10K / 5.7K</td></tr>
+<tr><td>图像理解</td><td>从 LLaVA-Critic-113K 采样</td><td class="n">30K</td></tr>
+<tr><td>视频理解</td><td>ShareGPTVideo-DPO</td><td class="n">17K</td></tr></table></div>
+<div class="tw"><table><tr><th>训练阶段</th><th>数据来源</th><th>规模</th></tr>
+<tr><td>1 冷启动</td><td>从 HPD、EvalMuse、OIP 随机抽 10K 对，喂给 GPT-4o 生成长思维链，只保留最终答案与偏好标签一致的 → <b>ImageGen-CoT-Reward-5K</b>（仅图像生成）</td><td class="n">10K 抽样 → 5K</td></tr>
+<tr><td>2 拒绝采样</td><td>其余全部数据（四类任务）；冷启动后的模型自己生成思维链，答对的保留</td><td>保留条数 原文未给出</td></tr>
+<tr><td>3 GRPO</td><td>拒绝采样阶段答错的样本</td><td>条数 原文未给出</td></tr></table></div>
+<p class="fine">原文说「随机抽样做冷启动输入，剩余数据留给后续阶段」。冷启动只用图像生成数据的理由（Appendix A）：视频可视为多图理解，学会图像的思维链格式后能迁移到视频与理解任务。标注者、标注界面、标注一致性：原文未给出（均沿用已有数据集的标签）。</p></section>
+
+<section id="s5"><h2>五、训练方法</h2>
+<h3 id="s5a">基座</h3>
+<p>主实验基座是 <b>UnifiedReward</b>（Wang et al., 2025d，arXiv 2503.05236）。原文正文没写它的骨干名；Appendix B 的 Table 6 标明主结果对应 <b>LLaVA-OneVision-7B</b>，并另外用 <b>Qwen2.5-VL-7B</b> 重训了一版（原文未给出具体 Instruct 后缀）。冷启动蒸馏老师为 GPT-4o；Appendix C 的消融用 Qwen2.5-VL-72b 当老师。</p>
+<figure><img src="fig/fig2_pipeline.png" style="max-width:100%" alt="Fig.2"><figcaption class="fine">图 3（原文 Fig. 2）：三阶段流程。</figcaption></figure>
+
+<h3 id="s5b">阶段 1：冷启动（只学格式）</h3>
+<p>普通 SFT 损失，目标是 GPT-4o 的思维链 + 答案 y：<code>L_cold_start = -Σ_t log p(y_t | x, y_&lt;t; θ)</code>。作用是让模型学会 think/answer 的结构，不是提升判断力（Appendix C）。</p>
+<h3 id="s5c">阶段 2：拒绝采样</h3>
+<p>用冷启动后的模型在四类任务的大规模偏好数据上推理，只保留最终答案与标签一致的轨迹，再用同样的 SFT 损失训练。目的：巩固正确推理模式；同时把已经会的简单样本筛掉，使 GRPO 只处理难样本，省算力（Appendix A）。去掉这一阶段，四个基准都下降（见 Table 5）。</p>
+<h3 id="s5d">阶段 3：GRPO 与奖励设计</h3>
+<p>对每个输入从旧策略采样 N 个回答，用可验证奖励打分，组内标准化得到优势：<code>A_i = (R_i - mean(R)) / std(R)</code>；目标函数是带 clip 的重要性比 + KL 惩罚：<code>L = E[ min(r_i·A_i, clip(r_i, 1-δ, 1+δ)·A_i) - β·KL(π_new ‖ π_ref) ]</code>。</p>
+<div class="tw"><table><tr><th>奖励</th><th>规则</th><th>取值</th></tr>
+<tr><td>格式奖励 R_fmt</td><td>回答里同时有正确的 &lt;think&gt; 和 &lt;answer&gt; 标签</td><td class="n">1 或 0</td></tr>
+<tr><td>准确性奖励 R_acc</td><td>&lt;answer&gt; 里的 “Image/Video/Answer X is better” 与真值完全一致</td><td class="n">1 或 0</td></tr>
+<tr><td>总奖励</td><td>R = R_fmt + R_acc</td><td class="n">0 / 1 / 2</td></tr></table></div>
+<p class="fine">原文明确：奖励只看最终答案，不对思维链内容打分，没有额外的过程奖励。</p>
+<div class="tw"><table><tr><th>超参（Sec. 4.1）</th><th>冷启动 / 拒绝采样</th><th>GRPO</th></tr>
+<tr><td>batch / 梯度累积</td><td class="n">1 / 16</td><td class="n">1 / 1</td></tr>
+<tr><td>学习率</td><td class="n">2.5e-6（warm-up 0.3）</td><td class="n">1e-6</td></tr>
+<tr><td>KL 系数 β</td><td>—</td><td class="n">0.04</td></tr>
+<tr><td>每题采样数 N</td><td>—</td><td class="n">8</td></tr>
+<tr><td>算力</td><td>8 × H100 80GB</td><td>64 × H20 97GB</td></tr></table></div>
+<p class="fine">clip 的 δ、训练轮数/步数：原文未给出。</p>
+
+<h3 id="s5e">为什么只看最终答案也敢信思维链：多维度打分设计（Sec. 3.5）</h3>
+<p>GPT-4o 和已有奖励模型都有「推理说东、结论说西」的毛病。作者的办法是把思维链结构化：每个候选在多个维度上各自打分，最终分数 = 各维度之和，最终决策由总分决定，让推理与结论绑定。这样过滤数据和 GRPO 都只看最终答案，也隐含保证了推理基本合理（原文称 “implicitly ensures reasoning correctness”）。<span class="fine">这是原文的论断，没有单独的实验验证推理与结论一致率。</span></p></section>
+
+<section id="s6"><h2>六、评测</h2>
+<p><b>基准（Sec. 4.1、Appendix E.3）：</b>图像理解 VLRewardBench（1,250 条；General / Hallucination / Reasoning）；视频理解 ShareGPTVideo（正文称 5K 测试样本，附录写 3K，原文前后不一致，且主表未给具体数字，仅见 Fig. 1 柱状图）；图像/视频生成 GenAI-Bench；视频生成 VideoGen-RewardBench（26.5k 对，用 Overall Quality）。生成类的 tau 表示计平局，diff 表示去掉平局；Think 模型训练数据没有平局，所以 tau 没报（表中 “-”）。</p>
+<h4>Table 1：图像理解（VLRewardBench，准确率 %）</h4>
+<div class="tw"><table><tr><th>模型</th><th>General</th><th>Hallu.</th><th>Reason.</th><th>Overall</th><th>Macro</th></tr>
+<tr><td>Gemini-1.5-Pro</td><td class="n">50.8</td><td class="n">72.5</td><td class="n">64.2</td><td class="n">67.2</td><td class="n">62.5</td></tr>
+<tr><td>GPT-4o</td><td class="n">49.1</td><td class="n">67.6</td><td class="n">70.5</td><td class="n">65.8</td><td class="n">62.4</td></tr>
+<tr><td>LLaVA-Critic</td><td class="n">47.4</td><td class="n">38.5</td><td class="n">53.8</td><td class="n">46.9</td><td class="n">46.6</td></tr>
+<tr><td>UnifiedReward（基座）</td><td class="n">76.5</td><td class="n">58.1</td><td class="n">65.1</td><td class="n">67.5</td><td class="n">66.6</td></tr>
+<tr><td>Ours（不输出 CoT）</td><td class="n">77.9</td><td class="n">70.5</td><td class="n">65.4</td><td class="n">73.1</td><td class="n">71.3</td></tr>
+<tr><td><b>Ours（带 CoT）</b></td><td class="n"><b>78.1</b></td><td class="n"><b>72.7</b></td><td class="n"><b>66.0</b></td><td class="n"><b>73.8</b></td><td class="n"><b>72.3</b></td></tr></table></div>
+<h4>Table 2：图像与视频生成（准确率 %）</h4>
+<div class="tw"><table><tr><th>方法</th><th>GenAI-Bench 图像 tau</th><th>图像 diff</th></tr>
+<tr><td>PickScore</td><td class="n">53.2</td><td class="n">67.2</td></tr><tr><td>HPSv2</td><td class="n">51.6</td><td class="n">68.4</td></tr><tr><td>ImageReward</td><td class="n">47.8</td><td class="n">65.0</td></tr><tr><td>VisionReward</td><td class="n">46.8</td><td class="n">66.4</td></tr>
+<tr><td>UnifiedReward</td><td class="n">54.8</td><td class="n">70.9</td></tr><tr><td>Ours（不输出 CoT）</td><td class="n">54.1</td><td class="n">71.9</td></tr><tr><td><b>Ours（带 CoT）</b></td><td class="n">-</td><td class="n"><b>72.5</b></td></tr></table></div>
+<div class="tw"><table><tr><th>方法</th><th>GenAI-Bench 视频 tau</th><th>视频 diff</th><th>VideoGen-Reward tau</th><th>diff</th></tr>
+<tr><td>VideoScore</td><td class="n">46.2</td><td class="n">70.6</td><td class="n">42.1</td><td class="n">49.9</td></tr>
+<tr><td>LiFT</td><td class="n">41.2</td><td class="n">60.1</td><td class="n">40.6</td><td class="n">58.3</td></tr>
+<tr><td>VisionReward</td><td class="n">52.1</td><td class="n">73.1</td><td class="n">57.4</td><td class="n">68.2</td></tr>
+<tr><td>VideoReward</td><td class="n">50.2</td><td class="n">73.3</td><td class="n">60.1</td><td class="n">73.9</td></tr>
+<tr><td>UnifiedReward</td><td class="n">60.7</td><td class="n">77.2</td><td class="n">66.6</td><td class="n">79.3</td></tr>
+<tr><td>Ours（不输出 CoT）</td><td class="n">57.8</td><td class="n">81.6</td><td class="n">64.9</td><td class="n">79.9</td></tr>
+<tr><td><b>Ours（带 CoT）</b></td><td class="n">-</td><td class="n"><b>82.3</b></td><td class="n">-</td><td class="n"><b>80.5</b></td></tr></table></div>
+<p class="fine">注意：不带 CoT 版本的 tau 反而比基座低（如 GenAI 视频 57.8 vs 60.7），提升都在 diff（去平局）口径。生成类基准的涨幅远小于理解类（图像生成仅 +1.6）。</p>
+
+<h4>Table 3 / 4：各阶段消融（逐阶段累加）</h4>
+<div class="tw"><table><tr><th>设置</th><th>VLReward Overall</th><th>Macro</th><th>GenAI 图像 diff</th><th>GenAI 视频 diff</th><th>VideoGen diff</th></tr>
+<tr><td>UnifiedReward 基座</td><td class="n">67.5</td><td class="n">66.6</td><td class="n">70.9</td><td class="n">77.2</td><td class="n">79.3</td></tr>
+<tr><td>+ 冷启动</td><td class="n">66.9</td><td class="n">66.0</td><td class="n">68.6</td><td class="n">75.3</td><td class="n">76.8</td></tr>
+<tr><td>+ 拒绝采样</td><td class="n">72.1</td><td class="n">69.3</td><td class="n">72.0</td><td class="n">78.9</td><td class="n">79.7</td></tr>
+<tr><td><b>+ GRPO（完整）</b></td><td class="n"><b>73.8</b></td><td class="n"><b>72.3</b></td><td class="n"><b>72.5</b></td><td class="n"><b>82.3</b></td><td class="n"><b>80.5</b></td></tr>
+<tr><td>基座 + GRPO（无 CoT，直接优化答案）</td><td class="n">69.0</td><td class="n">67.4</td><td class="n">71.3</td><td class="n">78.4</td><td class="n">79.5</td></tr></table></div>
+<p class="fine">读法：冷启动单独做反而略掉点（只学格式）；拒绝采样带来明显提升；GRPO 再加一截，其中 VLReward 的 Hallucination 从 64.9 到 72.7（Table 3）。去掉拒绝采样（Table 5）：VLReward 70.4 / GenAI-Image 71.6 / GenAI-Video 79.2 / VideoGen 79.8，均低于完整版。</p>
+<h4>Appendix 表 6、7：换基座 / 换老师</h4>
+<div class="tw"><table><tr><th>设置</th><th>GenAI 图像</th><th>GenAI 视频</th><th>VLReward Overall</th><th>Macro</th></tr>
+<tr><td>基座 LLaVA-OneVision-7B</td><td class="n">72.5</td><td class="n">82.3</td><td class="n">73.8</td><td class="n">72.3</td></tr>
+<tr><td>基座 Qwen2.5-VL-7B</td><td class="n">76.6</td><td class="n">84.0</td><td class="n">75.9</td><td class="n">74.6</td></tr>
+<tr><td>冷启动老师 GPT-4o</td><td class="n">72.5</td><td class="n">82.3</td><td class="n">73.8</td><td>VideoGen 80.5</td></tr>
+<tr><td>冷启动老师 Qwen2.5-VL-72b</td><td class="n">73.6</td><td class="n">81.7</td><td class="n">73.2</td><td>VideoGen 80.2</td></tr></table></div>
+</section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<h3>(1) 如何把人的判断经验蒸馏进模型</h3>
+<ul class="b">
+<li><b>可直接用：</b>把评语写成「维度逐项打分 + 求和定胜负」的固定格式。修图可把维度换成「指令遵循 / 非编辑区保持 / 画质自然度」，结论与理由天然绑定，后面只用最终对错当监督信号。</li>
+<li><b>可直接用：</b>冷启动只需几 K 条（这里 5K，且只来自一类任务）教格式；判断力靠后面「模型自己推理 + 对标签过滤」放大。老师可以弱一点（Qwen2.5-VL-72b 与 GPT-4o 老师效果相当，表 7），人工只需保证偏好标签，不必手写长理由。</li>
+<li><b>可直接用：</b>拒绝采样先筛掉模型已经会的，GRPO 只练难样本，省算力。</li>
+<li><b>没解决：</b>标签是公开数据集的偏好，没有人类对理由质量的审核；「最终答案对 = 推理对」只是假设，没有被检验。</li>
+</ul>
+<h3>(2) 能看细节、同时看两张图、对照要求判断</h3>
+<ul class="b">
+<li><b>可直接用：</b>pairwise 输入是原生形态，每个维度强制「图 1 怎样、图 2 怎样」逐一对比，对差别敏感，这和修图「原图/出图对照指令」思路一致。</li>
+<li><b>可借鉴：</b>理解类里最大的涨幅在 Hallucination（58.1 到 72.7），说明逐条核对细节的思维链对「是否编造/做错」这类问题有用，可迁移到「有没有多改/漏改」。</li>
+<li><b>没解决：</b>论文没有任何局部细节、高分辨率、编辑任务的设计；打分是整体 1–10 分，细微差别可能被分数抹平。输出是相对胜负，不是单图绝对分。</li>
+<li><b>没解决：</b>两个候选的位置顺序是否随机、是否有位置偏差检验，原文未提（只在 VLRewardBench 说回答顺序随机打乱）。</li>
+</ul></section>
+
+<section id="s8"><h2>八、局限</h2>
+<h3>原文自己承认的</h3>
+<ul class="b"><li>长思维链增加推理耗时；但练过之后可不输出 CoT 做直接判断，仅小幅掉点。</li>
+<li>RL 只能放大 SFT 阶段已有的能力，要继续提升需要扩大高质量 CoT 监督（引用 Yue et al., 2025）。</li></ul>
+<h3>我们看到的</h3>
+<ul class="b"><li>生成类基准提升小：图像生成 diff 70.9 到 72.5；tau（含平局）不支持，不能处理「一样好」。</li>
+<li>ShareGPTVideo 测试规模前后不一致（5K / 3K），主表缺视频理解数字。</li>
+<li>拒绝采样和 GRPO 的数据条数、δ、训练步数没公布；基座骨干名主文没写明。</li>
+<li>没有与人类对推理内容的评估，也没有与「同数据直接 SFT 答案」的对照（只有 GRPO 无 CoT 对照）。</li>
+<li>不涉及图像编辑任务。</li></ul></section>
+
+<section id="s9"><h2>附：关键原文摘录</h2>
+<details><summary>展开 10 条英文原句</summary><ol>
+<li>“we first use a small amount of labeled image generation preference data to distill the reasoning process from GPT-4o, filtering for reasoning traces whose final answers align with the ground-truth (GT) labels.” (Sec. 1)</li>
+<li>“If both tags are present and properly formatted in the response, the reward R_fmt is set to 1. Otherwise, the reward R_fmt is 0.” (Sec. 3.4.1)</li>
+<li>“If o matches the ground truth precisely, the reward is set to 1; otherwise, it is 0 … R = R_fmt + R_acc.” (Sec. 3.4.1)</li>
+<li>“For both the cold-start and rejection sampling stages, … batch size of 1, 16 gradient accumulation steps, a learning rate of 2.5×10^-6, and a warm-up ratio of 0.3, using 8 NVIDIA H100 (80GB) GPUs. For GRPO, … learning rate of 1×10^-6, and a KL penalty coefficient of β = 0.04. The number of generated responses N is set to 8, using 64 NVIDIA H20 (97GB) GPUs.” (Sec. 4.1)</li>
+<li>“we randomly select 10K samples from HPD, EvalMuse, and OIP datasets … After filtering, we obtain a total of 5K high-quality CoT reward reasoning samples … ImageGen-CoT-Reward-5K.” (Appendix D)</li>
+<li>“We adopt UnifiedReward [Wang et al., 2025d] as our base model” (Sec. 4.1); Table 6 lists “LLaVA-OneVision-7B” and “Qwen2.5-VL-7B”. (Appendix B)</li>
+<li>“after the cold start phase, though the model learns the CoT reasoning format, it still struggles with accurate reward prediction.” (Sec. 4.3)</li>
+<li>“the GRPO stage yields the most substantial gains, as it focuses on previously mispredicted cases” (Sec. 4.3)</li>
+<li>“the model still outperforms existing methods by leveraging implicit logical reasoning, with only a slight drop in performance compared to explicit CoT reasoning.” (Sec. 4.2)</li>
+<li>“reinforcement learning cannot fundamentally extend a model’s capability: it can only amplify the potential already acquired during supervised fine-tuning (SFT).” (Sec. 5)</li></ol></details></section>
+</div></div>
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

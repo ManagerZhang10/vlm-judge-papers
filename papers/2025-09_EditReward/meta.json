@@ -1,0 +1,11 @@
+{
+ "id": "2509.26346",
+ "short": "EditReward",
+ "title": "EditReward: A Human-Aligned Reward Model for Instruction-Guided Image Editing",
+ "pub": "2025-09",
+ "venue": "ICLR 2026",
+ "task": "指令图像编辑的偏好奖励模型（指令遵循 + 视觉质量两维打分）",
+ "base_model": "Qwen2.5-VL-7B / MiMo-VL-7B-SFT-2508 + MLP 多头",
+ "benchmarks": "GenAI-Bench, AURORA-Bench, ImagenHub, EditReward-Bench, GEdit-Bench（筛选应用）",
+ "key_result": "GenAI-Bench 65.72、AURORA-Bench 63.62；Top 20K 筛选使 Step1X-Edit GEdit-EN G_O 6.444→7.086"
+}
