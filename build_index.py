@@ -1,5 +1,5 @@
 """从 papers.json + papers/*/meta.json 生成 index.html。"""
-import json, html, pathlib
+import json, html, pathlib, re
 R = pathlib.Path(__file__).parent
 papers = json.load(open(R / "papers.json"))
 css = (R / "_shared/base.css").read_text(); js = (R / "_shared/page.js").read_text()
@@ -24,8 +24,8 @@ for p in papers:
     if p.get("stage") not in stages: stages.append(p.get("stage"))
 secs, toc = [], []
 cn = "一二三四五六七八九十"
-must = sorted([p for p in papers if p.get("must_read")], key=lambda p: p["pub"])
-groups = [("必读 5 篇", must)] + [(s, sorted([p for p in papers if p.get("stage") == s and not p.get("must_read")], key=lambda p: p["pub"])) for s in stages]
+must = sorted([p for p in papers if p.get("must_read")], key=lambda p: p["pub"], reverse=True)
+groups = [("必读 5 篇", must)] + [(s, sorted([p for p in papers if p.get("stage") == s and not p.get("must_read")], key=lambda p: p["pub"], reverse=True)) for s in sorted(stages, key=lambda x: re.search(r"20\d\d", x or "").group(0) if re.search(r"20\d\d", x or "") else "", reverse=True)]
 for k, (title, ps) in enumerate(groups):
     if not ps: continue
     sid = f"s{k}"; num = cn[len(secs)]

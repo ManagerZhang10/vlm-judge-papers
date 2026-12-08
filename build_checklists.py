@@ -16,7 +16,7 @@ cks = []
 for f in D.glob("*.json"):
     try: cks.append(json.load(open(f)))
     except Exception as ex: print("bad json", f, ex)
-cks.sort(key=lambda c: papers.get(c["id"], {}).get("pub", "9999"))
+cks.sort(key=lambda c: papers.get(c["id"], {}).get("pub", "0000"), reverse=True)
 cn = "一二三四五六七八九十"
 def anchor(c): return "p" + c["id"].replace(".", "_")
 def plink(c):
