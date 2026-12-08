@@ -1,0 +1,337 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>Pref-GRPO 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a>
+<a href="#s2">二、任务：这个 judge 判什么</a>
+<a class="s" href="#s2a">为什么点分奖励会「虚假优势」</a>
+<a class="s" href="#s2b">成对胜率奖励怎么算</a>
+<a class="s" href="#s2c">用的成对偏好 RM 是哪个</a>
+<a href="#s3">三、输入输出样例</a>
+<a href="#s4">四、数据与标注</a>
+<a class="s" href="#s4a">训练 prompt</a>
+<a class="s" href="#s4b">UniGenBench 的构建</a>
+<a class="s" href="#s4c">评测器人工校验</a>
+<a href="#s5">五、训练方法</a>
+<a href="#s6">六、评测</a>
+<a class="s" href="#s6a">Pref-GRPO 主结果</a>
+<a class="s" href="#s6b">消融与开销</a>
+<a class="s" href="#s6c">UniGenBench 上的模型排名</a>
+<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s8">八、局限</a>
+<a href="#s9">附：关键原文摘录</a>
+</nav><div class="wrap">
+<header><h1>Pref-GRPO：用「成对比较的胜率」代替「点分」当 GRPO 奖励，治 reward hacking</h1>
+<div class="sub meta">Pref-GRPO: Pairwise Preference Reward-based GRPO for Stable Text-to-Image Reinforcement Learning · <a href="https://arxiv.org/abs/2508.20751">arXiv 2508.20751</a> · 2025-08 首发（本页依据 v2，2026-04-20 版）· 会议：原文未给出（模板为 IEEE Journal 样式）</div></header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl"><ul class="b">
+<li><b>它做了两件事：</b>(1) Pref-GRPO：文生图 GRPO 里，不再用点分奖励（HPSv2 / CLIP / UnifiedReward 的分数），而是让「成对偏好奖励模型」把组内图两两比较，用每张图的<b>胜率</b>当奖励；(2) UniGenBench：600 条 prompt、10 个一级维度、27 个二级维度的细粒度文生图评测，由 Gemini-2.5-Pro 构建并打分。注意它判的是「文生图」，不是图像编辑。</li>
+<li><b>点分为什么会 hack：</b>同一 prompt 下一组图长得很像，点分 RM 给的分挤在一起（组内标准差很小），GRPO 又要除以组内标准差，于是 0.007 级别的分差被放大成接近 3 的优势差，这就是原文说的「虚假优势（illusory advantage）」；策略于是去追噪声和 RM 偏差，表现为 HPSv2 下过饱和、UnifiedReward 下偏暗。</li>
+<li><b>最该记住的数字：</b>FLUX.1-dev 做底座，UniGenBench 总分 61.30 → 69.46（最强点分基线 UnifiedReward 为 63.62，+5.84%）；GenEval 70.53 vs 67.28；四项画质指标全部最优。把 UnifiedReward 的点分「直接转成组内胜率」就已能缓解 hacking（Tab. VIII），说明<b>改目标形式本身是主因</b>，换更强的成对 RM 是第二位的增益。</li>
+</ul></div></section>
+
+<section id="s2"><h2>二、任务：这个 judge 判什么</h2>
+<p><b>大白话：</b>训练时，对同一条 prompt 生成一组（G=8）图；奖励模型不给每张图打绝对分，而是回答「这两张哪张更好」。一张图赢了几场，胜率就是它的奖励。评测时（UniGenBench）则是另一类 judge：Gemini-2.5-Pro 对每个「测试点」做 0/1 判定并给理由。</p>
+<ul>
+<li><b>训练奖励（PPRM）：</b>输入 = 同一 prompt 下两张生成图；输出 = 哪张被偏好（指示函数）。原文未给出 PPRM 具体的输入提示词和输出格式。</li>
+<li><b>评测 judge（Gemini-2.5-Pro）：</b>输入 = 一张图 + prompt + 该 prompt 的测试点描述；输出 = 每个测试点的 0/1 分 + 文字理由。</li>
+<li><b>判的维度（UniGenBench，原文定义）：</b>Style 遵循所求视觉形式；World Knowledge 符合常识与现实事实；Attribute 实体属性对不对；Action 动作行为对不对；Relationship 实体间关系是否落实；Layout 空间排布；Compound 多概念是否合理融合；Grammar 语言敏感的指代、一致性、否定；Logical Reasoning 因果、对比、推断；Text 指定文字是否生成正确。二级维度：Attribute = 数量/表情/材质/大小/形状/颜色；Action = 手部/全身/动物/非接触交互/接触交互/物体状态；Relationship = 组成/相似/包含/比较；Layout = 2D/3D；Grammar = 代词指代/一致性/否定；Compound = 想象/特征匹配；Logical Reasoning；Text。</li></ul>
+
+<h3 id="s2a">为什么点分奖励会「虚假优势」（原文 Sec. III、IV-B）</h3>
+<p><b>大白话：</b>GRPO 的优势 = (奖励 - 组均值) / 组标准差。如果 RM 对一组相似的图打出几乎一样的分，标准差极小，除下去之后，噪声大小的分差也变成「这张图明显更好」的信号，梯度被放大，策略就拼命朝着这点噪声走。</p>
+<div class="card"><pre>GRPO 优势（原文 Eq.3）：
+  A_i = ( R(x_i, c) - mean(R) ) / std(R)
+
+令 Δr_i = R_i - mean(R)，σ_r = std(R)，则 A_i = Δr_i / σ_r
+去掉 clip 和 KL 项后，梯度 ∝ (1/σ_r) × E[ Σ ∇(ratio_i × Δr_i) ]    （Eq.10）
+=> 梯度范数 ∝ 1/σ_r                                           （Eq.11）
+σ_r 越小（组内分挤成一团），更新越被放大 = 虚假优势</pre></div>
+<p><b>原文给的具体算例（Fig. 1，HPSv2，一组 4 张图）：</b></p>
+<div class="tw"><table><thead><tr><th>奖励方式</th><th>4 张图的奖励</th><th>组均值 / 标准差</th><th>算出的优势</th></tr></thead><tbody>
+<tr><td>点分（HPSv2）</td><td>0.3457, 0.3530, 0.3496, 0.3494</td><td class="n">0.3494 / 0.0026</td><td>-1.44, 1.39, 0.07, -0.01（最大奖励差 0.0073，最大优势差 2.83）</td></tr>
+<tr><td>成对胜率（Pref-GRPO）</td><td>0.00, 0.67, 1.00, 0.33</td><td class="n">0.50 / 0.37</td><td>-1.34, 0.46, 1.34, -0.46</td></tr></tbody></table></div>
+<p>造成的两个后果（原文）：<b>过度优化</b>——微小分差被夸大，策略走向极端的 hack 行为；<b>对 RM 噪声敏感</b>——RM 的小偏差同样被放大，策略利用 RM 缺陷而不是追求真正质量。原文还指出：只缩小或裁剪归一化后的优势，只能压低更新幅度，去不掉「追绝对分增量」的倾向。</p>
+<p><b>hacking 长什么样：</b>HPSv2 的分数持续上升，但约 step 160 起画质崩坏、严重过饱和；UnifiedReward 的分数单调上升，图像逐渐变成不自然的暗调（见第三节）。HPSv2 的组内分差比 UnifiedReward 更小，所以 hack 更早（Fig. 1(a)、Sec. VII-A）。</p>
+
+<h3 id="s2b">成对胜率奖励怎么算（原文 Eq.12、13）</h3>
+<div class="card"><pre>一组 G 张图 {x_i}，对每个有序对 (i, j), i != j，用 PPRM 判 x_i 是否优于 x_j：
+  w_i = 1/(G-1) × Σ_{j != i} 1[ x_i ≻ x_j ]          # 胜率，落在 [0,1]
+  A_i = ( w_i - mean(w) ) / std(w)                    # 照常做组内标准化
+
+G=4 的例子：Image#3 赢 3 场 → 1.00；Image#1 全输 → 0.00
+请求量：每组 G(G-1) 次 PPRM 调用（G=8 时 56 对有序对）</pre></div>
+<p>原文给的三条理由：(1) <b>方差被放大</b>：胜率铺满 [0,1]，好图趋近 1、差图趋近 0，组内方差大，除以标准差不再爆炸（Fig. 1(a)：Pref-GRPO 组内奖励标准差约 0.3，UnifiedReward 约 0.1 以下，HPSv2/CLIP 接近 0）；(2) <b>对噪声鲁棒</b>：只用相对排序，不依赖标量的绝对大小；(3) <b>贴近人的判断</b>：人比较图时本来就是相对的，而且两张图质量接近时，判「哪个更好」比各自打准绝对分更可靠。</p>
+
+<h3 id="s2c">用的成对偏好 RM 是哪个</h3>
+<ul>
+<li><b>PPRM = UnifiedReward-Think</b>（原文 Sec. VI-A：「UnifiedReward-Think [13] as the pairwise preference reward model (PPRM)」；[13] 为 arXiv 2505.03318 “Unified multimodal chain-of-thought reward model through reinforcement fine-tuning”）。用 vLLM 起成推理服务。<b>本文未写它的基座模型版本、参数量和 checkpoint 名，写「原文未给出」。</b>本仓库另有该论文的精读页：<a href="../2025-05_UnifiedReward-Think/">UnifiedReward-Think 精读</a>，那里记录了其基座。</li>
+<li><b>点分基线用的 UnifiedReward（UR）</b>是另一个模型：[8] arXiv 2503.05236 “Unified reward model for multimodal understanding and generation”，作为点分奖励。Pref-GRPO 与 UR 基线用的是同一系列奖励模型，但前者走成对判断、后者走点分。</li>
+<li>其他点分基线：HPSv2（[9]，arXiv 2306.09341）、CLIP（[12]）。</li></ul>
+<p class="fine">说明：论文在 Tab. VIII 里专门拆开了「奖励模型更强」和「目标改成胜率」两个因素，见第六节。</p></section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>这篇的 PPRM 没有逐条理由文本样例（原文未给出 PPRM 的原始输出）。能看到的真实样例有三类：胜率奖励 vs 点分奖励的数值对比、hacking 现象、UniGenBench 评测器的真实输出。</p>
+<div class="card"><h4>样例 A：同一组 4 张图，点分 vs 胜率（Fig. 1）</h4><img src="fig/pipeline.jpg" style="width:100%" alt="Fig.1">
+<p><b>Prompt：</b>Generate an animation: a fox with a body made of blue and white porcelain and a rabbit with a body made of terracotta warriors are racing on the Great Wall.<br>
+生成动画：一只身体由青花瓷构成的狐狸和一只身体由兵马俑构成的兔子在长城上赛跑。<br>
+<b>点分（HPSv2）：</b>[0.3457, 0.3530, 0.3496, 0.3494] → 优势 [-1.44, 1.39, 0.07, -0.01]（原文标注 Illusory Advantage：最大奖励差 0.0073，最大优势差 2.83）。<br>
+<b>胜率（PPRM 两两比较）：</b>[0.00, 0.67, 1.00, 0.33] → 优势 [-1.34, 0.46, 1.34, -0.46]。右下角雷达图为 UniGenBench 上五个模型的对比。</p></div>
+<div class="card"><h4>样例 B：UnifiedReward 点分下的 hacking（Fig. 2）</h4><img src="fig/reward_hack.jpg" style="width:100%" alt="Fig.2">
+<p><b>Prompt：</b>Design a cat with butterfly wings, its whole body is made of translucent glass.（设计一只长着蝴蝶翅膀、全身由半透明玻璃构成的猫。）<br>UR 分数在 3.25–3.45 范围内单调上升，但图像逐步变成偏暗的不自然风格；Pref-GRPO 训练的同一 prompt 没有这个漂移。</p></div>
+<div class="card"><h4>样例 C：HPSv2 下的 hacking（Fig. 9）</h4><img src="fig/hps_hacking.jpg" style="width:100%" alt="Fig.9">
+<p><b>Prompts：</b>In the style of classical ink painting, against the background of Egyptian pyramids, two pandas wearing spacesuits are leisurely tasting bamboo.（水墨画风格，埃及金字塔背景，两只穿宇航服的熊猫悠闲地品尝竹子。）及同上的玻璃蝴蝶猫。HPSv2 分数在 0.33–0.35 间持续升高，约 step 160 起画质崩坏、严重过饱和。</p></div>
+<div class="card"><h4>样例 D：UniGenBench 评测器输出（Fig. 7）</h4><img src="fig/bench_pipeline.jpg" style="width:100%" alt="Fig.7">
+<p><b>Prompt：</b>On the Great Wall, a huge panda is wearing a spacesuit, with a small butterfly made of a nebula lying on its helmet.（长城上，一只巨大的熊猫穿着宇航服，一只由星云构成的小蝴蝶停在它的头盔上。）测试点：World Knowledge / Grammar-Pronoun Reference / Compound-Imagination / Relationship-Composition / Attribute-Size。</p>
+<div class="tw"><table><thead><tr><th>测试点</th><th>Gemini 输出（英文原文）</th><th>中文翻译</th><th>判定</th></tr></thead><tbody>
+<tr><td>World Knowledge</td><td>The image correctly depicts a structure resembling the Great Wall...</td><td>图像正确画出了类似长城的建筑……</td><td>通过</td></tr>
+<tr><td>Grammar - Pronoun Reference</td><td>The image shows a butterfly resting on top of the helmet that the panda is wearing, correctly interpreting the pronoun reference "its helmet".</td><td>蝴蝶停在熊猫戴的头盔上，正确理解了代词 “its helmet”。</td><td>通过</td></tr>
+<tr><td>Compound - Imagination</td><td>The image successfully depicts a panda wearing a spacesuit. However, the butterfly is not made of a nebula but appears as a normal, solid insect.</td><td>熊猫穿宇航服画对了，但蝴蝶不是星云构成的，只是普通的实体昆虫。</td><td>失败</td></tr>
+<tr><td>Relationship - Composition</td><td>The butterfly shown in the image is not made of a nebula, lacking the gaseous, starry texture of a nebula.</td><td>图中蝴蝶不是星云构成，缺少气态、星点般的质感。</td><td>失败</td></tr>
+<tr><td>Attribute - Size</td><td>The panda is depicted as a large, central figure, which can be interpreted as "huge." The butterfly is depicted as being very small...</td><td>熊猫是画面中心的大个体，可视为“巨大”；蝴蝶很小……</td><td>通过</td></tr></tbody></table></div></div>
+</section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<p><b>大白话：</b>这篇没有人工标的偏好数据集。训练用的 prompt 是 Gemini 自动生成的，奖励来自现成的 UnifiedReward-Think；人工只用在校验 UniGenBench 的评测器上。</p>
+<h3 id="s4a">训练 prompt</h3>
+<ul><li>用 UniGenBench 同一套流水线（Fig. 7(a)）生成 <b>5k</b> 条训练 prompt，与 600 条评测 prompt 不重叠；Pref-GRPO 和所有点分基线用同一批 5k。</li>
+<li>没有成对偏好标注数据（PPRM 直接拿来用，不在本文训练）。PPRM 自己的训练数据见 UnifiedReward-Think 论文。</li></ul>
+<h3 id="s4b">UniGenBench 的构建</h3>
+<ul>
+<li><b>规模：</b>600 条 prompt，5 个一级主题（Art、Illustration、Creative Divergence、Design、Film&amp;Storytelling）、20 个二级主题；主体类别含动物、人、拟人角色、场景、Other；10 个一级维度、27 个二级维度；每条 prompt 带 1–5 个测试点。</li>
+<li><b>每条 prompt 的测试点数分布（Fig. 6）：</b>1 个 64 条、2 个 155 条、3 个 159 条、4 个 147 条、5 个 75 条（合计 600）。</li>
+<li><b>生成方式（Eq.14）：</b>均匀随机抽主题 t、主体类别 s，再抽 k 个测试点（k 在 1–5）；把 (t, s, 测试点集合) 交给 Gemini-2.5-Pro，输出 (i) 符合主题/主体的自然语言 prompt，(ii) 每个测试点的结构化描述 d_i（说明该测试点在 prompt 里是怎么体现的）。原文称整条流水线「不需要昂贵的人工标注」。</li>
+<li><b>评测方式（Eq.15、16）：</b>把图、prompt、测试点描述交给 Gemini-2.5-Pro，对每个测试点给 0/1 和理由；二级维度得分 R_c = 满足该测试点的次数 / 该测试点出现的总次数；一级维度得分 = 其下二级维度得分的平均。</li>
+<li><b>与已有 benchmark 的差别（Tab. I）：</b>GenEval、T2I-CompBench、TIIF-Bench 只报一级维度，或只覆盖少量二级维度；UniGenBench 逐二级维度报分。</li></ul>
+<img src="fig/dataset.jpg" style="width:100%;max-width:1100px" alt="Fig.3 UniGenBench overview">
+<p class="fine">Fig. 3：UniGenBench 总览（主题、主体类别、测试点、开源/闭源模型雷达图）。</p>
+<h3 id="s4c">评测器的人工校验（Tab. XII）</h3>
+<p>从 benchmark 预测里抽 <b>400</b> 个 (prompt, 图, 测试点) 三元组，每个一级维度 40 个，由 <b>5 位</b>标注员用与评测相同的二值协议独立判定，多数票为参考标签。</p>
+<div class="tw"><table><thead><tr><th>维度</th><th>标注员间一致率</th><th>Gemini vs 人多数票 Acc</th><th>Macro-F1</th><th>Cohen κ</th></tr></thead><tbody>
+<tr><td>Overall</td><td class="n">0.92</td><td class="n">0.83</td><td class="n">0.82</td><td class="n">0.66</td></tr>
+<tr><td>Style</td><td class="n">0.96</td><td class="n">0.90</td><td class="n">0.89</td><td class="n">0.76</td></tr>
+<tr><td>Relationship</td><td class="n">0.89</td><td class="n">0.80</td><td class="n">0.79</td><td class="n">0.60</td></tr>
+<tr><td>Compound</td><td class="n">0.88</td><td class="n">0.79</td><td class="n">0.78</td><td class="n">0.58</td></tr>
+<tr><td>Logical Reason.</td><td class="n">0.85</td><td class="n">0.79</td><td class="n">0.77</td><td class="n">0.60</td></tr></tbody></table></div>
+<p class="fine">节选自 Tab. XII，其余维度 Acc 在 0.81–0.84 之间，完整见原文。</p></section>
+
+<section id="s5"><h2>五、训练方法</h2>
+<ul>
+<li><b>被训练的模型：</b>FLUX.1-dev（文生图，flow matching）。具体版本号原文未给出。</li>
+<li><b>RL 框架：</b>Flow-GRPO。用 SDE 采样制造随机性（噪声尺度 a = 0.7）；每个 prompt 8 条 rollout，<b>共用同一初始噪声 x_T</b>；25 步采样；梯度累积 4；学习率 1e-5；64 张 H20。奖励服务用 vLLM 托管，PPRM 为 UnifiedReward-Think（基座版本原文未给出）。</li>
+<li><b>目标：</b>标准 GRPO（带 clip 和 KL 项），唯一改动是把标量奖励 R(x, c) 换成胜率 w_i（Eq.12、13）。clip 范围 η、KL 系数 β 的具体数值原文未给出。</li>
+<li><b>评测推理：</b>1024×1024，30 步，CFG 3.5；所有方法同 prompt、同初始噪声；每个 prompt 出 4 张取平均。</li>
+<li><b>对比基线：</b>同样的 Flow-GRPO 分别用 HPSv2、HPSv2+CLIP（两个分数相加）、UnifiedReward 点分训练。</li></ul>
+<p><b>点分 vs 成对的成本（Tab. IX，4×H800 训练 + 另 4×H800 做 vLLM 奖励服务）：</b></p>
+<div class="tw"><table><thead><tr><th>奖励类型</th><th>每组 rollout 数 G</th><th>每步请求数</th><th>每步奖励耗时</th></tr></thead><tbody>
+<tr><td>点分（UnifiedReward）</td><td class="n">8</td><td class="n">32</td><td class="n">3 s</td></tr>
+<tr><td>点分（UnifiedReward）</td><td class="n">16</td><td class="n">64</td><td class="n">5 s</td></tr>
+<tr><td>成对胜率（Pref-GRPO）</td><td class="n">8</td><td class="n">112</td><td class="n">7 s</td></tr>
+<tr><td>成对胜率（Pref-GRPO）</td><td class="n">12</td><td class="n">264</td><td class="n">14 s</td></tr>
+<tr><td>成对胜率（Pref-GRPO）</td><td class="n">16</td><td class="n">480</td><td class="n">22 s</td></tr></tbody></table></div>
+<p class="fine">请求量是 O(G²)，但耗时增长远低于线性（G=16 时请求 7.5 倍，耗时 3.1 倍），靠并行奖励服务摊薄。</p></section>
+
+<section id="s6"><h2>六、评测</h2>
+<h3 id="s6a">Pref-GRPO 主结果（FLUX.1-dev，UniGenBench 评测器 Gemini-2.5-Pro）</h3>
+<p><b>Tab. II</b>（域内，UniGenBench 600 条）：</p>
+<div class="tw"><table><thead><tr><th>模型</th><th>Overall</th><th>Style</th><th>World</th><th>Attr.</th><th>Action</th><th>Rel.</th><th>Logic</th><th>Grammar</th><th>Compound</th><th>Layout</th><th>Text</th></tr></thead><tbody>
+<tr><td>FLUX.1-dev</td><td class="n">61.30</td><td class="n">83.90</td><td class="n">88.92</td><td class="n">67.84</td><td class="n">62.17</td><td class="n">67.26</td><td class="n">30.91</td><td class="n">60.96</td><td class="n">47.04</td><td class="n">71.83</td><td class="n">32.18</td></tr>
+<tr><td>w/ HPSv2</td><td class="n">58.77</td><td class="n">75.20</td><td class="n">88.77</td><td class="n">66.56</td><td class="n">58.94</td><td class="n">66.88</td><td class="n">28.18</td><td class="n">58.02</td><td class="n">45.88</td><td class="n">67.91</td><td class="n">31.32</td></tr>
+<tr><td>w/ HPSv2&amp;CLIP</td><td class="n">61.81</td><td class="n">84.92</td><td class="n">88.98</td><td class="n">68.44</td><td class="n">62.54</td><td class="n">68.10</td><td class="n">31.01</td><td class="n">59.36</td><td class="n">50.60</td><td class="n">71.07</td><td class="n">33.07</td></tr>
+<tr><td>w/ UnifiedReward</td><td class="n">63.62</td><td class="n">86.10</td><td class="n">89.72</td><td class="n">71.55</td><td class="n">63.69</td><td class="n">70.42</td><td class="n">32.05</td><td class="n">62.43</td><td class="n">52.32</td><td class="n">73.51</td><td class="n">34.44</td></tr>
+<tr><td><b>w/ Pref-GRPO</b></td><td class="n"><b>69.46</b></td><td class="n">88.40</td><td class="n">90.35</td><td class="n">75.00</td><td class="n">69.77</td><td class="n">76.52</td><td class="n">44.09</td><td class="n">63.27</td><td class="n">62.43</td><td class="n">77.61</td><td class="n">47.13</td></tr></tbody></table></div>
+<p>相对 UR：Overall +5.84%，Text +12.69%，Logical Reasoning +12.04%（原文数字）。值得注意：HPSv2 单独训练反而比底座还低（58.77 &lt; 61.30）。</p>
+<p><b>Tab. III</b>（画质，后三项不是训练奖励，是独立指标）：</p>
+<div class="tw"><table><thead><tr><th>模型</th><th>UnifiedReward</th><th>PickScore</th><th>ImageReward</th><th>Aesthetic</th></tr></thead><tbody>
+<tr><td>FLUX.1-dev</td><td class="n">3.04</td><td class="n">22.42</td><td class="n">1.27</td><td class="n">6.13</td></tr>
+<tr><td>w/ HPSv2</td><td class="n">3.09</td><td class="n">22.62</td><td class="n">1.34</td><td class="n">6.20</td></tr>
+<tr><td>w/ HPSv2+CLIP</td><td class="n">3.08</td><td class="n">22.61</td><td class="n">1.30</td><td class="n">6.25</td></tr>
+<tr><td>w/ UnifiedReward</td><td class="n">3.14</td><td class="n">22.88</td><td class="n">1.38</td><td class="n">6.31</td></tr>
+<tr><td><b>w/ Pref-GRPO</b></td><td class="n"><b>3.26</b></td><td class="n"><b>23.02</b></td><td class="n"><b>1.44</b></td><td class="n"><b>6.52</b></td></tr></tbody></table></div>
+<p class="fine">这些画质指标本身也是点分模型，且 hack 的是「暗调/过饱和」这类它们不一定能抓到的问题，所以主要证据仍是看图（Fig. 8）。</p>
+<img src="fig/qualitative.jpg" style="width:100%" alt="Fig.8"><p class="fine">Fig. 8：定性对比。四行依次为 HPSv2、HPSv2+CLIP、UnifiedReward、Pref-GRPO；前两者过饱和，UR 偏暗，Pref-GRPO 保持 FLUX.1-dev 原有风格。</p>
+<p><b>域外：</b></p>
+<div class="tw"><table><thead><tr><th>基准</th><th>FLUX.1-dev</th><th>w/ HPSv2</th><th>w/ HPSv2&amp;CLIP</th><th>w/ UR</th><th>w/ Pref-GRPO</th></tr></thead><tbody>
+<tr><td>T2I-CompBench Overall（Tab. IV）</td><td class="n">48.17</td><td class="n">46.77</td><td class="n">49.18</td><td class="n">50.20</td><td class="n"><b>51.85</b></td></tr>
+<tr><td>GenEval Overall（Tab. VI）</td><td class="n">62.92</td><td class="n">59.31</td><td class="n">64.85</td><td class="n">67.28</td><td class="n"><b>70.53</b></td></tr>
+<tr><td>GenEval Attr. Binding</td><td class="n">42.25</td><td class="n">34.75</td><td class="n">40.75</td><td class="n">49.50</td><td class="n"><b>57.25</b></td></tr></tbody></table></div>
+
+<h3 id="s6b">消融与开销</h3>
+<div class="tw"><table><thead><tr><th>实验（Tab.）</th><th>UniGen</th><th>GenEval</th><th>UnifiedReward</th><th>PickScore</th><th>ImageReward</th><th>Aes.</th></tr></thead><tbody>
+<tr><td>w/ UR（点分）（VIII）</td><td class="n">63.62</td><td class="n">67.28</td><td class="n">3.14</td><td class="n">22.88</td><td class="n">1.38</td><td class="n">6.31</td></tr>
+<tr><td>w/ UR（点分转胜率）（VIII）</td><td class="n">64.32</td><td class="n">68.13</td><td class="n">3.20</td><td class="n">22.91</td><td class="n">1.39</td><td class="n">6.35</td></tr>
+<tr><td><b>Pref-GRPO</b>（VIII）</td><td class="n"><b>69.46</b></td><td class="n"><b>70.53</b></td><td class="n">3.26</td><td class="n">23.02</td><td class="n">1.44</td><td class="n">6.52</td></tr>
+<tr><td>Pref-GRPO + CLIP 点分联合（X）</td><td class="n">70.02</td><td class="n">71.26</td><td class="n">3.18</td><td class="n">22.86</td><td class="n">1.41</td><td class="n">6.44</td></tr>
+<tr><td>Pref-GRPO + 10% 偏好翻转噪声（XI）</td><td class="n">67.92</td><td class="n">70.12</td><td class="n">3.22</td><td class="n">22.90</td><td>-</td><td>-</td></tr></tbody></table></div>
+<ul>
+<li><b>最关键的一组（Tab. VIII）：</b>同一个 UR 模型，点分直接当奖励 → 63.62；把同一批点分在组内两两比大小转成胜率再当奖励 → 64.32，并且 Fig. 10 里暗调 hack 已明显缓解；换成原生成对 RM（Pref-GRPO）→ 69.46。原文结论：不稳定「很大一部分来自目标形式，而不只是 RM 不完美」，原生成对监督比从压缩的点分导出的排序更干净。只有标量奖励的人可以直接用胜率拟合当稳定性补丁。</li>
+<li><b>加 CLIP 点分联合（Tab. X）：</b>语义指标再升（70.02 / 71.26），画质指标略降，但没出现明显 hacking，原文说成对拟合起到稳定正则的作用。</li>
+<li><b>10% 噪声（Tab. XI）：</b>训练时以 p=0.1 随机翻转每个成对结果，仍优于所有点分基线（67.92 vs UR 63.62）；原文说 0.1 大致对应人类在图像偏好上的分歧率。</li></ul>
+
+<h3 id="s6c">UniGenBench 上的模型排名（Tab. V 节选，Overall）</h3>
+<div class="tw"><table><thead><tr><th>闭源</th><th>Overall</th><th>开源</th><th>Overall</th></tr></thead><tbody>
+<tr><td>GPT-4o</td><td class="n">92.48</td><td>Qwen-Image</td><td class="n">78.36</td></tr>
+<tr><td>Imagen-4.0-Ultra</td><td class="n">91.65</td><td>HiDream-I1-Full</td><td class="n">71.36</td></tr>
+<tr><td>Seedream-4.0</td><td class="n">87.35</td><td>Pref-GRPO（FLUX.1-dev 训练后）</td><td class="n">69.46</td></tr>
+<tr><td>Nano Banana</td><td class="n">87.29</td><td>SD-3.5-Large</td><td class="n">62.89</td></tr>
+<tr><td>FLUX-Kontext-Max</td><td class="n">80.00</td><td>FLUX.1-dev</td><td class="n">60.97</td></tr>
+<tr><td>Seedream-3.0</td><td class="n">78.41</td><td>SDXL</td><td class="n">40.22</td></tr></tbody></table></div>
+<ul>
+<li><b>饱和与瓶颈：</b>Style、World Knowledge 在强模型上大多超过 0.8（原文）；Logical Reasoning、Grammar、Compound 才是主要瓶颈。例：GPT-4o 的 Logic 为 83.79，开源 Qwen-Image 为 51.59，FLUX.1-dev 仅 29.77–30.91（Tab. V 与 Tab. II 中同一底座的数略有出入：60.97 vs 61.30，原文未解释，大概率是两次评测运行的差异，但这是我的推测）。</li>
+<li><b>Text 差距最大：</b>多数开源模型接近 0（SDXL 0.00、Bagel 0.00），Seedream-4.0 为 93.97。</li>
+<li>Tab. VII 给出 27 个二级维度的完整分数，这里不再抄录。</li></ul></section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<p>先说清楚：这篇的对象是文生图、训练信号是组内奖励，不是图像编辑的 judge；下面是迁移思路，不是原文结论。</p>
+<h3 id="s7a">(1) 如何把人的判断经验高效蒸馏进模型</h3>
+<ul>
+<li><b>用「测试点清单」代替整体打分：</b>UniGenBench 把一个 prompt 拆成 1–5 个带结构化描述的测试点，judge 逐点 0/1 + 理由，再汇总。修图可以照搬：把一条编辑指令拆成「做到了什么、没改什么」若干检查点，标注员/judge 逐点判。判别面更小，一致性更好（原文 κ 0.58–0.76，标注员间一致率 0.85–0.96，细粒度/抽象维度更低）。</li>
+<li><b>标注协议自己校验：</b>用 5 人多数票抽 400 条校 judge，并同时报标注员间一致率作为「人类天花板」。修图 judge 验收也应带这条天花板，避免追一个人都达不到的上限。</li>
+<li><b>训练 judge 时别只看点分一致率：</b>本文提示，如果 judge 之后要拿去当奖励或排序信号，最好输出成对偏好；成对判断在两张图接近时更可靠，也更接近人的标注方式。这篇没解决的：PPRM 自身在成对判断上的准确率、位置偏差、平局处理，原文都未报告。</li></ul>
+<h3 id="s7b">(2) 能看细节的模型：同时看两张图、看清差别、对照要求判断</h3>
+<ul>
+<li><b>两两比较是核心形态：</b>Pref-GRPO 的收益说明「A 和 B 哪个更好」是更稳的判断单位。修图天然有「原图 + 若干候选结果」，直接做成对比较、组内胜率排序，可以绕开点分压缩、不同指令间分数不可比的问题。</li>
+<li><b>评估 judge 是否「压缩」：</b>可以复用第二节的诊断——在同一指令的一组候选图上统计 judge 点分的组内标准差。如果很小，这个 judge 不适合直接作 GRPO 奖励，要么转胜率，要么只用于过滤。</li>
+<li><b>这篇没解决：</b>PPRM 在「看清细微差别」上的能力没有单独评估；比较的是同一 prompt 的文生图，没有「原图」这个第三输入，对「保持不变」「没改多」这类编辑特有的判断完全没涉及；G(G-1) 次比较在大 G 时的成本，原文只测到 G=16。</li></ul></section>
+
+<section id="s8"><h2>八、局限</h2>
+<h3>原文自己承认的</h3>
+<ul>
+<li>成对奖励的理论复杂度是 O(G²)；原文称主要是理论问题而非实际不可行（Tab. IX，G=16 时 22 s/步）。</li>
+<li>联合 CLIP 点分训练时画质指标略降（Tab. X、Fig. 11）。</li>
+<li>评测器在抽象维度（Relationship、Compound、Logical Reasoning）与人的一致性相对较低（Tab. XII）。</li>
+<li>只缓解、不彻底消除：原文用「alleviates / mitigates」，也承认把 HPSv2+CLIP 相加只是「部分减轻」hacking。</li></ul>
+<h3>我看到的（非原文）</h3>
+<ul>
+<li>虚假优势的论证是机制性的、有一个算例（4 张图）和梯度 ∝ 1/σ_r 的推导，但没有在大量训练组上统计「组内标准差 vs 实际 hack 时间点」的相关性；Fig. 1(a) 只给了四条曲线的标准差。</li>
+<li>胜率奖励的标准差也有边界情形：若一组图被 PPRM 判成全平或循环偏好，胜率分布会塌缩，原文没讨论平局与不传递性。</li>
+<li>主要结论只在单一底座 FLUX.1-dev、单一 PPRM、单一 5k prompt 集上；PPRM 基座版本也未写明，复现需要回到 UnifiedReward-Think 论文核对。</li>
+<li>UniGenBench 的 prompt 和 judge 都来自 Gemini-2.5-Pro，同一模型出题又判卷，可能带自偏好；原文做了 400 条人工校验，但没做「换 judge 重判」的对照。</li>
+<li>训练 prompt 与评测 prompt 同一生成流水线，虽不重叠，分布接近，域内增益可能偏乐观；GenEval、T2I-CompBench 的域外结果才更能说明泛化。</li></ul></section>
+
+<section id="s9"><h2>附：关键原文摘录</h2>
+<details><summary>展开 9 条</summary><ul class="b">
+<li>“tightly clustered scores within a group are disproportionately amplified after dividing by the small group standard deviation, driving the policy to over-optimize.” —— Abstract</li>
+<li>“max reward diff.: 0.0073; max advantage diff.: 2.83” ; HPSv2 rewards [0.3457, 0.3530, 0.3496, 0.3494], win rates [0.00, 0.67, 1.00, 0.33] —— Fig. 1</li>
+<li>“∥∇θ JFlow∥ ∝ 1/σr” —— Sec. IV-B, Eq. 11</li>
+<li>“The win rate of image i is defined as w_i = 1/(G−1) Σ_{j≠i} 1(x_i ≻ x_j)” —— Sec. IV-C, Eq. 12</li>
+<li>“We use FLUX.1-dev as the base T2I model and UnifiedReward-Think [13] as the pairwise preference reward model (PPRM) in PREF-GRPO.” —— Sec. VI-A</li>
+<li>“64 H20 GPUs with 25 sampling steps, 8 rollouts per prompt from the same initial noise, 4 gradient accumulation steps, and a learning rate of 1×10−5 ... a = 0.7” —— Sec. VI-A Training</li>
+<li>“UNIGENBENCH ... 600 prompts across 5 primary themes and 20 sub-themes, evaluating 10 primary dimensions and 27 sub-dimensions with 1–5 explicit testpoints per prompt.” —— Abstract</li>
+<li>“relative to the strongest score-maximization baseline (UR), it improves the overall score by 5.84%, with ... Text (+12.69%) and Logical Reasoning (+12.04%)” —— Sec. VI-B, Tab. II</li>
+<li>“a significant part of the instability in prior GRPO methods arises from the objective formulation, not merely from imperfections in the reward model.” —— Sec. VII-B, Tab. VIII</li>
+</ul></details></section>
+</div></div>
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

@@ -1,0 +1,273 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>HALO 精读</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap"><style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a><a href="#s2">二、任务</a><a href="#s3">三、输入输出样例</a>
+<a href="#s4">四、数据与标注</a><a href="#s5">五、训练方法</a>
+<a class="s" href="#s5a">patch 奖励怎么蒸馏</a><a class="s" href="#s5b">Gran-DPO 怎么合并</a><a class="s" href="#s5c">超参</a>
+<a href="#s6">六、评测</a><a href="#s7">七、对修图 judge 的启发</a><a href="#s8">八、局限</a><a href="#s9">附：原文摘录</a></nav>
+<div class="wrap">
+<header><h1>HALO：把视频切成 3×3 小块打分，用「局部奖励 + 整体奖励」一起训文生视频模型</h1>
+<div class="sub meta">Harness Local Rewards for Global Benefits: Effective Text-to-Video Generation Alignment with Patch-level Reward Models · <a href="https://arxiv.org/abs/2502.06812">arXiv 2502.06812</a> · 2025-02 · 会议：原文标注 Preprint, under review</div></header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl">
+<p><b>判什么：</b>不只给整段视频打分，还给视频切出的每个空间小块（3×3 共 9 块）各打 5 个维度的分，专门抓「局部穿帮」（例如狗长了两条尾巴）。</p>
+<p><b>怎么训出来：</b>让 GPT-4o 在「整段视频 + 单个 patch + 坐标」的条件下给 patch 打分（492 个图文对、4,428 个 patch），再用回归损失把已有的视频奖励模型 VideoScore-v1.1 继续训练成 patch 奖励模型；再用 Gran-DPO 把 patch 级与视频级两种 DPO 损失加权相加去微调生成模型。</p>
+<p><b>最该记住：</b>局部奖励和整体奖励互补，去掉任一项都掉点（Table 2：VBench 平均 68.49 → 63.25 / 63.27）；但 patch 奖励模型与人工的 Spearman 只有 0.3684，且人工测试集仅 360 个 patch，证据偏弱。</p>
+</div></section>
+
+<section id="s2"><h2>二、任务：这个 judge 判什么</h2>
+<p>它其实是两个打分器配合：</p>
+<ul>
+<li><b>视频奖励模型</b>：直接用 VideoScore（微调自 Mantis-Idefics2-8B），输入文本 + 视频，输出 5 个维度、1–4 分，取 5 维平均作视频奖励 v（Eq. 5）。</li>
+<li><b>patch 奖励模型</b>：输入任务指令、文本 prompt、整段视频（提供上下文）、某一个 patch、该 patch 坐标，输出同样 5 维分数，取平均得 p_ij。视频只在高和宽方向切成 hn × wn 网格，<b>不沿时间切</b>（理由：现有 AI 视频只有几秒，时间维信息密度低）。</li>
+</ul>
+<p>5 个维度（原文 Appendix C 给人工标注者的定义）：</p>
+<div class="tw"><table><tr><th>维度</th><th>patch 级定义（原文）</th></tr>
+<tr><td>visual quality</td><td>the quality of the video patch in terms of clearness, resolution, brightness, and color</td></tr>
+<tr><td>temporal consistency</td><td>the consistency of objects or humans or background in video patch</td></tr>
+<tr><td>dynamic degree</td><td>the degree of dynamic changes</td></tr>
+<tr><td>text-to-video alignment</td><td>只评 patch 与「文本中和该 patch 相关的那部分」的语义一致，不是整段文本</td></tr>
+<tr><td>factual consistency</td><td>the consistency of the video patch content with the common-sense and factual knowledge</td></tr></table></div>
+<p class="meta">奖励模型的用途是当训练信号，不是独立发布的 benchmark 裁判；这是它和 EditReward 等纯 judge 论文的区别。</p></section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>说明：论文没有给出奖励模型逐条的文字理由，输出只有分数；下面是原文里最接近「输入 + 输出」的真实例子。</p>
+<h3>样例 1：Figure 1，局部穿帮</h3>
+<div class="card"><img src="fig/fig1.jpg" style="width:60%" alt="Figure 1">
+<p><b>输入 prompt：</b>a dog wagging its tail happily（T2V-Turbo-v1 生成）<br><b>现象（原文）：</b>in the video patches indicated by red boxes, there are two tails for the dog, which contradicts real-world expectations.<br>中文：红框里的小块里狗有两条尾巴，违背常识；整段视频乍看没问题。</p></div>
+<h3>样例 2：Figure 6 + Table 4，每个 patch 的分数</h3>
+<div class="card"><img src="fig/fig6.jpg" style="width:100%" alt="Figure 6">
+<p><b>prompt A：</b>at night 2:00am a boy a name virat who crossing the river and also he enjoys the changing seasons amidst the slow waves of the river.　<b>prompt B：</b>A cute dog but getting startled by a loud noise and jumping into a bowl of popcorn.</p>
+<p>Table 4 每格是两个分数（原文称「patch rewards from human annotations and GPT-4o」，格内两数的先后顺序原文未明说）：</p>
+<div class="tw"><table><tr><th rowspan="2">行</th><th colspan="3">prompt A（列 0/1/2）</th><th colspan="3">prompt B（列 0/1/2）</th></tr>
+<tr><th>0</th><th>1</th><th>2</th><th>0</th><th>1</th><th>2</th></tr>
+<tr><td>0</td><td class="n">1.8/1.2</td><td class="n">2.2/1.2</td><td class="n">2.2/1.6</td><td class="n">1.8/1.0</td><td class="n">1.8/2.3</td><td class="n">1.8/2.3</td></tr>
+<tr><td>1</td><td class="n">1.8/1.0</td><td class="n">1.8/1.4</td><td class="n">2.2/1.2</td><td class="n">1.6/1.9</td><td class="n">1.8/2.2</td><td class="n">1.6/1.4</td></tr>
+<tr><td>2</td><td class="n">1.8/1.1</td><td class="n">1.8/1.4</td><td class="n">1.8/1.0</td><td class="n">1.6/1.7</td><td class="n">1.6/1.5</td><td class="n">1.6/1.5</td></tr></table></div>
+<p><b>原文解读：</b>In the first case, there is a sudden “white back” in the left regions. Consequently, the patch scores of these regions, such as “(0,0)”,“(1,0)”,“(2,0)”, and “(2,1)” are relatively low in both human annotation and GPT-4o scores. In the second case, some patches of the “double-walled bowl” e.g., “(2,1)” and “(2,2)”, are in contrast to the real world, thus their patch scores are relatively low in both reward methods.<br>中文：第一例左侧突然出现「白背」，对应 patch 在人工与 GPT-4o 里都偏低；第二例「双层碗」的 patch 也都偏低。<br><span class="meta">注：原文给的是挑选过的正面案例，表里数字看不出很强的一致性，不宜当作可靠性证据。</span></p></div>
+<h3>样例 3：Figure 3，HALO 前后对比</h3>
+<div class="card"><img src="fig/fig3.jpg" style="width:100%" alt="Figure 3">
+<p>红框标出基线的局部错误：孩子有三只手、机器人 DJ 没在操作转盘、缺了 prompt 里的碗（原文 5.1 节）。HALO 版本在这些位置更合理。</p></div>
+<h3>喂给 GPT-4o 的 patch 打分指令（Figure 9，节选）</h3>
+<pre>You should do fine-grained and patch-level evaluation for assessing the quality of the video patch, instead of the whole video. The role of the entire video is to provide the context of the video patch to understand it better.
+...
+For each dimension, output a number ranging from 0 to 10 ... JSON format.
+- Text prompt: "{text_prompt}"
+- Coordinate of the patch: ({m}, {n})
+- All the frames of the video and its evaluated patch are as follows:</pre>
+<p>中文：只评 patch 本身，整段视频仅作上下文；5 个维度各输出 0–10 的整数（JSON）。随后这些分被归一化到 1–4 以对齐 VideoScore（原文脚注）。</p></section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<div class="tw"><table><tr><th>数据</th><th>来源与规模（原文）</th></tr>
+<tr><td>训练 prompt</td><td>GPT-3.5-Turbo 按 VBench 的 16 个维度 + 示例 self-instruct 生成；相似度阈值 tau = 0.85 过滤与评测集及已生成 prompt 重复的；共 878 条，其中 50 条留作验证集</td></tr>
+<tr><td>训练视频</td><td>基座模型自己对每条 prompt 采样 5 个视频（不用真实网络视频）</td></tr>
+<tr><td>patch 奖励模型训练标签</td><td>GPT-4o 对 492 个图文对（从训练数据中采样）的 3×3 patch 打分，共 4,428 个已标注 patch；按 6:1:3 划分 train / valid / test</td></tr>
+<tr><td>人工标注（只用来验证）</td><td>从 VideoScore 收集的 AI 视频与 prompt 中采样，得到 360 个已标注 patch，5 维 1–4 分（1 Bad, 2 Average, 3 Good, 4 Real/Perfect）；标注者可参考原视频整体的 5 维分数。标注人数、一致性：原文未给出</td></tr></table></div>
+<p>标注规则要点：人工与 GPT-4o 都被要求给「patch + 整段视频上下文」，其中 text-to-video alignment 只比对 patch 与「相关那部分文字」，避免 patch 对整句 prompt 天然偏低。</p>
+<p class="meta">注意：GPT-4o 标签用 4,428 个 patch 训练，人工只有 360 个且只做评测，人的判断并没有直接进训练，是「GPT-4o 当老师，人工验证老师」。</p></section>
+
+<section id="s5"><h2>五、训练方法</h2>
+<div class="card"><img src="fig/fig2.png" style="width:100%" alt="Figure 2"><p class="meta">Figure 2：HALO 总体框架。左上：把视频奖励模型继续训练成 patch 奖励模型；右侧：用两种奖励构造 pair，Gran-DPO 训练扩散模型。</p></div>
+<h3 id="s5a">5.1 patch 级局部奖励怎么蒸馏得到</h3>
+<ol>
+<li><b>基座版本：</b>视频奖励模型 = VideoScore-v1.1，底层 visual LLM 是 Mantis-Idefics2-8B（原文：Mantis-Idefics2-8B (Jiang et al., 2024)）；patch 奖励模型就是在它的基础上继续训练，不是从头训。理由：保留相同的分数分布与量纲，避免两种奖励在优化时冲突，也降低标注与训练成本。</li>
+<li><b>老师：</b>GPT-4o。输入 = 任务指令 + prompt + 整段视频 + 单个 patch + 其坐标 (i, j)，输出 5 维分数。</li>
+<li><b>切块：</b>3×3 网格（hn = wn = 3），左上角为 (0,0)，不切时间轴。</li>
+<li><b>损失：</b>沿用 VideoScore 的回归损失，对所有 patch 与维度求平方误差均值：
+<pre>L_reg = 1/(hn·wn·|D|) · Σ_i Σ_j Σ_d || p_ij^d - g_ij^d ||^2
+p = 学生（patch RM）预测，g = GPT-4o 标签；最终 patch 奖励 p_ij = 5 维平均</pre></li>
+<li><b>训练设置：</b>batch 64、lr 1e-6、10 epoch。</li></ol>
+<h3 id="s5b">5.2 局部 + 全局奖励如何结合（Gran-DPO）</h3>
+<ol>
+<li><b>构造偏好对：</b>同一 prompt 的 5 个视频两两比较；满足任一条件就保留：(1) 视频奖励差超过所有 pair 视频奖励差的中位数 mV；(2) 任一 patch 的奖励差超过所有 patch 奖励差的中位数 mP。</li>
+<li><b>视频 DPO：</b>就是 Diffusion-DPO（Eq. 7），赢家/输家由<b>视频奖励</b>决定。</li>
+<li><b>patch DPO：</b>把 latent 沿高宽切成 3×3 的 patch latent，每个 patch 对单独算一遍 Diffusion-DPO 损失；因为 patch 的偏好可能与整段视频相反，乘一个三值指示函数 F：patch 奖励 w&gt;l 取 1，相等取 0，w&lt;l 取 -1（即 patch 级自己重新判胜负，相等则不参与）。</li>
+<li><b>加权求和 + pair 权重：</b>
+<pre>L_Gran-DPO = - E[ ω(v_w, v_l)·l(x_w, x_l) + Σ_ij ω(p_w_ij, p_l_ij)·l(x_w_ij, x_l_ij) ]
+ω(v_w, v_l) = max( min( |v_w - v_l| / mP , 1 ), 0 )   (原文 Eq. 9 如此，分母写 mP)</pre>
+奖励差越大的 pair 权重越大（截断到 [0,1]），让模型更关注差异明显的数据。原文未单独写出 patch 项权重 ω(p) 的归一化分母，也没有给出 patch 项与视频项之间的额外系数，两项是直接相加。</li></ol>
+<h3 id="s5c">5.3 关键超参</h3>
+<div class="tw"><table><tr><th>项</th><th>值（原文）</th></tr>
+<tr><td>生成模型微调</td><td>LoRA，rank 64，lr 1e-4，8k step；4 张 A100</td></tr>
+<tr><td>基座生成模型</td><td>CogVideoX-2B、T2V-Turbo-v1、T2V-Turbo-v2（后两者基于 VideoCrafter-2.0）；推理扩散步数 T2V-Turbo 为 8，CogVideoX-2B 为 50</td></tr>
+<tr><td>DPO 的 β</td><td>原文未给出</td></tr></table></div></section>
+
+<section id="s6"><h2>六、评测</h2>
+<p>评测 prompt 来自 VBench；用 VBench（选 5 个维度：image quality、multiple objects、human action、spatial relationship、scene）和 VideoScore-v1.1（5 维）打分。基线：Lavie、ModelScope、VideoCrafter2，以及三个基座本身。</p>
+<h3>Table 1（节选：Avg.）</h3>
+<div class="tw"><table><tr><th>模型</th><th>VBench Avg.</th><th>VideoScore Avg.</th></tr>
+<tr><td>Lavie</td><td class="n">55.76</td><td class="n">2.4598</td></tr>
+<tr><td>ModelScope</td><td class="n">52.58</td><td class="n">2.1719</td></tr>
+<tr><td>VideoCrafter2</td><td class="n">56.66</td><td class="n">2.4726</td></tr>
+<tr><td>T2V-Turbo-v1</td><td class="n">63.02</td><td class="n">2.5503</td></tr>
+<tr><td>+ HALO</td><td class="n">63.57</td><td class="n">2.5526</td></tr>
+<tr><td>T2V-Turbo-v2</td><td class="n">63.45</td><td class="n">2.4779</td></tr>
+<tr><td>+ HALO</td><td class="n">68.49</td><td class="n">2.5074</td></tr>
+<tr><td>CogVideoX-2B</td><td class="n">68.74</td><td class="n">2.7257</td></tr>
+<tr><td>+ HALO</td><td class="n">69.84</td><td class="n">2.7633</td></tr></table></div>
+<p class="meta">T2V-Turbo-v1 上提升很小（63.02 → 63.57；VideoScore 2.5503 → 2.5526）；且 T2V-Turbo-v2 + HALO 的 image quality 反而下降（72.50 → 69.11）。</p>
+<h3>Table 2 消融（T2V-Turbo-v2）</h3>
+<div class="tw"><table><tr><th>变体</th><th>VBench Avg.</th><th>差</th><th>VideoScore Avg.</th><th>差</th></tr>
+<tr><td>HALO</td><td class="n">68.49</td><td class="n">-</td><td class="n">2.5074</td><td class="n">-</td></tr>
+<tr><td>w/o PatchDPO</td><td class="n">63.25</td><td class="n">-5.24</td><td class="n">2.4602</td><td class="n">-0.0472</td></tr>
+<tr><td>w/o VideoDPO</td><td class="n">63.27</td><td class="n">-5.22</td><td class="n">2.4791</td><td class="n">-0.0283</td></tr>
+<tr><td>w/o PairWeight</td><td class="n">62.86</td><td class="n">-5.63</td><td class="n">2.4891</td><td class="n">-0.0183</td></tr>
+<tr><td>w/ PickScore</td><td class="n">64.27</td><td class="n">-4.22</td><td class="n">2.4981</td><td class="n">-0.0093</td></tr>
+<tr><td>w/ HPSv2</td><td class="n">64.63</td><td class="n">-3.86</td><td class="n">2.4833</td><td class="n">-0.0241</td></tr></table></div>
+<h3>Table 3 patch 奖励模型一致性（Spearman）</h3>
+<div class="tw"><table><tr><th>A</th><th>B</th><th>Spearman</th></tr>
+<tr><td>Human</td><td>GPT-4o</td><td class="n">0.4023</td></tr>
+<tr><td>GPT-4o</td><td>Patch Reward Model</td><td class="n">0.6062</td></tr>
+<tr><td>Human</td><td>Patch Reward Model</td><td class="n">0.3684</td></tr></table></div>
+<h3>Figure 4 / 5 分析</h3>
+<ul><li>Fig. 4(a)：视频奖励与 patch 奖励在 pair 偏好上一致比例约 43–54%（各维度），其余为相等或相反；原文据此说 patch 奖励带来额外信息。</li>
+<li>Fig. 4(c)：DPO pair 数 0 → 1.2k，VBench / VideoScore 总体上升（图中 VBench 63.5 → 68.5）；原文未再放大训练量。</li>
+<li>Fig. 5：同一视频内 9 个 patch 奖励方差明显，HALO 微调后各排序等级的 patch 奖励分布整体右移。</li></ul></section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<h3>(1) 如何高效把人的判断经验蒸馏进模型</h3>
+<ul>
+<li><b>从已有 judge 继续训，而不是新训。</b>HALO 用 4,428 个 patch 标签（来自 492 个图文对）就能把整体奖励模型改成 patch 奖励模型，学习率 1e-6。修图里可以：先有整图 judge，再用少量局部标签继续训「局部版」，两者分数量纲一致，后续合并成奖励或筛选信号更省事。</li>
+<li><b>强模型当老师 + 少量人工只当验收。</b>它用 GPT-4o 出训练标签，360 个人工 patch 只验老师和学生。可借鉴「先验老师，再蒸馏」的分工，但要补上它没做的：人工一致性数字、标注者间一致性、更大的验证集。</li>
+<li><b>给老师「整图上下文 + 局部 + 坐标」。</b>标注规则里「只比对 patch 与相关文字」这类细节值得照搬到「只判这一块是否符合对应指令」。</li>
+<li><b>没解决：</b>人工和 patch RM 的相关只有 0.3684，作为训练信号偏噪；论文没有按局部错误类型（多肢体、材质错）分析哪类能蒸馏、哪类不行。</li></ul>
+<h3>(2) 能看细节的模型：同时看两张图、看清差别、对照要求判断</h3>
+<ul>
+<li><b>局部奖励 + 整体奖励并用。</b>修图里「整图看起来好，但局部崩了或被误改」正是这个现象。判官可以同时输出整图分和网格内每块的分，用「任一块有明显差距」也保留 pair（HALO 的 pair 构造准则 (2)）。</li>
+<li><b>patch 级重新判胜负。</b>三值指示函数 F 让 patch 自己决定谁赢，相等不参与。对修图的两两比较（原图 vs 编辑图、或两个模型的编辑图）可以直接套用：整图偏好与局部偏好不一致的块，恰恰是整图 judge 看不出的差别。</li>
+<li><b>切块把「看细节」转成固定算力问题。</b>3×3 网格把小错误放大到分辨率占比更高的输入里，同时保留整图上下文。修图可按编辑区域 mask 切块，而不是固定网格。</li>
+<li><b>没解决：</b>它是单视频、绝对打分，不看「原图 + 编辑图」双图差别，也没验证网格大小（只试了 3×3）、以及 patch 切开后 prompt 与 patch 对应关系的准确度。</li></ul></section>
+
+<section id="s8"><h2>八、局限</h2>
+<h3>原文自己承认的</h3>
+<ul><li>不沿时间轴切分，时间分段留作未来工作。</li><li>受资源限制，没有继续放大训练 pair 数量（最多 1.2k pair）。</li></ul>
+<h3>我们看到的</h3>
+<ul><li>人工验证集只有 360 个 patch，标注人数与标注者一致性原文未给出；Human–patch RM Spearman 仅 0.3684。</li>
+<li>训练 prompt 仅 878 条（含验证 50 条），基座最小只有 2B，且 T2V-Turbo-v1 上的增益很小（VBench Avg. +0.55）。</li>
+<li>评测靠 VBench + VideoScore，而 VideoScore 正是训练时的视频奖励模型同源，存在「用自己的尺子量自己」的风险；没有做人类偏好对比。</li>
+<li>只试了 3×3 网格；没有 β、各项权重的敏感性实验；Eq. 9 中视频权重的分母写作 mP，疑似笔误。</li>
+<li>文生视频任务，不是图像编辑；patch 与 prompt 的语义对应靠 GPT-4o 自己判断，没有显式区域对齐。</li></ul></section>
+
+<section id="s9"><h2>附：关键原文摘录</h2>
+<details><summary>展开 8 条</summary><ol>
+<li>“we distill GPT-4o to continuously train our video reward model, which enhances training efficiency and ensures consistency between video and patch reward distributions.”（Abstract）</li>
+<li>“We use VideoScore (He et al., 2024) as our video reward model, which evaluates the video quality by a fine-tuned visual LLM, Mantis-Idefics2-8B.”（§3.2）</li>
+<li>“we do not segment videos along the time axis, as current AI-generated videos are relatively short”（§3.2）</li>
+<li>“It contains 4,428 labeled video patches. For continuously training VideoScore-v1.1, the batch size is 64, the learning rate is 1e-6, and the epoch is 10.”（§4）</li>
+<li>“The LoRA rank was set by 64, the learning rate was set by 1e-4, and the training step was 8k.”（§4）</li>
+<li>“the patch reward preference of the patch pair is not always consistent with the video pair. Thereby, we introduce a triple indication function F()”（§3.3）</li>
+<li>“we compare the preference consistency between video and patch rewards … Consistent / None / Inverse”（§5.4, Fig. 4a）</li>
+<li>“Finally, valid videos are validly annotated with 360 labeled video patches.”（§5.3）；Table 3：Human vs Patch RM Spearman 0.3684</li></ol></details></section>
+</div></div><script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

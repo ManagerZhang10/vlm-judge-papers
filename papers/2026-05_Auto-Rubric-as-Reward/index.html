@@ -1,0 +1,325 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>Auto-Rubric as Reward 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a>
+<a href="#s2">二、任务：判什么</a>
+<a href="#s3">三、输入输出样例</a>
+<a class="s" href="#s3a">样例 1：修图 rubric 原文</a><a class="s" href="#s3b">样例 2：T2I rubric</a><a class="s" href="#s3c">样例 3：判官提示词与输出</a><a class="s" href="#s3d">定性效果图</a>
+<a href="#s4">四、数据与标注</a>
+<a href="#s5">五、训练方法</a>
+<a class="s" href="#s5a">从偏好到 rubric</a><a class="s" href="#s5b">rubric 到二值奖励</a><a class="s" href="#s5c">RPO 与超参</a>
+<a href="#s6">六、评测</a>
+<a class="s" href="#s6a">判官准确率</a><a class="s" href="#s6b">位置偏差</a><a class="s" href="#s6c">rubric 迁移与条数</a><a class="s" href="#s6d">生成效果</a>
+<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s8">八、局限</a>
+<a href="#s9">附：原文摘录</a>
+</nav><div class="wrap">
+<header><h1>Auto-Rubric as Reward：让 VLM 先把「为什么这张更好」写成清单，再拿清单当判官和奖励</h1>
+<div class="sub meta">Auto-Rubric as Reward: From Implicit Preferences to Explicit Multimodal Generative Criteria · <a href="https://arxiv.org/abs/2605.08354">arXiv 2605.08354</a> · 2026-05 · NeurIPS 2026</div></header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl"><ul class="b">
+<li><b>判什么：</b>给一条 prompt（修图则还有原图）和两张候选图，输出「哪张更好」的二选一排序（rank + reason）。判官本身不训练，是现成 VLM（Qwen3-VL-8B / GPT-5 / Gemini 3.1 Pro）加一份自动生成的 rubric（评分清单）。</li>
+<li><b>怎么来：</b>拿带人工偏好的图对，让 VLM 写「为什么好图更好」的 rubric，再用另一次调用验证「按这份 rubric 能不能判回原来的偏好」，不过就改（最多 5 轮），最后把一堆验证过的 rubric 合并成一份分层清单，塞进判官的 system prompt。RL 训练时，判官对同一 prompt 采样的两张图二选一，赢的 +1.0、输的 −0.1，这就是二值奖励（RPO）。</li>
+<li><b>最该记住：</b>加 rubric 后三个 VLM 在四个偏好基准上准确率都涨 1.7–6.3 个点（Gemini 3.1 Pro + ARR 四项全最高，EditReward-Bench 63.27）；调换两张图顺序的正反差（位置偏差）从 30 多点只降到 28 左右，加上人工偏好样例（w/ guide）才降到 9 左右。原文承认：纯自动 rubric 的精度和领域细节可能不如人工策划的。</li>
+</ul></div></section>
+
+<section id="s2"><h2>二、任务：这个 judge 判什么</h2>
+<p><b>大白话：</b>不训判官，而是让强模型先把「评判标准」说清楚写下来，判官照着标准一条条比两张图。标准来自人工标的偏好对，所以相当于把人的偏好「翻译」成文字规范。</p>
+<div class="tw"><table><tr><th>项</th><th>内容</th></tr>
+<tr><td>输入（T2I）</td><td>caption + 两张候选图 + rubric</td></tr>
+<tr><td>输入（修图）</td><td>caption（编辑指令）+ 原图 Image BASE + 两张编辑结果 + rubric</td></tr>
+<tr><td>输出</td><td>JSON：<code>rank</code>=[rank_of_Image1, rank_of_Image2]（1 更好、2 更差，不许并列）+ <code>reason</code> 理由</td></tr>
+<tr><td>判哪些维度</td><td>没有固定几个维度；由 rubric 自动生成，主题如：Architectural and Structural Fidelity、Lighting/Shadow/Reflection Realism、Texture and Material Fidelity、Anatomical and Object Plausibility、Visual Coherence and Composition、AI Artifact Detection、Background Realism、Text/Typography Legibility、Color/Aesthetic Harmony、Micro-Texture（见第三节）。修图 rubric 额外强调编辑后的保真、与原图融合</td></tr>
+<tr><td>原文设计要求</td><td>每条 criterion 写成「可以不看另一张图、独立验证」的二值判据，避免整体性、比较性措辞（附录 B.1.1）</td></tr>
+</table></div>
+<p class="note">原文把 rubric 要求写成：<i>"Formulate each axis as a binary criterion that can be evaluated without reference to the paired candidate."</i></p>
+</section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>说明：论文没有给出「某一对图 + 判官具体输出 reason」的逐例展示，只给了提示词模板、生成的 rubric 原文和定性对比图。以下均为论文附录原文（图 7 / 图 9 / 图 8 / 图 10、图 3）。</p>
+<h3 id="s3a">样例 1：修图 rubric（Gemini 3.1 Pro 生成，图 9，节选 Rubric 1、2、8）</h3>
+<div class="card"><pre style="background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;font-size:12.5px">Rubric 2:
+Theme: Physically Plausible Illumination Adjustments
+- Tip 1: Ensure that edited lighting direction, intensity, exposure, and color temperature remain physically plausible and align with the original illumination setup or the newly introduced light source.
+- Tip 2: Validate that shadows added, removed, or modified remain globally consistent in direction, softness, scale, and occlusion behavior across all scene objects and surfaces.
+- Tip 3: Check that reflections and specular highlights on water, glass, polished metal, or glossy surfaces are updated consistently to match the revised lighting conditions and viewing angle.
+- Tip 4: Avoid introducing flat lighting, artificial glow, or inconsistent highlights during editing.
+
+Rubric 6:
+Theme: Elimination of AI and Editing Artifacts
+- Tip 3: Ensure seamless blending between edited and original regions, with smooth transitions in texture, lighting, and color.
+- Tip 4: Prioritize clean, polished outputs with minimal visible traces of manipulation, ensuring the image appears naturally captured rather than artificially altered.
+
+Rubric 8:
+Theme: Clarity of Edited Text Elements
+- Tip 1: Ensure all text remains clearly legible after editing, with crisp edges and consistent, recognizable font styles.</pre>
+<p><b>中文：</b>Rubric 2「物理上合理的光照调整」：编辑后的光向、强度、曝光、色温要合理并与原光照或新光源一致；增删改的阴影在方向、柔和度、尺度、遮挡上全局一致；水面、玻璃、金属的反光随新光照更新；避免平光、人工光晕、不一致的高光。Rubric 6「消除 AI 与编辑痕迹」：编辑区与原图交界处的纹理、光、色平滑过渡；成片要像拍出来的而不是改出来的。Rubric 8「编辑后文字清晰」：文字清晰可读、边缘锐利、字体一致。</p>
+<p class="note">全文共 10 条 rubric，每条 4 个 Tip，主题还有 Fidelity of Built Structures After Editing、Material Integrity During Editing、Realism of Subjects and Objects Post-Edit、Cohesion and Aesthetic Integrity、Background and Context Integrity、Harmonized Color Adjustments、Micro-Detail Integrity in Editing。注意：这份修图 rubric 几乎没有「指令是否做到」这一类条目，大多是画质和保真（指令遵循主要靠判官提示词里的 caption + Image BASE 约束）。</p></div>
+<h3 id="s3b">样例 2：T2I rubric（图 7，节选 Rubric 8）</h3>
+<div class="card"><pre style="background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;font-size:12.5px">Rubric 8:
+Theme: Text, Typography, and Detail Legibility
+- Tip1: Assess clarity and legibility of text, including font consistency, spacing, and absence of smudging or distortion.
+- Tip2: Evaluate spelling accuracy, grammar, and semantic coherence of written elements (e.g., signs, captions, product labels).
+- Tip3: Check for clean, well-defined typography with appropriate contrast and alignment against background elements.
+- Tip4: Prioritize images with crisp, readable text and no garbled, pixelated, or AI-generated text artifacts.</pre>
+<p><b>中文：</b>评估文字清晰度和易读性（字体一致、间距、无糊/变形）；评估拼写、语法、语义连贯；检查字形干净、对比度和对齐合适；优先选文字清晰、无乱码和 AI 文字伪影的图。</p></div>
+<h3 id="s3c">样例 3：判官提示词与输出格式（图 10 修图版，节选）</h3>
+<div class="card"><pre style="background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;font-size:12.5px">Please perform a pairwise comparison between the two edited versions (Image 1 and Image 2) based on the given rubrics and caption, using the original image (Image BASE) as the reference benchmark. Determine which edited result is superior.
+Evaluation Rubrics: {rubrics}
+caption: {sample_content}
+- Compare them across: Fidelity to the original content; Accuracy and naturalness of instruction following
+- rank=1 better, rank=2 worse; the two ranks must be different
+- Do not be influenced by image position or order.
+Output: {"rank": [rank of Image 1, rank of Image 2], "reason": "Detailed explanation ..., including comparison of each edited image with the original Image BASE"}</pre>
+<p><b>中文：</b>依据 rubric 和 caption，以原图为基准对两张编辑结果两两比较；比较「对原内容的保真」和「指令遵循的准确与自然」；rank 必须是 1 和 2，不许并列；不要被图的顺序影响。输出 rank 加详细 reason。论文未给出具体的 reason 输出示例。</p></div>
+<h3 id="s3d">定性效果图（图 3，用 ARR-RPO 训后的 Qwen-Image-Edit-2509）</h3>
+<img src="fig/edit_example.png" style="width:100%" alt="edit example">
+<p>上行是原图，中行是 Qwen-Image-Edit-2509 基线，下行是用 Gemini 3.1 Pro 的 ARR 作奖励 RPO 训后。指令从左到右：Make the doll wear a hat / Give her a baseball cap and made them colorful / Give her a skirt to wear / Let's add a dog next to the cows / Make the stop sing an animal warning sign。<span class="chip a">注</span>这是论文挑的案例，不是统计结果。</p>
+<img src="fig/t2i_example.png" style="width:100%" alt="t2i example">
+</section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<p><b>大白话：</b>这篇几乎不做新标注。它只用现成的成对人类偏好数据当「种子」，让模型从种子里提炼 rubric。</p>
+<ul>
+<li><b>rubric 种子：</b>「每个有标注的训练图对」生成 K=5 条候选 rubric（附录 A.3）。具体用了哪个数据集的多少对，原文未给出（只说 ARR w/ guide 的示例取自「各 benchmark 训练划分的 held-out 子集」，条数原文未给出）。w/ guide 的示例形式是 (prompt, 偏好图, 非偏好图, 偏好理由) 四元组，原样放进上下文，不微调。</li>
+<li><b>标注方：</b>用的是现成基准里的人类标注：HPDv3（1.17M 成对比较，T2I；测试集 14,400 对）、MM-RewardBench2（4,000 条专家标注偏好对，分 T2I / Edit / VQA / 组合理解四类）、EditReward-Bench（13 个编辑子任务，专家标注）。标注界面、规则、一致性数字原文未给出。</li>
+<li><b>RL 提示词：</b>ShareGPT-4o-Image，约 92K 条 GPT-4o 合成的 T2I 和图像编辑样本，只用来构造训练提示词，不做数据增强。</li>
+<li><b>rubric 质量统计：</b>约 87% 的初始 rubric 一次通过验证，最终被丢弃的不到 4%。</li>
+</ul></section>
+
+<section id="s5"><h2>五、训练方法</h2>
+<p><b>基座：</b>判官不训练。判官用 Qwen3-VL-8B（消融里写 Qwen3-VL-8B-Instruct）、GPT-5、Gemini 3.1 Pro 三档。被优化的生成模型：T2I 用 FLUX.1-dev，修图用 Qwen-Image-Edit-2509，均为 LoRA；另有 BAGEL 的附加实验（表 9）。</p>
+<img src="fig/methods.png" style="width:100%" alt="framework"><p class="note">图 1：ARR-RPO 总览，(1) 从偏好对生成并验证 rubric，分层整理；(2) 把 rubric 条件下的判断变成二值奖励；(3) 用冻结判官的奖励优化生成策略。</p>
+<h3 id="s5a">1. 从隐式偏好到显式 rubric（离线，无梯度）</h3>
+<ol>
+<li><b>生成：</b>对每个偏好对 (x, y+, y−)，VLM 写出解释「为什么 y+ 更好」的 rubric，要求拆成独立、可验证的二值轴，且不依赖另一张候选图。K=5 条/对。</li>
+<li><b>验证：</b>另一次独立调用检查「用这份 rubric 作评分标准能否判出 y+ 更好」。<span class="chip b">弱保险</span>原文自己称其为 weak safeguard。</li>
+<li><b>改写：</b>不通过就把验证者的批评连同原 rubric 交给改写模型，最多 Tmax=5 轮，仍不过就丢弃。</li>
+<li><b>分层合并：</b>再调一次 LLM，把全部验证通过的 rubric 按粗（整体对齐）/ 中（组合属性）/ 细（局部细节）三层分组，并按估计的诊断价值排序，输出一份编号清单，每个轴带一句操作化说明。这份 R_structured 缓存后，作为判官的 system prompt 复用，部署时不再按样本重新生成。</li>
+</ol>
+<p>目标函数（原文式 5，纯文本）：<code>R* ≈ argmax over R ⊂ D_R of Σ_i 1[ M(y+_i ≻ y−_i | x_i, R) = correct ]</code>，即在候选 rubric 集合里选让判官判对最多偏好对的子集。</p>
+<h3 id="s5b">2. rubric 到二值奖励</h3>
+<pre style="background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;font-size:12.5px">r(x, y; y') = +λ   if 判官(x, y, y', R) 选了 y
+            = -γ   otherwise          (λ=1.0, γ=0.1)</pre>
+<p>判官只出二选一，赢的拿 +λ、输的拿 −γ，不是回归出连续分数。<b>不是蒸馏进一个奖励模型</b>：判官始终是冻结的 VLM + 缓存 rubric，所谓「蒸馏」指把偏好知识蒸成文字清单。</p>
+<h3 id="s5c">3. RPO（Rubric Policy Optimization）与超参</h3>
+<p>每次迭代：采 prompt，从当前策略生成 2 个候选，冻结 ARR 判官一次调用选胜者，胜者优势 A_w=+λ，败者 A_l=−γ，把这个优势均匀分摊到所有去噪步，用 PPO 风格裁剪目标加 KL 惩罚更新。</p>
+<pre style="background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;font-size:12.5px">J_i = (1/T) Σ_t min( ratio_t · A_i, clip(ratio_t, 1-ε, 1+ε) · A_i ) - β · KL(π_θ || π_ref)</pre>
+<div class="tw"><table><tr><th>超参（附录表 3）</th><th>T2I（FLUX.1-dev）</th><th>修图（Qwen-Image-Edit-2509）</th></tr>
+<tr><td>学习率</td><td class="n">5e-5</td><td class="n">1e-5</td></tr>
+<tr><td>batch size</td><td class="n">32</td><td class="n">16</td></tr>
+<tr><td>每 prompt 候选数</td><td class="n">2</td><td class="n">2</td></tr>
+<tr><td>clip ε / KL β</td><td class="n">0.2 / 0.01</td><td class="n">0.2 / 0.02</td></tr>
+<tr><td>λ / γ</td><td class="n">1.0 / 0.1</td><td class="n">1.0 / 0.1</td></tr>
+<tr><td>去噪步数</td><td class="n">8</td><td class="n">10</td></tr>
+<tr><td>LoRA rank</td><td class="n">16</td><td class="n">32</td></tr>
+<tr><td>优化器 / 梯度裁剪</td><td>AdamW / 1.0</td><td>AdamW / 1.0</td></tr></table></div>
+<p>硬件：8 张 H100 80GB。迭代数和总训练步数原文未给出。</p></section>
+
+<section id="s6"><h2>六、评测</h2>
+<p>基准：HPDv3 测试集、MM-RewardBench2（T2I、Edit 两个子集）、EditReward-Bench；生成端 GenEval、DPG-Bench、TIIF、UniGenBench++（Short/Long）、GEdit-Bench、ImgEdit。ARR 数字为 3 次独立评测的均值（± 标准差）。</p>
+<h3 id="s6a">判官准确率（原文表 1；表 10 为完整版）</h3>
+<div class="tw"><table><tr><th>方法</th><th>HPDv3</th><th>MM-RB2 T2I</th><th>MM-RB2 Edit</th><th>EditReward-Bench</th></tr>
+<tr><td>PickScore</td><td class="n">65.6</td><td class="n">58.6</td><td class="n">—</td><td class="n">—</td></tr>
+<tr><td>UnifiedReward-Thinking</td><td class="n">68.1</td><td class="n">66.0</td><td class="n">—</td><td class="n">—</td></tr>
+<tr><td>HPSv3</td><td class="n">76.9</td><td class="n">60.2</td><td class="n">—</td><td class="n">—</td></tr>
+<tr><td>EditReward</td><td class="n">—</td><td class="n">—</td><td class="n">67.2</td><td class="n">56.45</td></tr>
+<tr><td>Qwen3-VL-8B</td><td class="n">67.2</td><td class="n">57.6</td><td class="n">59.2</td><td class="n">54.01</td></tr>
+<tr><td>+ ARR</td><td class="n">70.2 (+3.0)</td><td class="n">62.7 (+5.1)</td><td class="n">65.5 (+6.3)</td><td class="n">57.22 (+3.21)</td></tr>
+<tr><td>GPT-5</td><td class="n">72.4</td><td class="n">70.5</td><td class="n">73.8</td><td class="n">57.53</td></tr>
+<tr><td>+ ARR</td><td class="n">76.1 (+3.7)</td><td class="n">74.7 (+4.2)</td><td class="n">77.5 (+3.7)</td><td class="n">61.01 (+3.48)</td></tr>
+<tr><td>Gemini 3.1 Pro</td><td class="n">76.6</td><td class="n">75.1</td><td class="n">77.4</td><td class="n">61.23</td></tr>
+<tr><td>+ ARR</td><td class="n"><b>78.3 (+1.7)</b></td><td class="n"><b>78.9 (+3.8)</b></td><td class="n"><b>79.2 (+1.8)</b></td><td class="n"><b>63.27 (+2.04)</b></td></tr></table></div>
+<p>读法：修图判官 EditReward-Bench 上，最强的 Gemini 3.1 Pro 加 ARR 也只有 63.27%，离「好用」仍远；HPSv3 这类训练的奖励模型跨基准掉得很厉害（HPDv3 76.9 到 MM-RB2 T2I 60.2）。</p>
+<h3 id="s6b">位置偏差（原文表 5，HPDv3，正序/反序准确率）</h3>
+<div class="tw"><table><tr><th>方法</th><th>正序</th><th>反序</th><th>平均</th><th>差 Δ</th></tr>
+<tr><td>Qwen3-VL-8B</td><td class="n">84.5</td><td class="n">49.9</td><td class="n">67.2</td><td class="n">34.6</td></tr>
+<tr><td>+ ARR</td><td class="n">86.0</td><td class="n">54.4</td><td class="n">70.2</td><td class="n">31.6</td></tr>
+<tr><td>+ ARR w/ guide</td><td class="n">90.1</td><td class="n">79.8</td><td class="n">85.0</td><td class="n">10.3</td></tr>
+<tr><td>GPT-5</td><td class="n">88.7</td><td class="n">56.1</td><td class="n">72.4</td><td class="n">32.6</td></tr>
+<tr><td>+ ARR</td><td class="n">90.2</td><td class="n">62.0</td><td class="n">76.1</td><td class="n">28.2</td></tr>
+<tr><td>+ ARR w/ guide</td><td class="n">93.4</td><td class="n">84.1</td><td class="n">88.8</td><td class="n">9.3</td></tr>
+<tr><td>Gemini 3.1 Pro</td><td class="n">91.7</td><td class="n">61.5</td><td class="n">76.6</td><td class="n">30.2</td></tr>
+<tr><td>+ ARR</td><td class="n">92.2</td><td class="n">64.4</td><td class="n">78.3</td><td class="n">27.8</td></tr>
+<tr><td>+ ARR w/ guide</td><td class="n">95.2</td><td class="n">86.3</td><td class="n">90.8</td><td class="n">8.9</td></tr></table></div>
+<p><b>大白话：</b>基础 VLM 把两张图换个顺序，准确率能差 30 多个点（Qwen 反序只有 49.9%，接近瞎猜）；自动 rubric 只能小幅缓解，要有人工偏好样例做引导才大幅缓解。表 5 的 w/ guide 平均准确率（85.0–90.8）比表 1 的 ARR（70.2–78.3）高很多，表 1 没有 w/ guide 一列，二者口径是否可比原文没说明，引用时要小心。</p>
+<img src="fig/gap.png" style="width:48%" alt="gap"> <img src="fig/cross_model.png" style="width:48%" alt="cross">
+<p class="note">图 4：(a) 正反序差；(b) 固定判官 Gemini 3.1 Pro，换不同模型生成 rubric。</p>
+<h3 id="s6c">rubric 迁移与条数（表 6、表 7，HPDv3）</h3>
+<div class="tw"><table><tr><th>表 6：rubric 生成者（判官固定 Gemini 3.1 Pro）</th><th>准确率</th><th>表 7：每对 rubric 数 K（Qwen3-VL-8B，正反序平均）</th><th>准确率</th></tr>
+<tr><td>无 rubric</td><td class="n">75.9</td><td>K=1</td><td class="n">69.8</td></tr>
+<tr><td>Qwen3-VL-8B 生成</td><td class="n">77.5</td><td>K=5（默认）</td><td class="n">70.2</td></tr>
+<tr><td>GPT-5 生成</td><td class="n">78.3</td><td>K=10</td><td class="n">72.1</td></tr>
+<tr><td>Gemini 3.1 Pro 生成</td><td class="n">79.2</td><td>K=20</td><td class="n">74.4</td></tr></table></div>
+<h3 id="s6d">生成端效果（原文表 2，对比基线 FLUX.1-dev / Qwen-Image-Edit-2509）</h3>
+<div class="tw"><table><tr><th>方法</th><th>GenEval</th><th>DPG</th><th>TIIF</th><th>UniGen++ Short</th><th>GEdit-Bench</th><th>ImgEdit</th></tr>
+<tr><td>FLUX.1-dev / Qwen-Image-Edit-2509（基线）</td><td class="n">0.66</td><td class="n">83.84</td><td class="n">71.09</td><td class="n">60.97</td><td class="n">7.54</td><td class="n">4.35</td></tr>
+<tr><td>RPO + Qwen3-VL-8B ARR</td><td class="n">0.74</td><td class="n">85.03</td><td class="n">74.92</td><td class="n">64.17</td><td class="n">7.66</td><td class="n">4.38</td></tr>
+<tr><td>RPO + GPT-5 ARR</td><td class="n">0.78</td><td class="n">85.41</td><td class="n">76.18</td><td class="n">65.36</td><td class="n">7.72</td><td class="n">4.40</td></tr>
+<tr><td>RPO + Gemini 3.1 Pro ARR</td><td class="n">0.80</td><td class="n">85.76</td><td class="n">76.85</td><td class="n">65.89</td><td class="n">7.85</td><td class="n">4.43</td></tr></table></div>
+<p>修图提升幅度很小：GEdit-Bench 7.54 到 7.85，ImgEdit 4.35 到 4.43（ImgEdit 只涨 0.08），且 GEdit 本身是 GPT-5 打分，与 ARR 判官同属 VLM 判官体系。表 9：BAGEL 上 GenEval 0.82 到 0.92（Gemini 3.1 Pro ARR），并列出不带 ARR 的 RPO 行（如 Gemini 3.1 Pro 直判 0.87），说明 rubric 本身贡献约 +0.05。</p>
+<img src="fig/performance.png" style="width:70%" alt="perf"><p class="note">图 2：ARR-RPO 与各基线在各生成基准上的对比。</p>
+</section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<h3>(1) 如何高效地把人的判断经验蒸馏进模型（标注体系）</h3>
+<ul class="b">
+<li><b>用「偏好对 + 为什么」的流程反推标准：</b>让强 VLM 看人已经标好的好/差对，写出「为什么 A 更好」，再用「按此标准能否判回人的结论」做自动验证，这条回路可以直接搬来：不必人工逐条写标准，而是把人的标注结论当真值去检验和修剪 rubric。87% 一次通过、丢弃不到 4% 说明这个回路成本低。</li>
+<li><b>标准写成可独立验证的二值判据：</b>每条 Tip 不依赖另一张图、能单独回答是/否，方便人和判官对同一条逐项核对，也方便定位判官错在哪条标准。修图可按「改动是否做到、保持区是否不变、融合是否自然」拆成这种清单。</li>
+<li><b>人工偏好样例当「锚」比自动 rubric 更值钱：</b>w/ guide 把位置偏差 Δ 从约 30 降到 9 左右，纯自动只降 3–5 点。落到标注体系：少量高质量的「图对 + 偏好理由」四元组，比大量打分标注更能校准判官；标注时要求标注员写一句理由，本身就是 rubric 种子。</li>
+<li><b>没解决的问题：</b>rubric 验证只检验「能判回原偏好」，没有检验是否真的抓住了人看的点（可以过拟合到图对的表面线索）；种子数据量、标注者间一致性原文未给出；修图 rubric 里关于「指令遵循」的条目很少，画质保真类为主，对我们关心的「做没做到、改过没改过」覆盖不足。</li>
+</ul>
+<h3>(2) 能看细节的模型：同时看两张图、看清差别、对照要求判断</h3>
+<ul class="b">
+<li><b>判官提示词的结构值得照抄：</b>修图版同时输入原图（BASE）+ 两张编辑图 + 指令 + rubric，要求「所有判断必须明确引用 Image BASE」，输出 rank 和对比 reason。这就是在逼模型做差异对照而不是各自打印象分。</li>
+<li><b>必须做正反序双评：</b>该文的核心数据是基础 VLM 反序准确率会掉到 50% 附近（Qwen3-VL-8B 49.9%）。任何用 VLM 两两比图的流程都应每对判两次、交换顺序，只在两次一致时才算有结论。</li>
+<li><b>两两比较的强度有限：</b>即使 Gemini 3.1 Pro + ARR，在专做指令遵循的 EditReward-Bench 上也只有 63.27%，说明「看清细小差别」仍是瓶颈；rubric 只是把注意力方向说清，不能替代视觉分辨能力。这篇没有给出局部放大、差异图之类的细节增强手段。</li>
+<li><b>没解决的问题：</b>判官输出只有二选一，没有「差多少」「哪里错了」的结构化诊断，也没有逐 op 的完成度；无法直接用于逐样本的好/坏判定。</li>
+</ul></section>
+
+<section id="s8"><h2>八、局限</h2>
+<h3>原文自己承认的</h3>
+<ul>
+<li>只用冻结的多模态模型，没有微调判官；微调「很可能」进一步提升 rubric 保真和下游质量（附录 F）。</li>
+<li>全自动 rubric 可能达不到人工策划指导的精度和领域细节；人在回路中的 rubric 策展留作后续。</li>
+<li>残留位置偏差：即使 w/ guide 的 Gemini 3.1 Pro，Δ 仍有 8.9。</li>
+<li>rubric 条数越多越准（K=20 最好），但也会引入噪声或冗余准则；验证步骤自称只是 weak safeguard。</li>
+</ul>
+<h3>我们看到的</h3>
+<ul>
+<li>表 1 的 ARR 一列没有说明是 zero-shot 还是 w/ guide；表 5 的 w/ guide 准确率远高于表 1，二者口径不一致，实际可复现的收益边界不清楚。</li>
+<li>种子数据来源、规模、标注质量、判官提示词的 rubric 与测试集是否同源，原文未给出。</li>
+<li>生成端的修图提升很小（ImgEdit +0.08），且用 GPT-5 当 GEdit 的评测者，存在「判官和评测者同类」的风险；没有人工盲测。</li>
+<li>rubric 是一份通用清单（固定 10 条左右主题），所谓「prompt-specific」在最终缓存里其实被合并成每个任务一份固定 rubric。</li>
+<li>修图任务只做两两比较，不输出绝对判定。</li>
+</ul></section>
+
+<section id="s9"><h2>附：关键原文摘录</h2>
+<details><summary>展开 9 条</summary>
+<ul>
+<li>"ARR conditioning consistently improves all judges by 1.7–6.3 points, with Gemini 3.1 Pro + ARR reaching state-of-the-art on all four benchmarks." （4.2，表 1）</li>
+<li>"we first generate K candidate rubrics per labeled pair offline, with K = 5 by default." （3.2）</li>
+<li>"it acts as a weak safeguard against self-reinforcing errors" （3.2，rubric 验证）</li>
+<li>"we assign a positive constant reward to the preferred response y+ and a negative constant reward to the dispreferred response y−." （3.2，式 11；λ=1.0、γ=0.1 见表 3）</li>
+<li>"approximately 87% of initial rubrics pass verification without refinement, and fewer than 4% are ultimately discarded." （附录 A.3）</li>
+<li>"base VLMs exhibit severe positional bias (Δ = 30.2–34.6; Table 5); ARR reduces this gap to 27.8–31.6 (zero-shot) and to 8.9–10.3 with guidance." （4.2）</li>
+<li>"we adopt FLUX.1-dev and Qwen-Image-Edit-2509 as base models ... post-training with RPO on LoRA-adapted versions." （4.1）</li>
+<li>"Training prompts are drawn from ShareGPT-4o-Image" ，"around 92K high-quality GPT-4o-synthesized samples" （4.1 / 附录 A.1）</li>
+<li>"fully automated rubric generation may not yet reach the precision or domain-specific nuance that curated human guidance could provide" （附录 F）</li>
+</ul></details></section>
+</div></div>
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

@@ -1,0 +1,339 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>RewardVerse 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body>
+<div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a>
+<a href="#s2">二、任务：判什么</a>
+<a href="#s3">三、输入输出样例</a>
+<a href="#s4">四、数据与标注</a>
+<a href="#s5">五、训练方法</a><a class="s" href="#s5a">基座与流程</a><a class="s" href="#s5b">先发现问题：标量漂移</a><a class="s" href="#s5c">Rubric 生成与打分</a><a class="s" href="#s5d">第一阶段：种子 rubric 热身</a><a class="s" href="#s5e">第二阶段：联合优化</a><a class="s" href="#s5f">超参</a>
+<a href="#s6">六、评测</a><a class="s" href="#s6a">EvalVerse 逐点</a><a class="s" href="#s6b">VGRB 成对</a><a class="s" href="#s6c">消融</a><a class="s" href="#s6d">下游 RL</a>
+<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s8">八、局限</a>
+<a href="#s9">附：关键原文摘录</a></nav>
+<div class="wrap">
+<h1>RewardVerse：先写评分细则（rubric）再打分的视频奖励模型</h1>
+<p class="sub">RewardVerse: Rubric-Guided Policy Optimization for Video Reward Modeling · arXiv <a href="https://arxiv.org/abs/2609.22947">2609.22947</a> · 2026-09 · 会议：原文未给出（模板为 ICLR 2027 格式）</p>
+
+<h2 id="s1">一、一句话看懂</h2>
+<div class="concl">
+<p><b>判什么：</b>给一个文生视频的提示词 + 一个评测维度（共 16 个，如 Logic、Action、Visual Quality），对单个视频打 1-5 分的逐点奖励，用作视频生成 RL 的奖励。</p>
+<p><b>怎么训：</b>同一个 Qwen2.5-VL-7B 扮演两个角色：先<b>只看提示词、不看视频</b>写出 5 条带权重和检查要点的 rubric，再按每条 rubric 给视频打分，用 1-5 五个数字 token 的 logits 求期望得到连续分。训练只用每维 30 对偏好（共 480 对），两阶段 GRPO：先用固定的「种子 rubric」把打分器热身，再联合训练 rubric 生成器。</p>
+<p><b>最该记住：</b>作者认为直接打分的 VLM 会「标量漂移」（分数挤在高分窄带、换提问方式就变）；加 rubric 解决一半（分数分布变宽），再配 soft-logits 读数、再配与人类分差对齐的校准损失，才真正可用。EvalVerse 平均 PLCC 0.554 / SRCC 0.446，VGRB 视觉质量不含平局准确率 0.660（原文 Table 1、2）。</p>
+</div>
+
+<h2 id="s2">二、任务：这个 judge 判什么</h2>
+<p>大白话：它不是直接给视频一个分，而是先像专业标注员一样「定评分标准」，再「按标准打分」。输入是查询 q = (维度 d, 生成视频用的文本提示 p) 加一个视频 y；输出是 1-5 的连续分。每个视频<b>单独打分</b>，不做 A/B 比较（避免位置偏差，见 A.1.6）。同时它也能用于成对比较：两个视频各打一次，比分数。</p>
+<p>判的维度来自 EvalVerse 的 16 个二级维度（原文 Table 11），按六个大类：</p>
+<div class="tw"><table><tr><th>大类</th><th>维度（原文定义要点）</th></tr>
+<tr><td>Visual Concept Design</td><td>Character（外观清晰、可辨认、符合设定）；Scene（场景合理、风格明确有审美价值）</td></tr>
+<tr><td>Acting</td><td>Consistency（跨帧身份属性一致，无漂移/变形/闪烁）；Action（动作自然、物理合理）；Expression（表情准确生动）</td></tr>
+<tr><td>Cinematography</td><td>Composition（单镜头构图清晰稳定）；Lens（焦距景深等镜头参数合理）；Pacing（运镜和调度合理，无突兀运动）</td></tr>
+<tr><td>Aesthetics</td><td>Visual Quality（底层感知质量、时序一致、无数字伪影）；Chromaticity（色彩和谐、饱和度、情绪）；Materiality（质感与细节自洽）；Lighting（光照物理合理、有艺术执行）</td></tr>
+<tr><td>Affectivity</td><td>Grounding（整体情绪方向稳定可识别）；Progression（情绪随时间的推进与收束）</td></tr>
+<tr><td>Multi-Shot Cutting</td><td>Logic（镜头切换间时间空间动作连续）；Rhythm（镜头时长与剪辑节奏）</td></tr></table></div>
+<p class="meta">Rubric 的内容只取决于 (维度, 提示词)，不取决于视频；这是它与「看完视频再写理由」的 CoT 判官的核心区别。</p>
+
+<h2 id="s3">三、输入输出样例</h2>
+<p>Figure 1 带有该样例视频的三帧缩略图（上图）；Figure 7 的 rubric 表格我转写为文字（论文没有给出更多帧图）。</p>
+<div class="card"><img src="fig/fig1.jpg" style="width:100%" alt="Fig.1 范式对比"><p class="meta">Fig. 1：左，直接打分（分数挤在窄带、换指令分布移动）；右，RewardVerse：先生成 rubric（主题 / 权重 / 提示），再逐主题 soft-logits 打分，加权聚合。示例维度 logic，人类标注分 GT 4.33，RewardVerse 输出 4.45。</p></div>
+<h3 id="s3a">样例 A：维度 Consistency，多镜头古装剧提示</h3>
+<p><b>输入提示词（节选，英文原文）：</b></p>
+<pre>[shot_0_prompt] Eye-level close-up: In the center of the frame is an elderly man (Person_01) wearing a light yellow robe with gold patterns. He has a shaved forehead with a Qing Dynasty queue and a sparse beard on his chin. His brows are slightly furrowed, his gaze is firm ... [shot_1_prompt] Eye-level close-up: The camera angle shifts but remains focused on the face and shoulders of the same elderly man (Person_01) ...</pre>
+<p><b>生成器输出的动态 rubric 与打分（Figure 7 右侧，原文 tips 英文，翻译为我加）：</b></p>
+<div class="tw"><table><tr><th>权重</th><th>主题 Theme</th><th>提示 Tips（节选）</th><th class="n">得分</th></tr>
+<tr><td class="n">0.2</td><td>Facial Expression Consistency（表情一致性）</td><td>Elderly man's facial expressions should maintain a consistent firmness throughout the shots.（老人表情在各镜头中保持一致的坚定）</td><td class="n">4.74</td></tr>
+<tr><td class="n">0.2</td><td>Clothing Details Stability（服装细节稳定）</td><td>The light yellow robe with gold patterns on Person_01 should remain unchanged in all shots.（Person_01 的浅黄金纹长袍所有镜头保持不变）</td><td class="n">4.54</td></tr>
+<tr><td class="n">0.2</td><td>Gaze Direction Accuracy（视线方向）</td><td>Person_01's gaze direction towards the left should remain consistent across shots.</td><td class="n">4.09</td></tr>
+<tr><td class="n">0.15</td><td>Body Language Continuity（肢体语言连续）</td><td>Person_01's emphatic gesture using his right index and middle fingers should persist in all shots.</td><td class="n">3.88</td></tr>
+<tr><td class="n">0.25</td><td>Background Elements Consistency（背景一致）</td><td>The ornately decorated traditional Chinese room with carved wooden window lattices and classical paintings should remain unchanged.</td><td class="n">4.53</td></tr></table></div>
+<p>加权聚合后该视频 Consistency 得分约 4.39（Figure 7 所示；按上表权重和分数自行加权也是 4.39）。观察：<b>Consistency 的 tips 直接点名提示词里的实体</b>（那件长袍、那个人的视线）；而同一提示词下的 Visual Quality rubric（Color Depth and Consistency、Lighting and Shadows Alignment、Texture Detail 等，权重各 0.2，各主题分 4.21、3.85、3.92、4.02、4.07，加权约 4.01）tips 保持抽象，不绑定具体内容。作者的解释：全局技术/审美维度保持抽象以免过拟合，身份/场景绑定的维度要点名实体。</p>
+<h3 id="s3b">样例 B：rubric 生成与打分的提示词模板（附录 A.4.1）</h3>
+<pre>You are a cinematic video evaluation expert. Generate exactly five rubric items for scoring videos on the {dimension} dimension.
+Task: {task_description}  Caption: {caption}
+Each rubric contains: a clear theme; a weight in (0, 1), with all weights summing to 1; at least two observable evaluation tips.
+Output strict JSON: {"rubrics":[{"theme":"...","weight":0.NN,"tips":["...","..."]}, ...]}
+
+You are a strict video reward judge for the {dimension} dimension. Score the single video on each rubric using an integer from 1 to 5.
+Respond with exactly one line: theme_1: _ theme_2: _ theme_3: _ theme_4: _ theme_5: _</pre>
+<p class="meta">打分阶段在每个「_」位置读 token “1”到“5”的 logits 算期望，不解析文本数字。</p>
+
+<h2 id="s4">四、数据与标注</h2>
+<ul>
+<li><b>训练数据：</b>每个维度人工挑 30 对偏好 (q, y_w, y_l)，共 16 × 30 = <b>480 对</b>（原文 A.2）。同一批既用来演化种子 rubric，也用来训练 RGPO。</li>
+<li><b>测试数据：</b>从 EvalVerse 整理的、与训练不相交的逐点测试集，约 1K 条（n=994），带人类逐点评分（1-5）。成对方面用外部 VideoGen-RewardBench（VGRB，超过 26.5K 视频对）。</li>
+<li><b>标注方式 / 标注人 / 一致性数字：</b>原文未给出（EvalVerse 为「专家校准」基准，细节在另一篇论文）。训练时用到「人类分差」：Δŝ_{w,l} ∈ [0,4]，是偏好对两个视频人类分数之差，用作校准目标。</li>
+<li><b>摘要中的卖点：</b>「only 30 preference pairs per dimension」。</li>
+</ul>
+
+<h2 id="s5">五、训练方法</h2>
+<h3 id="s5a">基座与流程</h3>
+<p><b>基座：Qwen2.5-VL-7B</b>（原文写 Qwen2.5-VL-7B，附录训练设置也写同名，未写 Instruct 后缀）；生成器和打分器<b>共享同一个骨干</b>，靠角色提示词区分。不做 SFT，直接 RL。训练硬件 8 × NVIDIA H20，DeepSpeed ZeRO-3，bf16。种子 rubric 的教师是 Gemini-3.1-Pro。</p>
+<div class="card"><img src="fig/fig3.jpg" style="width:100%" alt="Fig.3 两阶段训练"><p class="meta">Fig. 3：RGPO 两阶段。Stage 1 用种子 rubric 训练打分器（偏好奖励 + 格式奖励 + 校准损失）；Stage 2 采样 G 个动态 rubric，按「用它打分能否把好视频排在坏视频前」给 rubric 奖励，同时继续校准打分器。</p></div>
+
+<h3 id="s5b">先发现问题：标量漂移与 2×2 实验</h3>
+<p>大白话：直接让 VLM 打 1-5 分，它倾向于给一大堆 4.x，分不出好坏（分数范围塌缩），换个问法分数还会飘（语境漂移）。作者在 240 个有人类分的视频上做 2×2：有无 rubric × 自然语言输出 / soft-logits 期望。</p>
+<div class="tw"><table><tr><th>变体</th><th>rubric</th><th>读数</th><th class="n">均值</th><th class="n">σ</th><th class="n">偏差(bias)</th><th class="n">能分出高低的对</th></tr>
+<tr><td>V1</td><td>无</td><td>自然语言</td><td class="n">4.747</td><td class="n">0.203</td><td class="n">+1.097</td><td class="n">58/240</td></tr>
+<tr><td>V2</td><td>无</td><td>soft-logits</td><td class="n">4.194</td><td class="n">0.258</td><td class="n">+0.546</td><td class="n">239/240</td></tr>
+<tr><td>V3（部署）</td><td>有</td><td>soft-logits</td><td class="n">4.419</td><td class="n">0.471</td><td class="n">+0.771</td><td class="n">240/240</td></tr>
+<tr><td>V4</td><td>有</td><td>自然语言</td><td class="n">4.649</td><td class="n">0.275</td><td class="n">+1.001</td><td class="n">76/240</td></tr></table></div>
+<p class="meta">原文 Table 4（Qwen2.5-VL-7B，FPS=2，贪心解码）。V2→V3 标准差 +82.6%（0.258→0.471）。V1/V4 的 pair acc（0.931 / 0.737）只在「分得出高低」的少数对上算，被高估。</p>
+<div class="card"><img src="fig/fig2.jpg" style="width:100%" alt="Fig.2 四种变体分数分布"><p class="meta">Fig. 2：四种变体的分数分布（蓝=预测，橙=人类标注）。V1/V2 塌缩，V4 仍受自然语言偏高偏好影响，只有 V3 铺开，但整体仍偏高于人类。</p></div>
+<p>三个结论：(1) rubric 是「认知锚」，拉宽分布；(2) 但 rubric 配自然语言输出仍有三分之二对打平，必须配 soft-logits 连续读数；(3) 即便 V3，分布仍偏离人类（均值偏高 +0.771），需要训练——这就是 RGPO 的动机。Gemini-3.1-Pro 在 1K 上则表现为偏低（bias -0.398 → -0.584），说明不同模型有各自的固有打分偏向（Table 5）。</p>
+<div class="card"><img src="fig/fig_per_dim_bias.png" style="width:70%" alt="各维度偏差"><p class="meta">Fig. 6：V3 每维度系统性高估；16 维中 15 维为正（只有 rhythm 为 -0.23），最大为 pacing +1.68、consistency +1.64、character +1.48。偏高估多出现在高层时序/一致性维度。</p></div>
+<h3 id="s5c">Rubric 生成与 soft-logits 打分</h3>
+<ul>
+<li>生成器：R_q = {(t_k, w_k, T_k)}，K=5（提示词要求恰好 5 条），w_k ∈ (0,1) 且 Σw_k=1，T_k 是至少两条可观察的检查要点。输入仅 q，不看视频。</li>
+<li>打分器：对每个主题在分数槽位读 token “1”~“5”的 logits，c_k = Σ v · softmax(l_v)（式 2）。</li>
+<li>聚合：S = Σ_k w_k · c_k（式 3）。</li>
+<li>为什么用 soft-logits 而不是整数文本：附录 Table 6 在 30 条视觉质量上，整数文本输出的格式失败率为 46.7% / 53.3%（PR2/PR3），soft-logits 为 0%，且 30/30 对都可区分。</li>
+</ul>
+<h3 id="s5d">第一阶段：种子 rubric 热身（只训打分器）</h3>
+<p>为什么需要热身：同时从零学 rubric 生成和打分是欠定的，乱 rubric 会干扰打分器。</p>
+<p><b>种子 rubric 自演化（离线）：</b>对每个维度的 30 对，Gemini-3.1-Pro 做三步循环：Propose（看 q 与 y_w, y_l，写一个解释为何 y_w 更好的 rubric）→ Verify（用这个 rubric 给两个视频打分，必须还原 y_w ≻ y_l 才接受）→ Revise（失败则按错位批评修订；附录：预测与人类标签相差超过 0.5 则修订，最多 5 轮）。通过的 rubric 入池，经两级 Jaccard 去重（token 级阈值 0.85），再用 MCR² 采样器压成 M=5 条代表，得到每维种子 R*_d。</p>
+<p><b>奖励（式 4、5）：</b></p>
+<pre>r_pref = σ( S_g(y_w | R*) - S_g(y_l | R*) )           # 偏好奖励：好视频分要高于坏视频
+r_fmt  ∈ {0,1}                                          # 输出格式是否合规
+R1     = r_pref + β_fmt · ( r_fmt(a_w) + r_fmt(a_l) )   # 热身总奖励
+A_g    = (R1 - mean(R1)) / std(R1)                      # GRPO 组内标准化，广播到好/坏两个视频的全部 token</pre>
+<p>每个偏好对采样 G 组联合打分样本（好、坏视频各一条 completion），按 GRPO（PPO 式 clip + 对冻结参考策略的 KL）更新。</p>
+<p><b>人类分差校准损失（式 7）：</b></p>
+<pre>L_cal = | ( S(y_w|R) - S(y_l|R) ) / (S_max - S_min)  -  Δŝ_{w,l} / (S_max - S_min) |   # 论文写法：(1/(Smax-Smin))·| (S(yw)-S(yl)) - Δŝ |
+Stage-1 总损失 = L_GRPO + λ_cal · L_cal</pre>
+<p>作者的取舍：校准<b>相对差距</b>而非绝对分，因为低数据下绝对分回归容易过拟合；只要偏好排序可靠、分差大小有意义即可。</p>
+
+<h3 id="s5e">第二阶段：联合优化（训练 rubric 生成器）</h3>
+<ul>
+<li>对每个 (q, y_w, y_l)，生成器采样 G 条动态 rubric。每条 rubric 的好坏看「用它打分能否分开好坏视频」。</li>
+<li><b>Rubric 奖励（式 9、10）：</b>R2 = r_pref(R̂_g) + β · r_fmt(R̂_g) + λ · r_align(R̂_g)。其中 r_pref = σ(S(y_w|R̂) - S(y_l|R̂))；r_fmt 检查 JSON 合规且权重和为 1；<b>r_align</b> 是生成主题与种子主题的 BGE-M3 嵌入余弦相似度，防止生成的 rubric 偏离目标维度。</li>
+<li><b>非对称信号（关键设计）：</b>生成器吃 rubric 级 GRPO；打分器<b>不</b>吃 R2 的策略梯度，只吃校准损失 L_scorer = mean L_cal(θ | R̂_g)，且把 rubric 当固定文本上下文，梯度不回传进 rubric。原因：若打分器直接被 R2 优化，它会靠「把好坏分差拉大」刷奖励，而不是真正校准。</li>
+<li>总损失 L_stage2 = L_GRPO^(2) + α(t) · L_scorer；α(t) 在前 20 步为 0（生成器先热身），20→30 步线性升到 0.4。</li>
+</ul>
+<h3 id="s5f">超参（原文 Table 14）</h3>
+<div class="tw"><table><tr><th>项</th><th>Stage 1</th><th>Stage 2</th></tr>
+<tr><td>初始化 / 参考策略</td><td>Qwen2.5-VL-7B</td><td>Stage-1 检查点</td></tr>
+<tr><td>轮数 / 步数</td><td>1 epoch / ~60 步</td><td>1 epoch / ~60 步（选 step 45 检查点，按验证集宏平均 PLCC）</td></tr>
+<tr><td>每样本 rollout G</td><td>8</td><td>8</td></tr>
+<tr><td>学习率 / 预热</td><td>2e-6 / 30 步</td><td>2e-6 / 30 步</td></tr>
+<tr><td>偏好温度</td><td>1.5</td><td>1.5</td></tr>
+<tr><td>GRPO KL 系数 / 打分侧 KL</td><td>0.1 / 0.005</td><td>0.1 / 0.015</td></tr>
+<tr><td>校准权重 λ_cal</td><td>0.2</td><td>0.3</td></tr>
+<tr><td>rubric 对齐权重 / 格式奖励权重</td><td>-</td><td>0.5 / 0.5</td></tr>
+<tr><td>打分器更新系数</td><td>固定 0.4</td><td>20→30 步由 0 升到 0.4</td></tr>
+<tr><td>score-format gate / 最大梯度范数</td><td>0.55 / 1.0</td><td>0.55 / 1.0</td></tr></table></div>
+<p class="meta">推理开销（A.5，单张 H20）：V2 约 1.7 s/视频，V3（含 rubric 生成）约 2.0 s，增加约 18%；同一 query 的多个候选视频可复用同一份 rubric。</p>
+
+<h2 id="s6">六、评测</h2>
+<p>评测集：(1) EvalVerse 逐点测试集，16 维，指标 PLCC/SRCC（线性/秩相关）；(2) VGRB 成对偏好（视觉质量=训练见过的维度，文本对齐=没训过的维度）；(3) 消融；(4) 用作 Wan-2.2-A14B 的 GRPO 奖励。基线：VideoScore-v1.1、VideoScore2、UnifiedReward（及 Thinking 版）、VideoReward、VisionReward、Q-Scorer。基线直接用官方检查点，按 Table 12 把各自的原生分数映射到 EvalVerse 维度；只覆盖 10 个维度，不支持的记 “–”。</p>
+<h3 id="s6a">EvalVerse 逐点（Table 1）</h3>
+<p>下表只摘要 Avg.（10 个共同支持维度的宏平均）与几个强弱维度；完整 16 维数字见原文 Table 1。</p>
+<div class="tw"><table><tr><th>方法</th><th class="n">Avg. PLCC</th><th class="n">Avg. SRCC</th><th class="n">Logic PLCC</th><th class="n">Action PLCC</th></tr>
+<tr><td>VideoScore-v1.1</td><td class="n">-0.033</td><td class="n">0.132</td><td class="n">-0.245</td><td class="n">-0.038</td></tr>
+<tr><td>VideoScore2</td><td class="n">0.433</td><td class="n">0.427</td><td class="n">0.372</td><td class="n">0.390</td></tr>
+<tr><td>UnifiedReward</td><td class="n">0.334</td><td class="n">0.328</td><td class="n">0.465</td><td class="n">0.175</td></tr>
+<tr><td>VideoReward</td><td class="n">0.384</td><td class="n">0.399</td><td class="n">0.326</td><td class="n">0.326</td></tr>
+<tr><td>VisionReward</td><td class="n">0.408</td><td class="n">0.351</td><td class="n">0.399</td><td class="n">0.332</td></tr>
+<tr><td>Q-Scorer</td><td class="n">0.467</td><td class="n">0.354</td><td class="n">0.593</td><td class="n">0.182</td></tr>
+<tr><td>Raw-seed Rubric（零样本 + 种子 rubric）</td><td class="n">0.311</td><td class="n">0.275</td><td class="n">0.589</td><td class="n">0.144</td></tr>
+<tr><td>Raw-rubric（零样本 + 动态 rubric）</td><td class="n">0.379</td><td class="n">0.293</td><td class="n">0.583</td><td class="n">0.277</td></tr>
+<tr><td><b>RewardVerse（Joint）</b></td><td class="n"><b>0.554</b></td><td class="n"><b>0.446</b></td><td class="n"><b>0.750</b></td><td class="n"><b>0.566</b></td></tr></table></div>
+<p class="meta">原文 Table 1。原文称 Joint 在 16 维中的 14 维取得最高 PLCC。Avg. 列是各自「共同支持的 10 个维度」的宏平均；注意 Table 3 消融里「Full RGPO」是 16 维平均（PLCC 0.530 / SRCC 0.416），与此处 0.554 / 0.446 的口径不同。</p>
+<h3 id="s6b">VGRB 成对迁移（Table 2）</h3>
+<div class="tw"><table><tr><th rowspan="2">方法</th><th colspan="2">Text Alignment（未训练维度）</th><th colspan="2">Visual Quality（训练过的维度）</th></tr>
+<tr><th class="n">含平局</th><th class="n">不含平局</th><th class="n">含平局</th><th class="n">不含平局</th></tr>
+<tr><td>VideoScore-v1.1</td><td class="n">0.372</td><td class="n">0.503</td><td class="n">0.474</td><td class="n">0.477</td></tr>
+<tr><td>VideoScore2</td><td class="n">0.301</td><td class="n">0.497</td><td class="n">0.374</td><td class="n">0.630</td></tr>
+<tr><td>UnifiedReward</td><td class="n">0.303</td><td class="n">0.564</td><td class="n">0.412</td><td class="n">0.394</td></tr>
+<tr><td>UnifiedReward-Thinking</td><td class="n">0.428</td><td class="n">0.582</td><td class="n">–</td><td class="n">–</td></tr>
+<tr><td>VisionReward</td><td class="n">0.465</td><td class="n">0.611</td><td class="n">0.474</td><td class="n">0.590</td></tr>
+<tr><td><b>RewardVerse</b></td><td class="n"><b>0.471</b></td><td class="n"><b>0.623</b></td><td class="n"><b>0.545</b></td><td class="n"><b>0.660</b></td></tr>
+<tr><td>VideoReward（定义 VGRB 的训练集，作 oracle 上界）</td><td class="n">0.538</td><td class="n">0.722</td><td class="n">0.596</td><td class="n">0.756</td></tr></table></div>
+<p class="meta">原文 Table 2。只用 480 对训练，视觉质量上比最强非 oracle 基线 VisionReward 高 7.1 / 7.0 个百分点。VideoReward 的训练集即 VGRB 的来源，不能算公平对比。</p>
+<h3 id="s6c">消融（Table 3，16 维宏平均）</h3>
+<div class="tw"><table><tr><th>配置</th><th class="n">PLCC</th><th class="n">SRCC</th></tr>
+<tr><td><b>Full RGPO</b></td><td class="n">0.530</td><td class="n">0.416</td></tr>
+<tr><td>(a) 去掉 Stage-1 热身</td><td class="n">0.431</td><td class="n">0.355</td></tr>
+<tr><td>(b) 去掉 Stage-2 联合优化（静态 rubric）</td><td class="n">0.456</td><td class="n">0.364</td></tr>
+<tr><td>(c) 去掉分层 tips（平铺 rubric）</td><td class="n">0.497</td><td class="n">0.398</td></tr>
+<tr><td>(d) 无 rubric 零样本 soft-logits（V2-Raw）</td><td class="n">0.361</td><td class="n">0.234</td></tr>
+<tr><td>(e) 无 rubric 直接逐点训练同样 480 对（V2-Training）</td><td class="n">0.439</td><td class="n">0.351</td></tr></table></div>
+<p>要点：同样 480 对，无 rubric 直接训练只比零样本高一点（0.361→0.439），RGPO 到 0.530；热身贡献 -0.099，联合优化 -0.074。附录 A.1.7 还显示 RGPO 前后（同一动态 rubric 协议、n=240）：bias +0.610→+0.164，σ 0.457→1.332，PLCC/SRCC 0.240/0.222→0.505/0.458；对提问改写的归一化波动 0.206→0.085（Table 9、10）。成对 A/B 顺序互换翻转率：无 rubric 0.792，有种子 rubric 0.562（Table 8），所以作者弃用成对 A/B 协议做奖励。</p>
+<div class="card"><img src="fig/fig_hist.png" style="width:70%" alt="Gemini 分数分布"><p class="meta">Fig. 4：Gemini-3.1-Pro 在 1K 测试集上无 rubric（V1）与加 rubric（V4）的预测分布；rubric 提升相关性（PLCC 0.490→0.593，SRCC 0.480→0.564）但整体偏低估，σ 1.500→1.158（Table 5）。</p></div>
+<h3 id="s6d">下游 RL（Table 13）</h3>
+<p>用 RewardVerse 或 VideoReward 作奖励，对 Wan-2.2-A14B 做 GRPO（LoRA rank 64，rollout 组大小 G=16，仅优化 Visual Quality，评测用 VBench 提示集，17 帧 480×832）。</p>
+<div class="tw"><table><tr><th>指标</th><th class="n">Base</th><th class="n">VideoReward 奖励</th><th class="n">RewardVerse 奖励</th></tr>
+<tr><td>Imaging Quality</td><td class="n">0.640</td><td class="n">0.648</td><td class="n"><b>0.653</b></td></tr>
+<tr><td>Human Action</td><td class="n">0.900</td><td class="n">0.800</td><td class="n"><b>0.950</b></td></tr>
+<tr><td>Background Consistency</td><td class="n">0.919</td><td class="n">0.916</td><td class="n"><b>0.920</b></td></tr>
+<tr><td>Temporal Flickering</td><td class="n">0.943</td><td class="n">0.938</td><td class="n"><b>0.944</b></td></tr>
+<tr><td>Motion Smoothness</td><td class="n">0.966</td><td class="n">0.960</td><td class="n">0.966</td></tr>
+<tr><td>Subject Consistency</td><td class="n">0.898</td><td class="n">0.881</td><td class="n">0.894</td></tr>
+<tr><td>VBench-Quality (6D)</td><td class="n">0.808</td><td class="n">0.804</td><td class="n">0.809</td></tr>
+<tr><td>VBench-Text (3D)</td><td class="n">0.428</td><td class="n">0.392</td><td class="n">0.446</td></tr></table></div>
+<p class="meta">原文 Table 13。提升幅度很小（Imaging Quality +0.013），且只有一个生成模型、一次运行，没有方差；作者的结论「比 VideoReward 更不易 reward hacking」属于小样本观察。</p>
+
+<h2 id="s7">七、对修图 judge 的启发</h2>
+<h3 id="s7a">(1) 如何高效把人的判断经验蒸馏进模型（标注体系）</h3>
+<ul>
+<li><b>让 judge 先写「评分细则」，且只依据指令不看出图。</b>修图里等价于：先根据「用户指令 + 原图」生成这次该检查的点和权重（如「是否只改了指定区域」「肤色是否自然」），再对每一条打分。candidate 无关的好处：不会因为看到烂图而放宽标准，也可以一次生成、多个候选图共用。直接可用。</li>
+<li><b>用少量偏好对 + 强模型反推细则：</b>每类 30 对，让强模型「写细则 → 用细则重新判 → 判错再改」，只保留能还原人类偏好的 rubric。我们的标注经验（好图/坏图、人工分）可以按这个 propose-verify-revise 循环沉淀成每个编辑类型的种子 rubric，再去重压缩到 5 条。</li>
+<li><b>对齐「分差」而不是「绝对分」：</b>训练时让模型打出的好图-坏图分差去逼近人类分差，防止分数塌缩或膨胀；比单纯排序损失更适合当 RL 奖励。若我们的标注是成对偏好 + 强弱程度，可直接借用这个校准项。</li>
+<li><b>这篇没解决：</b>标注一致性与标注规则原文未给出；rubric 的质量只通过「能否分开好坏」间接评价，没有人工审 rubric；只有 5 条等权近似的结构，没有处理「一票否决」类硬错误（修图里的崩坏、改了不该改的区域），加权平均会掩盖。</li>
+</ul>
+<h3 id="s7b">(2) 能看细节的模型：同时看两张图、看清差别、对照要求判断</h3>
+<ul>
+<li><b>这篇反过来给了一个警示：</b>它放弃了 A/B 同时看两个视频，理由是位置偏差：互换顺序后判决翻转率 79.2%（有 rubric 仍 56.2%，Table 8）。对「同时看原图 + 出图」的修图 judge，这说明双图输入必须测顺序/位置敏感性；修图里原图和出图角色不同、不能随意互换，但「两张出图对比」时要做交换测试。</li>
+<li><b>soft-logits 取期望</b>：读 1-5 分的 token 概率期望，免解析、分数连续、不再「全打 4」。对我们现在的逐点判官（整数分容易打平）是低成本可试的改动；原文在整数文本输出上格式失败率 46.7%–53.3%（小样本 30 条，指小模型）。</li>
+<li><b>可借鉴的拆分：</b>把「对照要求判断」显式化为每条 tips 一个可观察的检查点（修图里如「边缘是否有伪影」「文字是否被改动」），让 judge 逐点打分，而不是看整体印象。</li>
+<li><b>这篇没解决：</b>全程是 7B 模型 + 视频整体，没有任何局部放大、差异图、逐区域对比；也没有验证「看清细微差别」的能力（视频长且帧采样 FPS=2、64 帧）。细节感知的上限被骨干卡住（作者自己承认）。</li>
+</ul>
+
+<h2 id="s8">八、局限</h2>
+<h3>原文自己承认的</h3>
+<ul>
+<li>骨干容量：只用 Qwen2.5-VL-7B，RGPO 只能让已有能力对齐人类，补不了骨干看不见的视觉/时序细节。</li>
+<li>主题级校准缺失：只校准聚合后的分差，每个主题的分没有直接监督，可能有偏或不一致，影响可解释性。</li>
+<li>规模有限：7B 奖励模型、每维仅 30 对、只有一个 14B 生成模型做下游 RL，是否随规模保持有待验证。</li>
+<li>与 CoT 打分是互补关系，未结合（留作未来工作）。</li>
+</ul>
+<h3>我看到的</h3>
+<ul>
+<li>没有标注协议、标注人数与一致性，也没有对人类上限（人-人相关）的参照，难判断 PLCC 0.55 离上限多远。</li>
+<li>主结果依赖「训练和测试同属 EvalVerse」，且 EvalVerse 与本文作者同属一个机构团队，存在口径便利性；基线是官方检查点用近似维度映射（Table 12），对基线可能偏不利。VGRB 视觉质量是「训练过的维度」。</li>
+<li>评测以相关系数为主，没给 test 上的成对准确率（EvalVerse 内）；VGRB 上仍明显低于 oracle（0.660 vs 0.756）。</li>
+<li>下游 RL 提升幅度小（Imaging Quality +0.013）、单次运行、无随机种子方差，reward hacking 结论证据偏弱。</li>
+<li>Stage-2 的 checkpoint 按验证集 PLCC 选（step 45），验证集规模原文未给出。</li>
+<li>代码/模型：项目页 https://github.com/2kxx/RewardVerse（原文附录给出）。</li>
+</ul>
+
+<h2 id="s9">附：关键原文摘录</h2>
+<details><summary>展开 9 条关键原文（章节 / 表号）</summary>
+<ol>
+<li>"requiring only 30 preference pairs per dimension to deliver state-of-the-art performance" ——§1</li>
+<li>"the generator takes only the query q as input without seeing the video y. This decoupling prevents the generator from producing biased, video-dependent rubrics" ——§4.1</li>
+<li>"we read the logits l_v of the five rating tokens v ∈ {1, . . . , 5} ... and take the expected value" ——§4.1，式 2</li>
+<li>"adding the rubric (V2 → V3) expands the scoring standard deviation by +82.6% (σ: 0.258 → 0.471) for Qwen2.5-VL-7B" ——§3.2</li>
+<li>"In V4, two-thirds of the comparison pairs still tie because natural-language outputs remain anchored to the model's high-band linguistic prior." ——§3.2</li>
+<li>"the scorer receives no direct policy-gradient update from R2 and is instead optimized by the margin calibration loss" ——§4.3 Asymmetric Optimization Signals</li>
+<li>"We train our method on Qwen2.5-VL-7B" ——§5.1；"We train RewardVerse on Qwen2.5-VL-7B using the 480 preference pairs ... 8 NVIDIA H20 GPUs" ——A.4.2</li>
+<li>"RewardVerse (Joint (Ours)) achieves the strongest overall performance across the 16 dimensions, with the highest PLCC in 14 dimensions ... Logic (PLCC of 0.750 vs. the next-best 0.593)" ——§5.2，Table 1</li>
+<li>"Removing Stage 1 (a) drops PLCC by 0.099 and SRCC by 0.061 ... Skipping Stage 2 (b) yields a 0.074 PLCC gap" ——§5.4，Table 3</li>
+<li>"Introducing the rubric reduces the flip rate by 23.0 percentage points (from 0.792 to 0.562)" ——A.1.6，Table 8</li>
+</ol></details>
+</div></div>
+
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

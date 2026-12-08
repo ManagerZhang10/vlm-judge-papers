@@ -1,0 +1,357 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>PreserveReward 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a>
+<a href="#s2">二、任务：判什么</a>
+<a href="#s3">三、输入输出样例</a>
+<a href="#s4">四、数据与标注</a>
+<a class="s" href="#s4a">12,231 条训练集</a><a class="s" href="#s4b">局部裁切怎么取</a><a class="s" href="#s4c">测试集</a>
+<a href="#s5">五、训练方法</a>
+<a class="s" href="#s5a">基座与超参</a><a class="s" href="#s5b">输入：两张图怎么喂</a><a class="s" href="#s5c">Score-MSE</a><a class="s" href="#s5d">双教师自蒸馏</a><a class="s" href="#s5e">教师校准</a><a class="s" href="#s5f">梯度路由</a>
+<a href="#s6">六、评测</a>
+<a class="s" href="#s6a">主表</a><a class="s" href="#s6b">消融</a><a class="s" href="#s6c">RL 下游</a><a class="s" href="#s6d">训练动态</a>
+<a href="#s7">七、对修图 judge 的启发</a>
+<a class="s" href="#s7a">双证据怎么取</a><a class="s" href="#s7b">两张图怎么喂</a><a class="s" href="#s7c">标注体系</a><a class="s" href="#s7d">没解决的</a>
+<a href="#s8">八、局限</a>
+<a href="#s9">附：原文摘录</a>
+</nav><div class="wrap">
+<header><h1>PreserveReward：专判「不该改的地方有没有被改」，用局部裁切 + 全图两个老师自蒸馏出一个只看两张图的打分器</h1>
+<div class="sub meta">PreserveReward: Reliable Consistency Reward Modeling for Image Editing via Dual-Teacher On-Policy Self-Distillation · <a href="https://arxiv.org/abs/2611.34446">arXiv 2611.34446</a> · 2026-11 · 会议：原文未给出</div></header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl"><ul class="b">
+<li><b>判什么：</b>只判「非编辑内容的一致性」——给定指令、原图、编辑图，先写一段一致性理由，再给 0–25 的整数分（越高越保持得好）。不判指令有没有做到，也不判美观。</li>
+<li><b>怎么训：</b>基座 Qwen3.5-9B / Qwen3.8-27B，用 12,231 条样本、一个 epoch。主损失是 Score-MSE（按分数分布加权的回归）；另加两个「特权老师」做在线自蒸馏：局部老师只看原图/编辑图的<b>匹配裁切对</b>，联合老师看<b>裁切 + 全图</b>。老师的分数分布先用最小 KL 投影校准到人工参考分的误差预算内，再按梯度方向是否与主损失一致，每个 batch 只选一个老师（都冲突就跳过蒸馏）。<b>推理时没有裁切，只要指令 + 两张全图。</b></li>
+<li><b>最该记住：</b>两两偏好准确率上，27B 在 EditReward-Bench 一致性子集 84.70、EditReward-Compass 84.60、EBench-18K 80.73，三个都超过表中所有开源模型、开源奖励模型和 GPT-6.1-Sol（82.70 / 79.74 / 77.94）；9B 版 80.60 / 78.93 / 76.61，在 Compass 和 EBench-18K 上略低于部分闭源或大模型。消融显示：只用 Score-MSE 67.30，加双教师+校准+路由到 80.60。作为 RL 奖励，27B 版把 Qwen-Image-2.1 的 KRIS-Bench 一致性总分从 3.67 提到 4.07。</li>
+</ul></div></section>
+
+<section id="s2"><h2>二、任务：这个 judge 判什么</h2>
+<p><b>大白话：</b>编辑模型常常「顺手」把不该动的东西改了：杯子上的雕花变了、桌垫的位置挪了。这个 judge 就是专门抓这类问题的——拿原图和编辑图对照，告诉你「没被要求改的部分保住了多少」。</p>
+<ul>
+<li><b>输入：</b>编辑指令 u、原图 I_src、编辑图 I_edit（学生模型只看这三样）。</li>
+<li><b>输出：</b>先生成推理轨迹 r（thinking），再从离散分数空间 S = {0, …, 25} 里给出一个一致性分。</li>
+<li><b>维度：</b>只有一个——non-edited subject consistency。原文把一致性拆成两类证据：(A) 局部细节不一致（雕花、纹理、身份线索），(B) 全局空间不一致（物体数量、空间关系、场景布局）。</li>
+</ul>
+<div class="card"><img src="fig/fig1.jpg" style="width:100%" alt="Fig1"><p class="meta">原文 Figure 1：指令「把酒保换成一个抱大束花的人」。(A) 局部细节：杯子上的雕花变了；(B) 全局空间：物体从「在吧台垫上」变成「在吧台垫前面」。</p></div>
+<p class="meta">原文 Task Formulation：assess how faithfully the edited image preserves the source content that should remain unchanged。关键难点是同一个像素变化，是「指令要求的」还是「不该有的」，要结合指令和全局判断。</p></section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>论文没有给出一条完整的「输入图 + 输出理由全文」，只有两处可用：框架图 Figure 2 里的输出示意，和 Figure 5 的 RL 后对比。下面如实列出。</p>
+<div class="card"><h4>样例 A：框架图里的输出（Figure 2 左上、右上）</h4><img src="fig/fig2.jpg" style="width:100%" alt="Fig2">
+<p><b>Instruction：</b>Remove the flower vase from the table while keeping the rest of the scene unchanged.<br>指令：把桌上的花瓶拿掉，场景其他部分保持不变。</p>
+<p><b>输出（图中示意，理由被截断）：</b><br><code>&lt;thinking&gt; The flower vase has been removed as instructed. However, the teacup's… &lt;thinking&gt;</code><br><code>&lt;score&gt; 13 &lt;score&gt;</code><br>中文：花瓶已按指令移除，但茶杯的……（后文原图未展开）；分数 13（满分 25）。图中红框是学生没有看到、只给老师的局部区域：左边茶杯的花纹（Local Appearance Inconsistency），右边蛋糕与书的相对位置（Global Spatial Inconsistency）。</p></div>
+<div class="card"><h4>样例 B：RL 之后谁更保持原样（Figure 5）</h4><img src="fig/fig5.jpg" style="width:100%" alt="Fig5">
+<p><b>Instruction：</b>Move the lower coffee cup to the immediate left of another nearby coffee cup.<br>指令：把下面的咖啡杯移到旁边另一只咖啡杯的紧左侧。</p>
+<p>图下三格是用不同奖励模型做 RL 后的编辑器出图，标注的 Rubric 分：EditScore-7B 3/5，RationalRewards-8B 2/5，PreserveReward-9B 5/5。原文只说 PreserveReward 更好地保持了非编辑内容，没有给出这个 Rubric 分是谁打的、理由是什么（原文未给出）。</p></div></section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<h3 id="s4a">12,231 条训练集</h3>
+<ul>
+<li><b>来源：</b>EditScore（10,000 条）+ EditHF-1M（2,231 条），共 <b>12,231</b> 条。原文：We construct our training data from EditScore [13] and EditHF-1M [35]。</li>
+<li><b>标签 y：</b>「reference preservation target / reference preservation scores」，范围对应 0–25 分。这些参考分是怎么标的、谁标的、有没有一致性数字，原文未给出；本文只说它们来自上述两个数据集。</li>
+<li><b>原文没有自己做人工标注。</b>新增的只有下面这一步：给每条样本自动找出「该盯的区域」并裁切。</li>
+</ul>
+<h3 id="s4b">局部裁切（特权证据）怎么取</h3>
+<ol>
+<li>用 <b>Qwen3.8-27B</b> 在图上 ground「与一致性相关的目标」（consistency-relevant targets），并据此抠出匹配裁切对（matched crops）。</li>
+<li>用 <b>Qwen3.5-397B</b> 评估 grounding 质量，过滤定位不准的样本。</li>
+<li>形式：G_i = {(C_src_m, C_edit_m)}，m = 1…M_i，每一对是编辑前后同一块对应区域。每张图取几个裁切（M_i）、裁切尺寸、过滤比例，原文均未给出。</li>
+</ol>
+<p class="meta">注意：训练集规模 12,231 是过滤后的最终数字，过滤前多少、丢了多少原文未给出。</p>
+<h3 id="s4c">测试集</h3>
+<div class="tw"><table><thead><tr><th>测试集</th><th>用法</th><th>备注</th></tr></thead><tbody>
+<tr><td>EditReward-Bench 一致性子集（Object / Appearance / Scene / Advanced）</td><td>两两准确率</td><td>引自 EditScore [13]；规模原文未给出</td></tr>
+<tr><td>EditReward-Compass 一致性子集（General / Dynamic / Multi-image / Complex）</td><td>两两准确率，OOD</td><td>引自 [2]；规模原文未给出</td></tr>
+<tr><td>EBench-18K high-level test set</td><td>两两准确率，OOD</td><td>只取「同一原图、同一指令」的编辑，用人工保持分两两比较构造偏好对</td></tr>
+<tr><td>GEdit-Bench v1 / v2、KRIS-Bench</td><td>下游：RL 前后对比</td><td>见第六节</td></tr></tbody></table></div>
+<p>两两准确率定义：用人工保持分构造参考偏好对；预测偏好的那张分更高算对；参考为平局时，预测分差绝对值 < 1e-5 算对。</p></section>
+
+<section id="s5"><h2>五、训练方法</h2>
+<h3 id="s5a">基座与超参</h3>
+<div class="tw"><table><thead><tr><th>项</th><th>原文</th></tr></thead><tbody>
+<tr><td>基座</td><td>Qwen3.5-9B、Qwen3.8-27B（得到 PreserveReward-9B / -27B）</td></tr>
+<tr><td>框架 / 轮数</td><td>veRL，训练 1 个 epoch</td></tr>
+<tr><td>优化器</td><td>AdamW，lr 2e-6，warm-up 10 步</td></tr>
+<tr><td>batch</td><td>global batch 96 prompts，每个 prompt 采 1 条回复</td></tr>
+<tr><td>蒸馏相关</td><td>distillation loss weight 0.25（即 λ_dist）；teacher EMA decay 0.95；score 校准误差预算 b = 0.01</td></tr>
+<tr><td>未给出</td><td>top-K 取多少、α 数值、是否全参数 / LoRA、训练总步数、硬件</td></tr>
+<tr><td>下游 RL</td><td>Qwen-Image-2.1，Flow-Factory 里的 GRPO，rank-64 LoRA，lr 3e-4，每条指令采 16 个候选编辑</td></tr></tbody></table></div>
+<p>老师是谁：原文公式里老师用 θ̄ 参数，并给了 EMA decay 0.95，即老师 = 学生的 EMA 副本，同一个模型只是<b>输入不同</b>（所以叫 self-distillation）。</p>
+
+<h3 id="s5b">输入：两张图怎么喂</h3>
+<p>这是本文最值得抄的设计：同一个模型，三种输入，只有学生那一种会在推理时用到。</p>
+<div class="tw"><table><thead><tr><th>角色</th><th>输入（公式）</th><th>看到什么</th><th>负责什么</th></tr></thead><tbody>
+<tr><td>学生</td><td>x = (u, I_src, I_edit)</td><td>指令 + 原图 + 编辑图（整图）</td><td>推理时唯一的输入；训练时 rollout 出推理轨迹 r 和分数</td></tr>
+<tr><td>局部老师 T_G</td><td>x_G = (u, G)</td><td>指令 + 只有匹配裁切对，没有整图</td><td>识别身份、表面纹理、局部属性这类细微改变</td></tr>
+<tr><td>联合老师 T_F</td><td>x_F = (u, I_src, I_edit, G)</td><td>指令 + 整图对 + 裁切对</td><td>判断物体数量、空间关系、场景布局，以及局部改动是否符合编辑意图</td></tr></tbody></table></div>
+<p><b>关键：</b>老师不自己生成回答，而是<b>给学生生成的同一条轨迹逐 token 评分</b>——「如果我看到的是裁切/整图+裁切，我会怎么续写这条理由」，再让学生向老师的分布靠拢。原文：Both teachers then evaluate the same trajectory under their respective visual conditions, rather than generating independent responses。因此「多看细节」的好处被转成了学生整图推理时的能力。</p>
+<p class="meta">原文没有说两张图在 prompt 里是并排拼接还是作为两个独立图像 token 序列，也没给出 prompt 模板（原文未给出）。</p>
+<div class="card"><img src="fig/fig2.jpg" style="width:100%" alt="Fig2"><p class="meta">原文 Figure 2：整体框架。上半是学生 rollout；左下是校准和路由；右下是局部老师与联合老师各自的特权输入。</p></div>
+
+<h3 id="s5c">主损失：Score-MSE</h3>
+<p>先把每个候选分数 s 的整句答案后缀概率归一化成分布，再做期望平方误差（不是对期望分数做 MSE）：</p>
+<pre>p(s | x, r) = P(a_s | x, r) / Σ_k P(a_k | x, r),   s ∈ {0..25}
+L_score = (1/B) Σ_i Σ_s p(s | x_i, r_i) · ((s - y_i) / 25)^2</pre>
+<p>原文理由：这样惩罚的是整个分数分布上的误差，而不是只惩罚均值，直接监督数值一致性。</p>
+
+<h3 id="s5d">双教师在线自蒸馏（过程监督）</h3>
+<pre>L_proc^j = 平均_i 平均_t  JSD( P_S(i,t) || P_j(i,t) ),  j ∈ {G, F}</pre>
+<p>t 遍历推理位置（不含最后的分数 token）；为省算力，分布只取学生 top-K token 加一个「剩余概率」桶，两个老师共享同一个支撑集。</p>
+
+<h3 id="s5e">教师分数校准：最小 KL 投影</h3>
+<p>老师多看了细节，但分数不一定准，直接蒸馏会把偏差传给学生。做法：把老师的分数分布 q 投影成离它最近、但期望平方误差不超过预算 b 的分布：</p>
+<pre>q* = argmin_q KL(q || q_teacher)   s.t.  E_q[((s - y)/25)^2] ≤ b      (b = 0.01)
+解：q*(s) ∝ q_teacher(s) · exp(-λ · d(s)),  d(s) = ((s - y)/25)^2
+老师本来就满足约束则 λ = 0，否则对 λ 做一维搜索</pre>
+<p>校准后的分布作为软标签：L_scoreKD^j = ω_j · mean_i m_i^j · JSD(p_θ || sg(q*))，m 标记校准是否有效。每个老师的总蒸馏损失 L_dist^j = L_proc^j + α · L_scoreKD^j。</p>
+
+<h3 id="s5f">梯度路由：每个 batch 只听一个老师</h3>
+<pre>g_s = ∇θ L_score;   g_j = ∇θ L_dist^j
+R_j = λ_dist · ⟨g_s, g_j⟩          （内积；为正 = 与主损失同向，为负 = 冲突）
+j* = 空,                      若 R_G < 0 且 R_F < 0（本 batch 不蒸馏）
+     argmax_j R_j,            否则（平局选局部老师）
+L_total = L_score + λ_dist · Σ_j 1[j = j*] · L_dist^j</pre>
+<p>Score-MSE 始终保留，每步最多一个老师参与。原文强调用内积而非余弦，因为内积同时考虑方向和幅度。</p></section>
+
+<section id="s6"><h2>六、评测</h2>
+<h3 id="s6a">主表：两两准确率（原文 Table 1，节选）</h3>
+<p>下表只摘代表行；各列 Avg 是原文给的平均。完整含 8 个开源 VLM、4 个闭源模型、5 个开源奖励模型。</p>
+<div class="tw"><table><thead><tr><th>模型</th><th>EditReward-Bench Avg</th><th>Compass Avg</th><th>EBench-18K</th></tr></thead><tbody>
+<tr><td>Qwen3.5-9B（9B 的基座）</td><td class="n">39.80</td><td class="n">39.22</td><td class="n">56.70</td></tr>
+<tr><td>Qwen3.8-27B（27B 的基座）</td><td class="n">59.80</td><td class="n">58.02</td><td class="n">70.40</td></tr>
+<tr><td>Kimi-K3</td><td class="n">76.90</td><td class="n">75.69</td><td class="n">78.05</td></tr>
+<tr><td>GLM-5.3-Flash</td><td class="n">75.80</td><td class="n">77.31</td><td class="n">78.46</td></tr>
+<tr><td>Gemini-3.1-Pro</td><td class="n">73.30</td><td class="n">73.58</td><td class="n">66.97</td></tr>
+<tr><td>GPT-6-Sol</td><td class="n">79.00</td><td class="n">81.52</td><td class="n">77.50</td></tr>
+<tr><td>GPT-6.1-Sol</td><td class="n">82.70</td><td class="n">79.74</td><td class="n">77.94</td></tr>
+<tr><td>EditScore-7B</td><td class="n">59.10</td><td class="n">53.16</td><td class="n">64.37</td></tr>
+<tr><td>EditScore-72B</td><td class="n">58.60</td><td class="n">58.18</td><td class="n">64.16</td></tr>
+<tr><td>FIRM-8B</td><td class="n">53.70</td><td class="n">52.13</td><td class="n">57.67</td></tr>
+<tr><td>RationalRewards-8B-Edit</td><td class="n">65.40</td><td class="n">61.10</td><td class="n">59.58</td></tr>
+<tr><td>UnifiedReward-2.0-9B</td><td class="n">59.00</td><td class="n">54.45</td><td class="n">66.76</td></tr>
+<tr><td><b>PreserveReward-9B</b></td><td class="n"><b>80.60</b>（+40.80）</td><td class="n"><b>78.93</b>（+39.71）</td><td class="n"><b>76.61</b>（+19.91）</td></tr>
+<tr><td><b>PreserveReward-27B</b></td><td class="n"><b>84.70</b>（+24.90）</td><td class="n"><b>84.60</b>（+26.58）</td><td class="n"><b>80.73</b>（+10.33）</td></tr></tbody></table></div>
+<p class="meta">括号为相对各自基座的提升。EditReward-Bench 另有 Object / Appearance / Scene / Advanced 四列，27B 为 82.90 / 84.90 / 82.60 / 86.90；Compass 四列 General / Dynamic / Multi-image / Complex 27B 为 82.72 / 90.00 / 84.85 / 84.85。</p>
+<ul>
+<li>27B 在三个平均数上都排第一；基线里只有 GPT-6.1-Sol 在 EditReward-Bench 上接近（82.70）。</li>
+<li>9B 并非全面第一：Compass 上低于 GPT-6-Sol（81.52）和 GPT-6.1-Sol（79.74），EBench-18K 上低于 GLM-5.3-Flash（78.46）、Kimi-K3（78.05）和两个 GPT。它的结论是「超过所有开源奖励模型」，与原文一致。</li>
+<li>已有奖励模型（EditScore、FIRM、UnifiedReward）在一致性上并不强，多数还不如它们的同级通用 VLM 或只略强。原文的解释：它们偏全局语义，漏掉细节。</li>
+<li>Compass 的 Multi-image 与 Complex 列样本很少（分数以 1/33 为步长：72.73、69.69 等），单列数字波动大，不宜过度解读（我的观察）。</li>
+</ul>
+
+<h3 id="s6b">消融（原文 Table 3，EditReward-Bench 两两准确率）</h3>
+<div class="tw"><table><thead><tr><th>变体</th><th>Obj.</th><th>App.</th><th>Scene</th><th>Adv.</th><th>Avg.</th></tr></thead><tbody>
+<tr><td>Base（Qwen3.5-9B）</td><td class="n">37.70</td><td class="n">41.80</td><td class="n">37.20</td><td class="n">40.90</td><td class="n">39.80</td></tr>
+<tr><td>Score-MSE only</td><td class="n">54.30</td><td class="n">75.90</td><td class="n">64.80</td><td class="n">69.70</td><td class="n">67.30</td></tr>
+<tr><td>Local Teacher only</td><td class="n">64.00</td><td class="n">72.50</td><td class="n">78.20</td><td class="n">75.70</td><td class="n">72.40</td></tr>
+<tr><td>Joint Teacher only</td><td class="n">64.90</td><td class="n">78.50</td><td class="n">75.00</td><td class="n">74.40</td><td class="n">73.50</td></tr>
+<tr><td>w/o Dist. Calibration</td><td class="n">64.00</td><td class="n">75.00</td><td class="n">79.80</td><td class="n">78.30</td><td class="n">74.20</td></tr>
+<tr><td>w/o Gradient Routing</td><td class="n">67.10</td><td class="n">78.40</td><td class="n">79.30</td><td class="n">78.20</td><td class="n">75.90</td></tr>
+<tr><td><b>PreserveReward-9B</b></td><td class="n">78.30</td><td class="n">81.40</td><td class="n">79.50</td><td class="n">82.00</td><td class="n"><b>80.60</b></td></tr></tbody></table></div>
+<ul>
+<li>从 Score-MSE only 到全模型，+13.3：任一老师 +5.1 / +6.2，两个老师去掉校准 74.20，去掉路由 75.90，各自再补 +4.7 / +6.4（按 80.60 反推）。</li>
+<li>局部老师在 Scene、Advanced 强，联合老师在 Appearance 强（原文），互补。</li>
+<li>Object 一列受益最大：54.30 → 78.30。</li>
+</ul>
+
+<h3 id="s6c">下游：用它的分数做 RL 奖励（原文 Table 2，节选）</h3>
+<p>被训对象 Qwen-Image-2.1，GRPO。评测时用 GPT-6.1-Sol 对比原图与出图：GEdit v1/v2 用 VIEScore 衍生的 over-editing 分（0–10，越高越少多改），KRIS-Bench 用单图一致性分（1–5）。</p>
+<div class="tw"><table><thead><tr><th>奖励模型</th><th>GEdit v1 Overall</th><th>GEdit v2 Overall</th><th>KRIS Overall</th></tr></thead><tbody>
+<tr><td>Base（未做 RL）</td><td class="n">8.86</td><td class="n">8.83</td><td class="n">3.67</td></tr>
+<tr><td>EditScore-7B</td><td class="n">8.93</td><td class="n">8.92</td><td class="n">3.62</td></tr>
+<tr><td>EditScore-72B</td><td class="n">8.73</td><td class="n">8.70</td><td class="n">3.28</td></tr>
+<tr><td>FIRM-8B</td><td class="n">8.75</td><td class="n">8.61</td><td class="n">3.41</td></tr>
+<tr><td>RationalRewards-8B-Edit</td><td class="n">8.47</td><td class="n">8.29</td><td class="n">3.33</td></tr>
+<tr><td>UnifiedReward-2.0-9B</td><td class="n">8.57</td><td class="n">8.21</td><td class="n">3.85</td></tr>
+<tr><td>PreserveReward-9B</td><td class="n">8.95</td><td class="n">8.94</td><td class="n">3.86</td></tr>
+<tr><td><b>PreserveReward-27B</b></td><td class="n"><b>8.99</b></td><td class="n"><b>9.02</b></td><td class="n"><b>4.07</b></td></tr></tbody></table></div>
+<ul>
+<li>多数对比奖励模型做 RL 之后，一致性分反而<b>低于 Base</b>（如 EditScore-72B、RationalRewards 在三个基准上都低于 Base）——说明奖励不准会把编辑器带偏。</li>
+<li>GEdit 上的绝对提升很小（v1 8.86 → 8.99，v2 8.83 → 9.02），KRIS 提升较大（3.67 → 4.07，四个子类全涨）。</li>
+<li>文字里提到的「human editing、subject replacement 明显提升」在 Table 2 的列里对不上（表里只有 Subject Removal / Character Reference 等），原文未给出对应数字。</li>
+<li>这里的指标本身由 GPT-6.1-Sol 判，也存在评委偏好的可能（我的观察）。</li>
+</ul>
+
+<h3 id="s6d">训练动态（Figure 3 / Figure 4）</h3>
+<div class="grid2">
+<div class="card"><img src="fig/fig3.jpg" style="width:100%" alt="Fig3"><p class="meta">Figure 3：校准前后的期望评分误差。校准后两个老师都压在预算 0.01 以下；触发校准的比例随训练下降；校准分布与原老师分布的 KL 随训练上升。</p></div>
+<div class="card"><img src="fig/fig4.jpg" style="width:100%" alt="Fig4"><p class="meta">Figure 4：(A) 局部外观变化（把侏儒改成紫色时其他细节变化）选局部老师；全局空间变化（去掉眼镜时杂志堆变化）选联合老师。(B)(C) 两个老师的梯度与 Score-MSE 梯度的余弦与内积随训练起伏，正负交替。</p></div></div>
+<p class="meta">Figure 3 里校准触发率在训练前期很高，原文未给出具体数值。</p></section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<p>这篇对「只判不该改的地方」几乎一对一对口：任务相同，输入也是原图 + 编辑图 + 指令。以下按两个痛点写，但重点放在<b>怎么取双证据、怎么喂两张图</b>。</p>
+
+<h3 id="s7a">1. 双证据（局部 + 全局）怎么取，直接能抄的流程</h3>
+<ul>
+<li><b>局部证据 = 匹配裁切对，而非随机裁切。</b>流程：让一个强 VLM（原文用 Qwen3.8-27B）先指出「与一致性相关的目标」（该保持的主体/物件），在原图和编辑图上各抠对应区域，得到 (C_src, C_edit) 成对。对修图来说，这相当于把「该保持的主体」框出来：人脸、手、首饰、文字、logo、边缘物体。</li>
+<li><b>定位质量要过滤。</b>原文用一个更大模型（Qwen3.5-397B）评 grounding 质量，丢掉定位错的。修图里裁切框错位会直接生成错误的「特权证据」，必须有这道关。</li>
+<li><b>全局证据是另一类问题，不是裁切的放大版。</b>全局看的是物体数量、空间关系、场景布局（样例：物体从「在垫上」变「在垫前」）。这类错误裁切根本看不出来，要看整图对。所以联合老师 = 整图 + 裁切，局部老师 = 只裁切。</li>
+<li><b>两类老师各有擅长：</b>局部老师 Scene / Advanced 更强，联合老师 Appearance 更强（Table 3），两者都留效果最好；只用任一老师 72.4 / 73.5，全加路由才 80.6。</li>
+<li><b>证据只在训练用，推理不付费。</b>推理仍然只喂指令 + 两张整图，不需要先跑 grounding、不需要多次调用。对修图线上打分的延迟很友好。</li>
+</ul>
+
+<h3 id="s7b">2. 两张图怎么喂，才能让模型「看清差别」</h3>
+<ul>
+<li>学生的输入就是 (指令, 原图, 编辑图) 三件套，没有差异图、没有 mask。细节能力靠老师的特权输入「蒸」进来，而不是靠改输入。可以和「给判官加 diff 图」的做法并排比较：一个靠推理时加信息，一个靠训练时加信息。</li>
+<li>老师给<b>学生自己生成的轨迹</b>打分（on-policy），不是另写一份标准答案让学生背。好处是学生出了什么推理、老师就纠正什么，不会出现「老师的理由学生写不出来」的分布不匹配。修图 judge 里如果有「带 diff 图的强版」，可以当老师，用整图的弱版当学生。</li>
+<li>输出是「理由 + 0–25 整数分」，训练用分布上的 Score-MSE，比只学一个标量或只做二分类给出更细的信号，也方便后面当 RL 奖励（Table 2 里已经验证）。</li>
+</ul>
+
+<h3 id="s7c">3. 如何高效蒸馏人的判断（标注体系）</h3>
+<ul>
+<li><b>只需要一份「保持得有多好」的数值参考分，不需要成对偏好。</b>12,231 条就能把 9B 基座从 39.80 拉到 80.60（Table 1/3）。可以对比「大规模偏好对」的路线，数据成本低得多。但这份参考分原文没讲怎么标，不能直接说明标注成本。</li>
+<li><b>别把老师当真值：</b>老师多看了细节也会偏。用「最小 KL 投影到参考分误差预算」把老师分布拉回人给的分上，既保留老师的形状又限制了偏差。去掉校准掉 6.4 个点（Table 3），说明这步有实质贡献。</li>
+<li><b>蒸馏和监督会打架，要有开关：</b>每个 batch 看两者梯度内积，冲突就跳过蒸馏。这套机制可以直接移植到任何「人工分 + 模型辅助信号」的训练里。</li>
+<li><b>评估构造：</b>两两准确率只用「同一原图、同一指令」的编辑配对，平局用数值容差。可以直接作为修图 judge 的回归集构造方式。</li>
+</ul>
+
+<h3 id="s7d">这篇没解决的问题</h3>
+<ul>
+<li><b>参考分来源不透明：</b>0–25 的标注规则、一致性、标注员数量都没给。用于修图时仍要自建「该保持什么、改多少算坏」的标准。</li>
+<li><b>只判一致性：</b>没有指令遵循维度。把「该改的有没有改」和「不该改的有没有改」合起来判，还要另一个判官或另一套训练。</li>
+<li><b>没有区分「人像身份」「小幅合理联动」这类修图里最关键的子类：</b>它的分类是局部/全局，不是修图的场景（人脸、皮肤、背景）。</li>
+<li><b>下游指标的评委是 GPT-6.1-Sol，</b>且 GEdit 提升幅度小；是否真的更保持原样，仍需人看图。</li>
+<li><b>没给代码/裁切数量/prompt 模板：</b>复现需要自己补。</li>
+</ul></section>
+
+<section id="s8"><h2>八、局限</h2>
+<h3>原文自己承认的</h3>
+<p>原文没有单独的 Limitations 章节（正文到结论共 9 页，未见局限小节）。引言里谈到的是现有方法的不足，而不是本方法的局限。</p>
+<h3>我看到的</h3>
+<ul>
+<li>参考分的来源、标注规则、规模（除训练总数外）原文未给出；EditReward-Bench / Compass 的样本数也未给出，无法判断小列的置信度。</li>
+<li>局部证据依赖 grounding 模型：框错、漏检会让局部老师学到错误信号；原文只说过滤，没有给过滤率和失败案例。</li>
+<li>只在一致性上验证；9B 在两个 OOD 集上不及部分闭源/大模型。</li>
+<li>下游 RL 只有一个策略模型（Qwen-Image-2.1）和一种 RL 设置；GEdit 上提升小；评测指标由 GPT-6.1-Sol 给出。</li>
+<li>多个基线（EditScore 等）做 RL 后低于 Base，这一点与奖励模型本身以外的因素（超参、reward 尺度）混在一起，原文没做控制。</li>
+<li>公式里的若干超参（top-K、α、ω_j、M_i）未给出。</li>
+</ul></section>
+
+<section id="s9"><h2>附：关键原文摘录</h2>
+<details><summary>展开 8 条</summary>
+<ul>
+<li>「PreserveReward uses additional local visual evidence only during training and requires only the editing instruction and full image pair at inference.」——Introduction</li>
+<li>「The local teacher uses matched crops to identify subtle visual changes, while the joint teacher combines local details with global context.」——Abstract</li>
+<li>「Both teachers then evaluate the same trajectory under their respective visual conditions, rather than generating independent responses.」——§3.2</li>
+<li>「We initialize the reward models from Qwen3.5-9B and Qwen3.8-27B and train them for one epoch using veRL. We use AdamW with a learning rate of 2e-6, 10 warm-up steps, and a global batch of 96 prompts ... distillation loss weight to 0.25, the teacher EMA decay to 0.95, and the score calibration error budget to 0.01.」——§4.1</li>
+<li>「The final set contains 12,231 samples: 10,000 from EditScore and 2,231 from EditHF-1M.」——§4.1</li>
+<li>「We employ Qwen3.8-27B to ground consistency-relevant targets and extract matched crops ... Qwen3.5-397B assesses grounding quality to filter inaccurate localization.」——§4.1</li>
+<li>「When both teachers yield conflicting gradients, distillation is disabled for the current batch.」——§3.4</li>
+<li>「PreserveReward-27B achieves the highest average pairwise accuracy across all three benchmarks, reaching 84.70% on EditReward-Bench, 84.60% on EditReward-Compass, and 80.73% on EBench-18K.」——§4.2（Table 1）</li>
+<li>「PreserveReward-27B improves the overall KRIS-Bench score from 3.67 to 4.07」——§4.2（Table 2）</li>
+</ul></details></section>
+</div></div>
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

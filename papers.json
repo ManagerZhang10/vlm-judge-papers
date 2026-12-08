@@ -7,9 +7,10 @@
   "cites": 2311,
   "cites_date": "2026-12-08",
   "stage": "阶段一 2023：偏好打分器与零样本 GPT 裁判",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": ""
+  "dir": "papers/2023-04_ImageReward",
+  "venue": "NeurIPS 2023"
  },
  {
   "id": "2306.09341",
@@ -19,9 +20,10 @@
   "cites": 1255,
   "cites_date": "2026-12-08",
   "stage": "阶段一 2023：偏好打分器与零样本 GPT 裁判",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": ""
+  "dir": "papers/2023-06_HPSv2",
+  "venue": "预印本"
  },
  {
   "id": "2310.01596",
@@ -31,9 +33,10 @@
   "cites": 98,
   "cites_date": "2026-12-08",
   "stage": "阶段一 2023：偏好打分器与零样本 GPT 裁判",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": ""
+  "dir": "papers/2023-10_ImagenHub",
+  "venue": "ICLR 2024"
  },
  {
   "id": "2312.14867",
@@ -45,7 +48,8 @@
   "stage": "阶段一 2023：偏好打分器与零样本 GPT 裁判",
   "status": "page",
   "must_read": true,
-  "dir": "papers/2023-12_VIEScore"
+  "dir": "papers/2023-12_VIEScore",
+  "venue": "ACL 2024"
  },
  {
   "id": "2312.10240",
@@ -57,7 +61,8 @@
   "stage": "阶段一 2023：偏好打分器与零样本 GPT 裁判",
   "status": "page",
   "must_read": true,
-  "dir": "papers/2023-12_RichHF-18K"
+  "dir": "papers/2023-12_RichHF-18K",
+  "venue": "CVPR 2024"
  },
  {
   "id": "2412.21059",
@@ -69,7 +74,8 @@
   "stage": "阶段二 2024：拆成多维检查问题",
   "status": "page",
   "must_read": true,
-  "dir": "papers/2024-12_VisionReward"
+  "dir": "papers/2024-12_VisionReward",
+  "venue": "AAAI 2026"
  },
  {
   "id": "2501.13918",
@@ -81,7 +87,8 @@
   "stage": "阶段三 2025：大规模偏好训专用 VLM 奖励模型 + 思维链/RL",
   "status": "page",
   "must_read": false,
-  "dir": "papers/2025-01_VideoAlign"
+  "dir": "papers/2025-01_VideoAlign",
+  "venue": "NeurIPS 2025"
  },
  {
   "id": "2502.06812",
@@ -91,9 +98,10 @@
   "cites": 4,
   "cites_date": "2026-12-08",
   "stage": "阶段三 2025：大规模偏好训专用 VLM 奖励模型 + 思维链/RL",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": ""
+  "dir": "papers/2025-02_HALO",
+  "venue": "预印本"
  },
  {
   "id": "2505.03318",
@@ -105,7 +113,8 @@
   "stage": "阶段三 2025：大规模偏好训专用 VLM 奖励模型 + 思维链/RL",
   "status": "page",
   "must_read": true,
-  "dir": "papers/2025-05_UnifiedReward-Think"
+  "dir": "papers/2025-05_UnifiedReward-Think",
+  "venue": "NeurIPS 2025"
  },
  {
   "id": "2508.20751",
@@ -117,7 +126,8 @@
   "stage": "阶段三 2025：大规模偏好训专用 VLM 奖励模型 + 思维链/RL",
   "status": "todo",
   "must_read": false,
-  "dir": ""
+  "dir": "",
+  "venue": "预印本"
  },
  {
   "id": "2509.23909",
@@ -129,7 +139,8 @@
   "stage": "阶段三 2025：大规模偏好训专用 VLM 奖励模型 + 思维链/RL",
   "status": "todo",
   "must_read": false,
-  "dir": ""
+  "dir": "",
+  "venue": "ICLR 2026"
  },
  {
   "id": "2509.26346",
@@ -141,7 +152,8 @@
   "stage": "阶段三 2025：大规模偏好训专用 VLM 奖励模型 + 思维链/RL",
   "status": "page",
   "must_read": true,
-  "dir": "papers/2025-09_EditReward"
+  "dir": "papers/2025-09_EditReward",
+  "venue": "ICLR 2026"
  },
  {
   "id": "2602.13028",
@@ -151,9 +163,10 @@
   "cites": 14,
   "cites_date": "2026-12-08",
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": ""
+  "dir": "papers/2026-02_Fine-Grained-MLLM-Edit-Judges",
+  "venue": "预印本"
  },
  {
   "id": "2603.14916",
@@ -165,7 +178,8 @@
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
   "status": "todo",
   "must_read": false,
-  "dir": ""
+  "dir": "",
+  "venue": "预印本"
  },
  {
   "id": "2605.07477",
@@ -177,7 +191,8 @@
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
   "status": "todo",
   "must_read": false,
-  "dir": ""
+  "dir": "",
+  "venue": "NeurIPS 2026"
  },
  {
   "id": "2605.08354",
@@ -187,9 +202,10 @@
   "cites": 9,
   "cites_date": "2026-12-08",
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": ""
+  "dir": "papers/2026-05_Auto-Rubric-as-Reward",
+  "venue": "NeurIPS 2026"
  },
  {
   "id": "2605.18984",
@@ -201,7 +217,8 @@
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
   "status": "todo",
   "must_read": false,
-  "dir": ""
+  "dir": "",
+  "venue": "预印本"
  },
  {
   "id": "2608.26956",
@@ -213,7 +230,8 @@
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
   "status": "todo",
   "must_read": false,
-  "dir": ""
+  "dir": "",
+  "venue": "EMNLP 2026"
  },
  {
   "id": "2609.22947",
@@ -223,9 +241,10 @@
   "cites": 3,
   "cites_date": "2026-12-08",
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": ""
+  "dir": "papers/2026-09_RewardVerse",
+  "venue": "预印本"
  },
  {
   "id": "2610.01670",
@@ -237,7 +256,8 @@
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
   "status": "todo",
   "must_read": false,
-  "dir": ""
+  "dir": "",
+  "venue": "预印本"
  },
  {
   "id": "2610.26740",
@@ -247,9 +267,10 @@
   "cites": 0,
   "cites_date": "2026-12-08",
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": ""
+  "dir": "papers/2026-10_CheckDistill",
+  "venue": "预印本"
  },
  {
   "id": "2611.34446",
@@ -259,8 +280,9 @@
   "cites": 0,
   "cites_date": "2026-12-08",
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": ""
+  "dir": "papers/2026-11_PreserveReward",
+  "venue": "预印本"
  }
 ]

@@ -1,0 +1,11 @@
+{
+ "id": "2602.13028",
+ "short": "Fine-Grained MLLM Edit Judges",
+ "title": "Human-Aligned MLLM Judges for Fine-Grained Image Editing Evaluation: A Benchmark, Framework, and Analysis",
+ "pub": "2026-02",
+ "venue": "原文未给出",
+ "task": "修图 judge:输入原图+编辑图+指令,逐项给 12 个细粒度因子(图像保持3/编辑质量6/指令忠实3)1-7 分及理由;无训练,提示词式 MLLM-as-a-Judge",
+ "base_model": "GPT-5-mini(默认),对照 Gemini-2.5-pro;无微调",
+ "benchmarks": "自建 100 条(HumanEdit 抽样 + gpt-image-1 出图,25 人每图 5 人评 13 项);对比人评与 10 余种传统指标",
+ "key_result": "总体均分 Judge 6.236 vs 人 5.652(偏宽松);逐样本 Pearson 0.249、Spearman 0.206;指令类因子相关最高(Alignment 0.459);GPT-5-mini 比 Gemini-2.5-pro 更接近人类"
+}

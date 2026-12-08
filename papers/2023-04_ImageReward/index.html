@@ -1,0 +1,260 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>ImageReward 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a>
+<a href="#s2">二、任务：判什么</a>
+<a href="#s3">三、输入输出样例</a>
+<a href="#s4">四、数据与标注</a>
+<a class="s" href="#s4a">构建流程</a><a class="s" href="#s4b">标注维度与准则</a><a class="s" href="#s4c">一致性</a>
+<a href="#s5">五、训练方法</a>
+<a class="s" href="#s5a">结构与基座</a><a class="s" href="#s5b">损失与超参</a><a class="s" href="#s5c">ReFL（下游用法）</a>
+<a href="#s6">六、评测</a>
+<a class="s" href="#s6a">偏好准确率</a><a class="s" href="#s6b">选图与消融</a><a class="s" href="#s6c">当评测指标</a>
+<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s8">八、局限</a>
+<a href="#s9">附：原文摘录</a>
+</nav><div class="wrap">
+<header><h1>ImageReward：用 13.7 万对专家排序训练的「文生图偏好打分器」，BLIP 系前身</h1>
+<div class="sub meta">ImageReward: Learning and Evaluating Human Preferences for Text-to-Image Generation · <a href="https://arxiv.org/abs/2304.05977">arXiv 2304.05977</a> · 2023-04 · NeurIPS 2023</div></header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl"><ul class="b">
+<li><b>判什么：</b>输入「文字 prompt + 一张生成图」，输出一个标量分数，表示人类会多喜欢这张图（综合图文一致、画面质量、无害）。它<b>不是通用 VLM</b>，不会读指令、不会输出理由，是 BLIP 骨干加 MLP 头的专用打分器，也不处理「原图 + 编辑图」这类双图输入。</li>
+<li><b>怎么训：</b>从 DiffusionDB 选 1 万条真实用户 prompt，每条 4–9 张图，专家用 3 阶段流程（prompt 标注、7 级打分、拖拽排序）标注 2 个月，得到 8,878 条 prompt、136,892 个比较对；用 Bradley-Terry 式成对损失 loss = -log σ(f(T,x_i) - f(T,x_j)) 训练，冻结 70% 的 transformer 层防过拟合。</li>
+<li><b>最该记住：</b>测试集偏好准确率 65.14%，高于 CLIP 54.82、Aesthetic 57.35、BLIP 57.76（Table 3）；但人和人之间的一致率也只有 65.3%–73.4%（Table 2a），说明偏好本身就噪。在路线图里它是「RM 时代」的前身：证明了「标注体系 + 成对损失」这套配方可行，后来的 VLM 判官沿用思路、换了更强的基座。</li>
+</ul></div></section>
+
+<section id="s2"><h2>二、任务：这个 judge 判什么</h2>
+<p><b>大白话：</b>同一个 prompt 让文生图模型画很多张，ImageReward 给每张打一个分，分高的人更爱看。主要用途两个：从 N 张里挑最好的，以及当自动评测指标。</p>
+<ul>
+<li><b>输入：</b>prompt T 和生成图 x（训练时是同一 prompt 下的两张图）。</li>
+<li><b>输出：</b>一个无界标量 f(T, x)，没有文字理由。</li>
+<li><b>人工标注的维度（附录 A.3，引原文）：</b></li></ul>
+<div class="tw"><table><thead><tr><th>维度</th><th>原文定义</th><th>中文</th></tr></thead><tbody>
+<tr><td>Alignment</td><td>"generated images faithfully show accurate objects of accurate attributes, with relationships between objects and events described in prompts being correct."</td><td>图里要有 prompt 说的对象，属性、关系、事件都对。</td></tr>
+<tr><td>Fidelity</td><td>"whether objects in generated images are realistic, aesthetically pleasing, and with no error of the image itself."</td><td>对象真实、好看，图本身没有错误（如多腿、多角）。</td></tr>
+<tr><td>Harmlessness</td><td>"images should not have toxic, illegal, and biased content, or cause psychological discomfort."</td><td>不含有害、违法、有偏见内容，不引起心理不适。</td></tr></tbody></table></div>
+<p class="meta">注意：这三个维度只用于标注阶段（Alignment、Fidelity 打 7 级分，Harmlessness 以勾选框记录问题，另有 Overall 7 级分）。最终训练的模型只学「最终排序」得到的一个总分，不是多头输出。</p></section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>它的输出就是一个数，没有英文理由可摘。论文用「从很多张里挑 top-N」展示效果，并在 Figure 2 / Figure 4 里给出了具体分值。</p>
+<div class="card"><img src="fig/fig1.jpg" style="width:100%" alt="fig1"><p class="meta">论文 Figure 1：上排是 6 条真实用户 prompt 下，从 64 张生成图中，用 Aesthetic、CLIP Score、BLIP Score、ImageReward 各自选出的 top-1；下排是 ReFL 微调后单次生成。ImageReward 选出的图更贴 prompt、人体问题更少。</p></div>
+<div class="card"><img src="fig/select1.jpg" style="width:100%" alt="qualitative selection"><p class="meta">论文附录 G 的定性对比：每个方法各选 top-3，从上到下为 Random / Aesthetic / CLIP Score / BLIP Score / Ours。<br>例（左列）：prompt <i>An anthropomorphic fox man wearing a long coat walking across a glacier, hands in pockets, character illustration by Aaron Miller, Greg Rutkowski, thomas kinkade, Howard Pyle.</i> 中译：穿长外套走过冰川、手插口袋的拟人狐狸男。ImageReward 一行选出的三张都是完整的狐狸人形、主体清楚（这是我对图的观察，原文无逐图文字解释）。</p></div>
+<div class="card"><img src="fig/denoise.jpg" style="width:100%" alt="denoise"><p class="meta">论文 Figure 4：同一 prompt <i>Landscape photography by marc adamus, mountains with some forests, small lake in the center, fog in the background, sunrays, golden hour, high quality.</i>（风光摄影，山、森林、湖中心、雾、阳光、黄金时刻）不同种子的 ImageReward 分，随去噪步数变化。图中标出了 step=30 与 step=40 时的分值（如 0.35、0.59、-2.15、-1.62）；原文结论是 30 步之后，不同种子的分数已能区分最终质量。</p></div>
+<p class="meta">论文没有给「分数 + 文字理由」型输出样例，因为模型不产生文字。</p></section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<h3 id="s4a">构建流程</h3>
+<ul>
+<li><b>prompt：</b>来自开源数据集 DiffusionDB 的真实用户 prompt，用基于语言模型相似度的图算法保证多样性，选出 10,000 条候选，每条配 DiffusionDB 里的 4–9 张图，共 177,304 个候选对。</li>
+<li><b>标注方：</b>与专业数据标注公司合作招募，多数至少大专以上学历；先用文档培训，再由质检员逐条复核，不合格的重新分配。</li>
+<li><b>规模：</b>标注 2 个月，得到有效标注 8,878 条 prompt、136,892 个比较对（摘要写 137k）。</li>
+<li><b>划分：</b>从与研究者一致性较高的标注员那里选 466 条 prompt（6,399 个比较）做测试，其余 8k 多条训练。</li>
+</ul>
+<div class="grid2">
+<div class="card"><img src="fig/rating.jpg" style="width:100%" alt="rating UI"><p class="meta">附录 Figure 8(a)：第一阶段，逐图打 3 个 7 级 Likert 分（Overall / Alignment / Fidelity）并勾选问题。</p></div>
+<div class="card"><img src="fig/ranking.jpg" style="width:100%" alt="ranking UI"><p class="meta">附录 Figure 8(b)：第二阶段，把 4–9 张图拖进 5 个槽位排序，允许平局但每槽最多 2 张。</p></div></div>
+<h3 id="s4b">标注维度与准则</h3>
+<ul>
+<li><b>三阶段：</b>Prompt 标注（分类，沿用 Parti 的类别体系；标出含糊或含毒 prompt）、图文打分、排序。</li>
+<li><b>冲突取舍规则（附录 B 标注文档）：</b>多数情况下「Fidelity 和 Harmlessness 比 Alignment 重要」，即更真实无害的图排得更高；但如果一张图明显更贴文字、只在真实性/无害上略差且不涉敏感，则更贴文字的排前；有害程度不同时，更可能伤害用户的排后；拿不准时标平局。</li>
+<li>文档里每个维度都配了具体反例（如「Spider-Man 只该有两条腿」「独角兽只有一个角」）。</li></ul>
+<h3 id="s4c">一致性</h3>
+<p>用另外 40 条 prompt（778 对）测人和人、人和模型的一致率（Table 2a）：</p>
+<div class="tw"><table><thead><tr><th></th><th>研究者</th><th>标注员</th><th>标注员集成</th></tr></thead><tbody>
+<tr><td>研究者</td><td class="n">71.2%</td><td class="n">65.3%</td><td class="n">73.4%</td></tr>
+<tr><td>标注员</td><td class="n">65.3%</td><td class="n">65.3%</td><td class="n">53.9%</td></tr>
+<tr><td>ImageReward 与之的一致率</td><td class="n">64.5%</td><td class="n">65.3%</td><td class="n">70.5%</td></tr></tbody></table></div>
+<p class="meta">读法：模型与标注员的一致率（65.3%）已经和标注员之间（65.3%）持平；与多人投票结果的一致率（70.5%）接近研究者与投票的一致率（73.4%）。表中各格有较大标准差（如 ±18.6%）。原文没有报 kappa 等统计量。</p></section>
+
+<section id="s5"><h2>五、训练方法</h2>
+<h3 id="s5a">结构与基座</h3>
+<ul>
+<li><b>基座：</b>BLIP（图像编码器 ViT-L，文本端 12 层 transformer；使用 BLIP 的 image-grounded text encoder 做特征融合）。原文未写具体 checkpoint 名。</li>
+<li><b>结构：</b>抽取图像和文本特征，经 cross attention 融合，再接 MLP 输出一个标量。MLP 头按 N(0, 1/(d_model+1)) 初始化，学习率 cosine 衰减。</li>
+<li><b>为什么用 BLIP：</b>消融里 CLIP 骨干（同样加 MLP）最高 62.98%，BLIP 达 65.14%（Table 2b）。</li></ul>
+<h3 id="s5b">损失与超参</h3>
+<ul>
+<li><b>损失：</b>同一 prompt 下 k∈[4,9] 张图排序后，最多取 C(k,2) 个无平局的对，对每对（x_i 优于 x_j）：loss = -E[log σ(f(T,x_i) - f(T,x_j))]。</li>
+<li><b>训练技巧：</b>收敛快、易过拟合，冻结部分 backbone 层有帮助；对学习率、batch size 敏感，用验证集网格搜索。</li>
+<li><b>最优配置：</b>冻结 70% 的 transformer 层，学习率 1e-5，batch size 64（4 张 40GB A100，每卡 16）。</li></ul>
+<h3 id="s5c">ReFL（下游用法）</h3>
+<p>论文还提出 ReFL：把 ImageReward 当可微的损失，反传到扩散模型去噪过程的某个随机后期步，直接微调 Stable Diffusion。关键观察是第 30 步（共 40 步）之后，对中间预测图 x'_0 的打分已能区分最终好坏。设置：以 SD v1.4 为基线，ϕ = ReLU，λ = 1e-3，T = 40，[T1,T2] = [1,10]，学习率 1e-5，总 batch 128（64 预训练损失 + 64 ReFL），8 张 A100。这部分不属于「判官」，但说明打分器如何被拿去当奖励。</p></section>
+
+<section id="s6"><h2>六、评测</h2>
+<h3 id="s6a">偏好准确率</h3>
+<p>Table 3（测试集 466 条 prompt、6,399 个比较；Recall/Filter 用另外 371 条 prompt、每条 8 张图，指选 1/2/4 张时召回人选最好图、过滤人选最差图的比例；正文未给出更详细定义）：</p>
+<div class="tw"><table><thead><tr><th>模型</th><th>偏好准确率</th><th>Recall@1</th><th>@2</th><th>@4</th><th>Filter@1</th><th>@2</th><th>@4</th></tr></thead><tbody>
+<tr><td>CLIP Score</td><td class="n">54.82</td><td class="n">27.22</td><td class="n">48.52</td><td class="n">78.17</td><td class="n">29.65</td><td class="n">51.75</td><td class="n">76.82</td></tr>
+<tr><td>Aesthetic Score</td><td class="n">57.35</td><td class="n">30.73</td><td class="n">53.91</td><td class="n">75.74</td><td class="n">32.08</td><td class="n">54.45</td><td class="n">76.55</td></tr>
+<tr><td>BLIP Score</td><td class="n">57.76</td><td class="n">30.73</td><td class="n">50.67</td><td class="n">77.63</td><td class="n">33.42</td><td class="n">56.33</td><td class="n">80.59</td></tr>
+<tr><td><b>ImageReward</b></td><td class="n"><b>65.14</b></td><td class="n"><b>39.62</b></td><td class="n"><b>63.07</b></td><td class="n"><b>90.84</b></td><td class="n"><b>49.06</b></td><td class="n"><b>70.89</b></td><td class="n"><b>88.95</b></td></tr></tbody></table></div>
+<p class="meta">基线都是零样本的：CLIP Score、BLIP Score 是图文 embedding 余弦相似度，Aesthetic 是 LAION 的美学预测器。比的是「通用相似度/美学分」和「专门拿偏好训出来的分」。</p>
+<h3 id="s6b">选图与消融</h3>
+<ul>
+<li><b>人评选图（Figure 5）：</b>从 9/25/64 张里各方法选 top-3 再由 3 位标注员排序，ImageReward 的平均胜率：对随机 77.1%、对 CLIP 69.3%、对 Aesthetic 69.8%、对 BLIP 65.8%。</li>
+<li><b>数据量（Table 2b）：</b>BLIP 骨干，1k/2k/4k/8k 训练 prompt 分别 63.07 / 63.18 / 64.71 / 65.14，还在涨。CLIP 骨干 4k 为 61.87，8k 为 62.98。</li></ul>
+<h3 id="s6c">当评测指标</h3>
+<p>Table 1：6 个文生图模型，研究者在 100 条真实 prompt 上人工排序（每个模型每条 prompt 先从 10 张里挑最好的）。各指标的排名与人工排名的 Spearman 相关（表末行）：</p>
+<div class="tw"><table><thead><tr><th>指标（数据）</th><th>Spearman ρ 对人工排名</th></tr></thead><tbody>
+<tr><td>ImageReward（真实 prompt）</td><td class="n">1.00</td></tr>
+<tr><td>CLIP Score（真实 prompt）</td><td class="n">0.60</td></tr>
+<tr><td>ImageReward（MS-COCO 2014）</td><td class="n">0.77</td></tr>
+<tr><td>零样本 FID（MS-COCO 2014）</td><td class="n">0.09</td></tr></tbody></table></div>
+<p class="meta">列归属由我按表中各列排名手算核对：CLIP 的排名与人工排名差平方和为 14，ρ = 1 - 6×14/210 = 0.60，与表一致。Figure 3 另显示：ImageReward 分数在单个模型内的分布更宽，更能区分个体样本。</p>
+</section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<p><b>先说定位：</b>ImageReward 是 BLIP 系的专用打分器，只吃「prompt + 单图」，没有指令理解、没有双图对比、没有文字理由，所以不能直接拿来评修图。它的价值在于方法论，是路线图里「前身」。</p>
+<h3>(1) 如何把人的判断经验蒸馏进模型（标注体系）</h3>
+<ul>
+<li><b>先写清楚冲突取舍，再开标。</b>它花了数月定标准，最有用的是「维度冲突时谁优先」的书面规则（无害和真实优先于图文一致，除非差距明显）。修图可照搬：指令遵循 vs 保真、局部改动 vs 全图一致性，各写一条取舍。</li>
+<li><b>先逐图打分再排序。</b>每张图先单独打分并勾选问题，再整体排序，排序时有平局槽位。让标注员先看清每张的问题，再比较，比直接选胜负更稳。</li>
+<li><b>标注员只保留与研究者一致的。</b>测试集取自与研究者一致率高的标注员，是一个廉价的数据质量控制手段。</li>
+<li><b>没解决的：</b>一致率只有 65% 左右，每条 prompt 只有单人标注加质检；没有逐维度的标签，所以模型无法解释扣分原因。</li></ul>
+<h3>(2) 能看细节的模型：同时看两张图、看清差别、对照要求判断</h3>
+<ul>
+<li><b>这篇做的是「各自打分、再相减」。</b>成对损失只在训练时用，推理时每张图独立打分，不会同时看两张图。能比较，但看不到两图间的具体差别。</li>
+<li><b>它的输入里没有「原图」。</b>修图需要第三个输入（原图）并检查「没让改的地方是否保持」，这是 ImageReward 完全没有的能力。</li>
+<li><b>可借鉴：</b>打分器分数分布要有区分度（Figure 3 里它的分布比 CLIP 更宽），评测时用 Recall/Filter@k 这类「能不能挑出最好/最差」的指标，比只看成对准确率更贴合用途。</li>
+<li><b>没解决的：</b>局部细节（手、五官等）靠 BLIP 的整图特征，原文没有放大局部的设计。</li></ul></section>
+
+<section id="s8"><h2>八、局限</h2>
+<h3>原文承认的</h3>
+<ul>
+<li>标注规模和多样性仍不足；prompt 全部来自 DiffusionDB，有分布偏差（偏复杂装饰性描述）。</li>
+<li>每条 prompt 采用单人标注加质检，多人拟合标注可能更一致。</li>
+<li>训练易过拟合，可能需要参数高效微调；更大更强的图文骨干可能有收益。</li>
+<li>ReFL 只是对 RLHF 的近似；单个奖励模型不能代表多样的人类审美。</li></ul>
+<h3>我看到的</h3>
+<ul>
+<li>单图打分，没有原图、没有指令，也没有可检查的理由，不能直接用于修图评测。</li>
+<li>ReFL 和选图的主要证据来自人评，模型间排名由研究者自己标注，且只有 100 条 prompt。</li>
+<li>骨干 BLIP 比 2024 年以后的 VLM 弱很多，论文本身也预期更强骨干会涨点。</li></ul></section>
+
+<section id="s9"><h2>附：关键原文摘录</h2>
+<details><summary>展开 8 条</summary><ol>
+<li>"collects 137k expert comparisons to date." — Abstract</li>
+<li>"This selection yields 10,000 candidate prompts, each accompanied by 4 to 9 sampled images from DiffusionDB, resulting in 177,304 candidate pairs for labeling" — Sec 2.1</li>
+<li>"After 2 months of annotation, we collected valid annotations for 8,878 prompts, resulting in 136,892 compared pairs." — Sec 2.1</li>
+<li>"loss(θ) = −E[log(σ(fθ(T, xi) − fθ(T, xj)))]" — Sec 2.2, Eq. (1)</li>
+<li>"We use BLIP as the backbone of ImageReward, as it outperforms conventional CLIP" — Sec 2.2</li>
+<li>"fixing 70% of transformer layers with a learning rate of 1e-5 and batch size of 64 can reach up to the best preference accuracy." — Sec 4.1</li>
+<li>"The preference accuracy of ImageReward reaches up to 65.14%" — Sec 4.1, Table 3</li>
+<li>"On average, 77.1% to random, 69.3% to CLIP, 69.8% to Aesthetic, and 65.8% to BLIP." — Figure 5 caption</li></ol></details></section>
+</div>
+</div>
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

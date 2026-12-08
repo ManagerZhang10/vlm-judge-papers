@@ -14,7 +14,7 @@ def row(p):
     star = "★ " if p.get("must_read") else ""
     return (f'<tr><td class="n">{e(p["pub"])}</td><td>{star}{name}<div class="dim">{e(p["title"])}</div></td>'
             f'<td>{e(m.get("task",""))}</td><td>{e(m.get("base_model",""))}</td><td>{e(m.get("benchmarks",""))}</td>'
-            f'<td>{e(m.get("key_result",""))}</td><td class="n">{e(str(p.get("cites","?")))}</td>'
+            f'<td>{e(m.get("key_result",""))}</td><td>{e(p.get("venue",""))}</td><td class="n">{e(str(p.get("cites","?")))}</td>'
             f'<td><a href="https://arxiv.org/abs/{p["id"]}">{p["id"]}</a></td><td>{STAT.get(p.get("status","todo"),"")}</td></tr>')
 
 stages = []
@@ -28,7 +28,7 @@ for k, (title, ps) in enumerate(groups):
     if not ps: continue
     sid = f"s{k}"; num = cn[len(secs)]
     toc.append(f'<a href="#{sid}">{num}、{e(title)}</a>')
-    secs.append(f'<section id="{sid}"><h2>{num}、{e(title)}</h2><div class="tw"><table><thead><tr><th>首发</th><th>论文</th><th>任务</th><th>基座</th><th>评测集</th><th>核心结果</th><th>引用</th><th>arXiv</th><th>状态</th></tr></thead><tbody>'
+    secs.append(f'<section id="{sid}"><h2>{num}、{e(title)}</h2><div class="tw"><table><thead><tr><th>首发</th><th>论文</th><th>任务</th><th>基座</th><th>评测集</th><th>核心结果</th><th>会议</th><th>会议</th><th>引用</th><th>arXiv</th><th>状态</th></tr></thead><tbody>'
                 + "".join(row(p) for p in ps) + "</tbody></table></div></section>")
 n_page = sum(1 for p in papers if p.get("status") in ("page", "read")); n_read = sum(1 for p in papers if p.get("status") == "read")
 out = f'''<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>VLM as a Judge 论文精读索引</title>

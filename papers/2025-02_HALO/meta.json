@@ -1,0 +1,11 @@
+{
+ "id": "2502.06812",
+ "short": "HALO",
+ "title": "Harness Local Rewards for Global Benefits: Effective Text-to-Video Generation Alignment with Patch-level Reward Models",
+ "pub": "2025-02",
+ "venue": "原文标注 Preprint（under review）",
+ "task": "文生视频的 3×3 patch 级局部奖励 + 视频级整体奖励，用 Gran-DPO 对齐生成模型",
+ "base_model": "patch RM：VideoScore-v1.1（Mantis-Idefics2-8B）经 GPT-4o 蒸馏继续训练；生成模型 CogVideoX-2B / T2V-Turbo-v1/v2",
+ "benchmarks": "VBench（5 维）、VideoScore-v1.1；patch RM 人工 360 patch Spearman",
+ "key_result": "T2V-Turbo-v2 VBench Avg. 63.45→68.49；patch RM 与人工 Spearman 0.3684"
+}

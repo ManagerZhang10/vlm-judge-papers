@@ -1,0 +1,11 @@
+{
+ "id": "2605.08354",
+ "short": "Auto-Rubric as Reward (ARR)",
+ "title": "Auto-Rubric as Reward: From Implicit Preferences to Explicit Multimodal Generative Criteria",
+ "pub": "2026-05",
+ "venue": "NeurIPS 2026",
+ "task": "VLM 两两偏好判官 + 自动生成的 rubric 清单，并把判官选择转成二值奖励（RPO）训练生成模型",
+ "base_model": "判官不训练：Qwen3-VL-8B / GPT-5 / Gemini 3.1 Pro；被训生成模型 FLUX.1-dev、Qwen-Image-Edit-2509（LoRA）",
+ "benchmarks": "HPDv3, MM-RewardBench2, EditReward-Bench, GenEval, DPG-Bench, TIIF, UniGenBench++, GEdit-Bench, ImgEdit",
+ "key_result": "加 rubric 后判官准确率提升 1.7–6.3 点（Gemini 3.1 Pro + ARR 的 EditReward-Bench 63.27）；GenEval 0.66→0.80；GEdit-Bench 7.54→7.85"
+}

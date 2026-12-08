@@ -1,0 +1,11 @@
+{
+ "id": "2610.26740",
+ "short": "CheckDistill",
+ "title": "CheckDistill: Adaptive Checklist Distillation for Efficient Distributional Reward Modeling in Image Editing",
+ "pub": "2026-10",
+ "venue": "原文未给出",
+ "task": "指令图像编辑的逐点奖励模型（IF/AP/CP/PQ 四维 0–9 分），实例自适应清单蒸馏进直接打分的学生",
+ "base_model": "Qwen3.5-9B（另有 Qwen3.5-4B、Qwen3-VL-8B-Instruct）；标注老师 Gemini-3.0-Flash",
+ "benchmarks": "MMRB2, MER-Bench, EditReward-Bench；下游 ImgEdit-Bench, REDEdit-Bench, GEdit-EN",
+ "key_result": "9B 版 72.30 / 56.67 / 82.90，输出 token 约为推理版 1/70；DiffusionNFT 使 Qwen-Image-Edit ImgEdit 4.29→4.46"
+}

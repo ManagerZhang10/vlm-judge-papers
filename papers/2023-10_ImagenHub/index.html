@@ -1,0 +1,320 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>ImagenHub 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body>
+<div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a>
+<a href="#s2">二、任务：判什么</a>
+<a href="#s3">三、输入输出样例</a>
+<a href="#s4">四、数据与标注</a>
+<a href="#s5">五、人评协议与自动指标对比</a>
+<a class="s" href="#s5a">SC / PQ 打分规则</a>
+<a class="s" href="#s5b">标注一致性</a>
+<a class="s" href="#s5c">自动指标与人的相关性</a>
+<a class="s" href="#s5d">协议设计的消融</a>
+<a href="#s6">六、评测结果</a>
+<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s8">八、局限</a>
+<a href="#s9">附：关键原文摘录</a>
+</nav>
+<div class="wrap">
+<header>
+<h1>ImagenHub：把条件图像生成/编辑的评测“标准化”，用统一的 SC/PQ 人评协议给约 30 个模型打分</h1>
+<div class="sub">ImagenHub: Standardizing the Evaluation of Conditional Image Generation Models · arXiv <a href="https://arxiv.org/abs/2310.01596">2310.01596</a> · 首发 2023-10（本页依据 v4，2024-03） · 会议：ICLR 2024</div>
+</header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl"><ul class="b">
+<li><b>它是什么：</b>不是 judge 模型，而是一套评测基准 + 人评协议：7 个任务（含文本引导编辑、掩码引导编辑），统一数据集、统一推理库，再由人按「语义一致性 SC」「感知质量 PQ」两项打 {0, 0.5, 1}，总分 O = sqrt(SC × PQ)。</li>
+<li><b>标注怎么保证可靠：</b>一张「清单式」打分表（SC 取各条件的最小值；PQ 看主体是否可辨认 + 伪影 + 不自然感）、每个模型 3 位评分员、Prolific 招募并用 10–20 个明显样例做质检；报告 Fleiss kappa 和 Krippendorff alpha，76% 的模型 alpha 高于 0.4。</li>
+<li><b>最该记住：</b>LPIPS / DINO / CLIP-I / DreamSim / CLIP 等自动指标和人评相关性基本在 0.2 以下；图像编辑两个任务里几乎是 0（掩码引导编辑 -0.03 到 -0.05，文本引导编辑 0.04 到 0.08）。编辑评测不能靠这些指标替代人，这正是后来用 VLM 当裁判的动机。</li>
+</ul></div></section>
+
+<section id="s2"><h2>二、任务：这个评测判什么</h2>
+<p><b>大白话：</b>给每个模型的每张输出图，让人回答两个问题——「有没有照要求做」「图看着对不对劲」，各打 0 / 0.5 / 1。</p>
+<p>输入：任务的全部条件 X = [c1, c2, …]（文本、源图、掩码、主体图、控制图等，1–3 个）和一张输出图 y；输出：SC、PQ 两个 {0, 0.5, 1} 分，以及 O = sqrt(SC × PQ)（原文排版为 √SC × PQ）。7 个任务：文本引导生成、掩码引导编辑、文本引导编辑、主体驱动生成、主体驱动编辑、多概念组合、控制引导生成。本页重点是两个编辑任务：</p>
+<ul class="b">
+<li><b>文本引导编辑：</b>y = f(p, Isrc)，没有掩码，模型要自己找编辑区域。</li>
+<li><b>掩码引导编辑：</b>y = f(p, Imask, Isrc)，只改掩码内区域。</li>
+</ul>
+<p>两项维度的原文定义（附录 A.2）：</p>
+<div class="tw"><table><thead><tr><th>维度</th><th>原文定义</th><th>中文</th></tr></thead><tbody>
+<tr><td>SC</td><td>It measures the level that the generated image is coherent in terms of the condition provided.</td><td>生成图与所给条件的一致程度。</td></tr>
+<tr><td>PQ</td><td>It measures the level at which the generated image is visually convincing and gives off a natural sense.</td><td>图像是否令人信服、给人自然的观感。</td></tr></tbody></table></div></section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>下面是原文 Figure 7（附录 A.3）里文本引导编辑的两个人评样例：每行是源图、两个模型的输出 A/B，和指令。人给出 [SC, PQ]。</p>
+<figure><img src="fig/Text-guided_IE.jpg" alt="Figure 7" style="max-width:900px"><figcaption>Figure 7：文本引导编辑的评分样例（上：Have the cow wear a hat.；下：What if the man had a hat?）。</figcaption></figure>
+<div class="tw"><table><thead><tr><th>输出</th><th>[SC, PQ]</th><th>原文理由</th><th>译文</th></tr></thead><tbody>
+<tr><td>上行 A</td><td class="n">[0, 0]</td><td>SC=0: The image does not follow the instruction at all. PR=0: Heavy distortion on the cow's facial features.</td><td>完全没执行指令；牛的脸严重畸变。</td></tr>
+<tr><td>上行 B</td><td class="n">[1, 1]</td><td>SC=1: The hat gives a nice specular reflection. PR=1: It looks real.</td><td>帽子有不错的高光；看起来真实。</td></tr>
+<tr><td>下行 A</td><td class="n">[0.5, 0.5]</td><td>SC=0.5: The hat exists but does not suit well. PR=0.5: The important object look distorted.</td><td>有帽子但不合适；主体有些变形。</td></tr>
+<tr><td>下行 B</td><td class="n">[0, 0]</td><td>SC=0: The background completely changed. PR=0: The whole image look distorted.</td><td>背景完全变了（所以 SC 直接 0，即便有帽子）；整图变形。</td></tr></tbody></table></div>
+<p>掩码引导编辑的样例（Figure 6）里同样有「SC=1 但 PQ=0.5：编辑区域与上下文融合不好」「SC=0.5：物体像马但不好；PQ=0：整图不自然」之类的分数组合。</p>
+<figure><img src="fig/Mask-guided_IE.jpg" alt="Figure 6" style="max-width:900px"><figcaption>Figure 6：掩码引导编辑的评分样例（turn the frisbee into a soccer ball；Make the zebra a regular horse）。</figcaption></figure>
+<p class="fine">这是评测协议，不输出模型理由；上表是人评员的示例评语，由论文作者撰写。</p></section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<p><b>大白话：</b>先把 7 个任务的测试输入统一固定下来，再把约 30 个开源/闭源模型用默认参数跑一遍，最后交给人打分。</p>
+<div class="tw"><table><thead><tr><th>任务（Table 2）</th><th>数据来源</th><th class="n">每模型条数</th></tr></thead><tbody>
+<tr><td>文本引导生成</td><td>DrawBench、DiffusionDB、ABC-6K</td><td class="n">197</td></tr>
+<tr><td>掩码引导编辑</td><td>MagicBrush</td><td class="n">179</td></tr>
+<tr><td>文本引导编辑</td><td>MagicBrush</td><td class="n">179</td></tr>
+<tr><td>主体驱动生成</td><td>SuTI</td><td class="n">150</td></tr>
+<tr><td>多概念组合</td><td>CustomDiffusion</td><td class="n">102</td></tr>
+<tr><td>主体驱动编辑</td><td>DreamEditBench</td><td class="n">154</td></tr>
+<tr><td>控制引导生成</td><td>HuggingFace 社区</td><td class="n">150</td></tr></tbody></table></div>
+<ul class="b">
+<li><b>编辑任务的指令对齐：</b>有的模型吃指令（InstructPix2Pix），有的吃全局描述（DiffEdit），作者手工写了等价的两种 prompt 保证可比。推理时关闭 negative prompt 和一切 prompt 技巧。</li>
+<li><b>谁标：</b>在 Prolific 招募评分员（母语/主要语言须为英语），论文作者团队的研究员也参与打分（原文 Section 5）。人工评分总条数原文本篇未汇总（后续工作 VIEScore 统计为 14403）。</li>
+<li><b>怎么标：</b>评分员在网页上看详细说明和样例，对每张图填 [SC, PQ]，提交 tsv。每位评分员要一口气评完一整套（约 150–200 张），目的是让他充分理解规则，也便于对整套做一致性分析。每个模型 3 位评分员。</li>
+<li><b>质检：</b>每个任务选 10–20 个“评分很明显”的样本，作者自己先标，作为参照；表现差的评分员被拒（A.6）。薪酬不低于每小时 11 美元。</li>
+<li><b>评分员人数选择（Figure 20）：</b>招 10 人评 15 张 Midjourney 图；均值基本不变（约 0.70），Krippendorff alpha 随人数增加略降（3 人约 0.70，10 人 0.64），所以取 3 人兼顾效率。</li>
+</ul>
+<figure><img src="fig/raters.png" alt="Figure 20" style="max-width:560px"><figcaption>Figure 20：评分员人数与总体均分、Krippendorff alpha 的关系。</figcaption></figure></section>
+
+<section id="s5"><h2>五、人评协议与自动指标对比</h2>
+<p><b>大白话：</b>本文不训练任何模型，核心贡献是一套“人人都能照着打”的打分表，以及证明这套表比常用自动指标更可信。</p>
+
+<h3 id="s5a">SC / PQ 打分规则</h3>
+<p>每张图每个维度从 {0, 0.5, 1} 选一档，必须严格照下面两张清单表（Table 1 / Table 9）取值。</p>
+<div class="tw"><table><thead><tr><th>SC：逐条件判断后取最小</th><th class="n">SC</th></tr></thead><tbody>
+<tr><td>任一条件“完全没遵循”（no following at all / Inconsistent）</td><td class="n">0</td></tr>
+<tr><td>否则，任一条件只遵循一部分（Partially Consistent）</td><td class="n">0.5</td></tr>
+<tr><td>所有条件都“大部分遵循”（Mostly Consistent）</td><td class="n">1</td></tr></tbody></table></div>
+<p>公式：<code>SC(y, X) = min{ g(y, c1), g(y, c2), … }</code>，g ∈ {0, 0.5, 1}。附录明确举例：SC=0 包括「not following the prompt at all, different background in editing task, wrong subject in subject-driven task」。也就是说，<b>编辑任务里“背景变了”直接按没遵循处理，把“保持不变”折进了 SC</b>。</p>
+<div class="tw"><table><thead><tr><th>PQ：主体是否可辨认 + 伪影 + 不自然感</th><th class="n">PQ</th></tr></thead><tbody>
+<tr><td>主体无法辨认（Unrecognizable），或伪影严重（serious）</td><td class="n">0</td></tr>
+<tr><td>主体可辨认，但伪影为中等（some/Moderate），或有不自然感（some/Moderate）</td><td class="n">0.5</td></tr>
+<tr><td>主体可辨认，伪影与不自然感都很少或没有（Little/None）</td><td class="n">1</td></tr></tbody></table></div>
+<p>原文对两个子项的举例：Artifacts = 「Distortion, watermark, scratches, blurred faces, unusual body parts, subjects not harmonized」；Unusual sense = 「wrong sense of distance (subject too big or too small compared to others), wrong shadow, wrong lighting, etc.」</p>
+<p>总分：<code>O = sqrt(SC × PQ)</code>（对每张图算，再对模型取平均）。理由是任何一项很低就会被重罚。</p>
+<p><b>编辑任务上的体现：</b>Text2Live 经常直接把输入图原样返回，此时 SC=0、PQ=1。几何平均把它压到 O=0.02（Table 4）；而加权和会让它排在 CycleDiffusion 之前（见本节「协议设计的消融」）。</p>
+
+<h3 id="s5b">标注一致性</h3>
+<p>每个模型 3 位评分员，对 SC、PQ、Overall 分别算 Fleiss kappa（把档位当名义类别）和 Krippendorff alpha（支持有序类别，所以通常更高）。两者都在 [-1, 1]，大于 0 表示有一致性。摘要的总体结论：<b>76% 的模型 alpha 高于 0.4</b>。下表摘自 Table 4 的 Overall 列（Fleiss / Krippendorff）：</p>
+<div class="tw"><table><thead><tr><th>任务 / 模型</th><th class="n">Fleiss</th><th class="n">Krippendorff</th></tr></thead><tbody>
+<tr><td>掩码编辑 · SDXL-Inpainting</td><td class="n">0.50</td><td class="n">0.72</td></tr>
+<tr><td>掩码编辑 · SD-Inpainting</td><td class="n">0.31</td><td class="n">0.49</td></tr>
+<tr><td>掩码编辑 · GLIDE</td><td class="n">0.33</td><td class="n">0.56</td></tr>
+<tr><td>掩码编辑 · BlendedDiffusion</td><td class="n">0.36</td><td class="n">0.44</td></tr>
+<tr><td>文本编辑 · MagicBrush</td><td class="n">0.44</td><td class="n">0.67</td></tr>
+<tr><td>文本编辑 · InstructPix2Pix</td><td class="n">0.55</td><td class="n">0.74</td></tr>
+<tr><td>文本编辑 · Prompt-to-prompt</td><td class="n">0.36</td><td class="n">0.53</td></tr>
+<tr><td>文本编辑 · CycleDiffusion</td><td class="n">0.41</td><td class="n">0.63</td></tr>
+<tr><td>文本编辑 · SDEdit</td><td class="n">0.13</td><td class="n">0.13</td></tr>
+<tr><td>文本编辑 · Text2Live</td><td class="n">0.10</td><td class="n">0.17</td></tr>
+<tr><td>文本编辑 · DiffEdit</td><td class="n">0.24</td><td class="n">0.24</td></tr>
+<tr><td>文本编辑 · Pix2PixZero</td><td class="n">0.37</td><td class="n">0.37</td></tr></tbody></table></div>
+<p>读法：编辑任务里一致性最低的恰是 SDEdit、Text2Live、DiffEdit、Pix2PixZero 这类“SC 接近 0”的模型（Overall 均值 0.01–0.04），分数挤在地板附近，档位少，一致性数值自然不稳。一致性高的 InstructPix2Pix、MagicBrush、SDXL-Inpainting 对应“有好有坏”的模型。原文没有单独分析这一点，是本页的读法。</p>
+<p class="fine">原文没有给出 SC 与 PQ 分开的一致性数字（只在 Table 4 给 Overall 的 Fleiss 与 Krippendorff），也没给每个任务的汇总平均。</p>
+
+<h3 id="s5c">自动指标与人的相关性</h3>
+<p>Table 5 列出了所有模型的 LPIPS、DINO、CLIP-I、DreamSim、FID、KID、CLIP；Table 6 给出其中 5 个指标与人评的相关性：LPIPS / DINO / CLIP-I / DreamSim 对应 PQ，CLIP 对应 SC（对越低越好的指标已取反）。</p>
+<div class="tw"><table><thead><tr><th>任务（Table 6）</th><th class="n">LPIPS</th><th class="n">DINO</th><th class="n">CLIP-I</th><th class="n">DreamSim</th><th class="n">CLIP（对 SC）</th></tr></thead><tbody>
+<tr><td><b>掩码引导编辑</b></td><td class="n">-0.0502</td><td class="n">-0.0421</td><td class="n">-0.0308</td><td class="n">-0.0294</td><td class="n">-0.0257</td></tr>
+<tr><td><b>文本引导编辑</b></td><td class="n">0.0439</td><td class="n">0.0449</td><td class="n">0.0765</td><td class="n">0.0432</td><td class="n">0.0437</td></tr>
+<tr><td>主体驱动生成</td><td class="n">0.0905</td><td class="n">0.1737</td><td class="n">0.1204</td><td class="n">0.0943</td><td class="n">-0.0117</td></tr>
+<tr><td>主体驱动编辑</td><td class="n">0.2417</td><td class="n">0.1690</td><td class="n">0.3770</td><td class="n">0.3846</td><td class="n">-0.0443</td></tr>
+<tr><td>多概念组合</td><td class="n">-0.1018</td><td class="n">-0.1657</td><td class="n">-0.0965</td><td class="n">0.0140</td><td class="n">-0.0107</td></tr>
+<tr><td>控制引导生成</td><td class="n">0.1864</td><td class="n">0.1971</td><td class="n">-0.0985</td><td class="n">-0.0045</td><td class="n">-0.2056</td></tr>
+<tr><td>文本引导生成</td><td class="n">N/A</td><td class="n">N/A</td><td class="n">N/A</td><td class="n">N/A</td><td class="n">-0.0819</td></tr></tbody></table></div>
+<ul class="b">
+<li><b>编辑任务几乎无相关：</b>两个编辑任务所有指标的绝对值都在 0.08 以内，等于没有信号。原因可以从 Table 4/5 看出：Text2Live 把输入原样返回，LPIPS 只有 0.17（“很像原图”），但 SC 只有 0.02；SDEdit 的 LPIPS 0.61，对应其背景被改乱。“和原图像”既不等于“做对了”，也不等于“质量好”。</li>
+<li>只有主体驱动编辑出现稍高的相关（CLIP-I 0.3770、DreamSim 0.3846）。正文写「below 0.2 except subject-driven image editing task」，摘要却写 except subject-driven image <i>generation</i>，两处不一致；Table 6 的数据支持“编辑”。</li>
+<li>CLIP（对 SC）在所有任务上都接近 0，控制引导生成甚至是 -0.2056。</li>
+</ul>
+<p class="fine">原文说明这些可计算指标「hold different assumptions which only contribute part of the aspects in human evaluation」。相关系数的类型（摘要写 Spearman）和计算粒度（按模型还是按图）原文本篇未给出细节。</p>
+
+<h3 id="s5d">协议设计的消融</h3>
+<p><b>总分怎么合成（Table 7，文本引导编辑）。</b>几何平均 vs 加权和：</p>
+<div class="tw"><table><thead><tr><th>模型</th><th class="n">sqrt(SC×PQ)</th><th class="n">0.5SC+0.5PQ</th><th class="n">0.7SC+0.3PQ</th></tr></thead><tbody>
+<tr><td>MagicBrush</td><td class="n">0.47</td><td class="n">0.58</td><td class="n">0.55</td></tr>
+<tr><td>CycleDiffusion</td><td class="n">0.14</td><td class="n">0.36</td><td class="n">0.29</td></tr>
+<tr><td>DiffEdit</td><td class="n">0.01</td><td class="n">0.12</td><td class="n">0.08</td></tr>
+<tr><td>Text2Live</td><td class="n">0.02</td><td class="n">0.42</td><td class="n">0.26</td></tr></tbody></table></div>
+<p>加权和下 Text2Live 反超 CycleDiffusion，但人看下来 CycleDiffusion 更好；调权重也没修好，所以选了几何平均。</p>
+<p><b>档位粒度（Table 8，主体驱动编辑，Fleiss / Krippendorff）。</b>[0, 0.5, 1] 三档：BLIP-Diffusion 0.41/0.47、DreamEdit 0.33/0.52、PhotoSwap 0.35/0.46；[0, 0.5, 1, 2] 四档：0.29/0.50、0.26/0.55、0.25/0.50（Fleiss 更低）；[0, 1] 二档：0.40/0.40、0.38/0.38、0.37/0.37（分数过于两极）。折中选三档。</p></section>
+
+<section id="s6"><h2>六、评测结果</h2>
+<p><b>基准里评了什么：</b>7 个任务共约 30 个模型（Table 3/4），全部用官方默认设置。总体结论：除文本引导生成和主体驱动生成外，现有模型表现普遍不理想，74% 的模型 Overall 低于 0.5；已发表论文的排名有 83% 与本文排名一致。</p>
+<figure><img src="fig/task_performance.png" alt="Figure 4" style="max-width:760px"><figcaption>Figure 4：各任务模型表现与标准差。</figcaption></figure>
+<div class="tw"><table><thead><tr><th>编辑任务模型（Table 4）</th><th class="n">LPIPS↓</th><th class="n">CLIP↑</th><th class="n">SC</th><th class="n">PQ</th><th class="n">Overall</th></tr></thead><tbody>
+<tr><td colspan="6"><b>掩码引导编辑</b></td></tr>
+<tr><td>SDXL-Inpainting</td><td class="n">0.15</td><td class="n">0.2729</td><td class="n">0.49</td><td class="n">0.51</td><td class="n">0.37</td></tr>
+<tr><td>SD-Inpainting</td><td class="n">0.21</td><td class="n">0.2676</td><td class="n">0.28</td><td class="n">0.27</td><td class="n">0.17</td></tr>
+<tr><td>GLIDE</td><td class="n">0.18</td><td class="n">0.2578</td><td class="n">0.20</td><td class="n">0.48</td><td class="n">0.16</td></tr>
+<tr><td>BlendedDiffusion</td><td class="n">0.33</td><td class="n">0.2594</td><td class="n">0.12</td><td class="n">0.11</td><td class="n">0.05</td></tr>
+<tr><td colspan="6"><b>文本引导编辑</b></td></tr>
+<tr><td>MagicBrush</td><td class="n">0.22</td><td class="n">0.2675</td><td class="n">0.51</td><td class="n">0.65</td><td class="n">0.47</td></tr>
+<tr><td>InstructPix2Pix</td><td class="n">0.32</td><td class="n">0.2616</td><td class="n">0.29</td><td class="n">0.70</td><td class="n">0.27</td></tr>
+<tr><td>Prompt-to-prompt</td><td class="n">0.40</td><td class="n">0.2674</td><td class="n">0.17</td><td class="n">0.55</td><td class="n">0.15</td></tr>
+<tr><td>CycleDiffusion</td><td class="n">0.28</td><td class="n">0.2692</td><td class="n">0.17</td><td class="n">0.56</td><td class="n">0.14</td></tr>
+<tr><td>SDEdit</td><td class="n">0.61</td><td class="n">0.2872</td><td class="n">0.04</td><td class="n">0.56</td><td class="n">0.04</td></tr>
+<tr><td>Text2Live</td><td class="n">0.17</td><td class="n">0.2628</td><td class="n">0.02</td><td class="n">0.82</td><td class="n">0.02</td></tr>
+<tr><td>DiffEdit</td><td class="n">0.22</td><td class="n">0.2425</td><td class="n">0.02</td><td class="n">0.23</td><td class="n">0.01</td></tr>
+<tr><td>Pix2PixZero</td><td class="n">0.60</td><td class="n">0.2510</td><td class="n">0.01</td><td class="n">0.48</td><td class="n">0.01</td></tr></tbody></table></div>
+<p class="fine">Table 4 原表还有标准差和 Fleiss/Krippendorff 列，这里略；PQ 高而 SC 低是编辑模型的典型形态（Text2Live PQ 0.82 但 SC 0.02）。其他 5 个任务的完整数字见原文 Table 4。</p>
+<p><b>原文对编辑任务的定性观察（5.1 节）：</b>文本引导编辑的关键是「edit the image precisely and keep the background untouched」；Prompt-to-Prompt、Pix2PixZero、SDEdit 图好看但背景常被整个换掉；Text2Live 常直接返回输入图。掩码编辑里 SD、GLIDE 在掩码边界有明显伪影，Blended Diffusion 和 SDXL 则常出不可识别的内容，填充区域很难与背景协调。</p>
+<p><b>比较对象：</b>自动指标（Table 5/6）；已发表论文的排名主张（Table 4 对照 InstructPix2Pix、MagicBrush、Prompt-to-Prompt、DiffEdit、CycleDiffusion 等：一致；Pix2PixZero：不一致，因为其论文只测了词替换类编辑）。</p></section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<h3>(1) 如何把人的判断经验高效蒸馏进模型（标注体系）</h3>
+<ul class="b">
+<li><b>清单式规则 + 取最小值：</b>每个条件单独判一档，SC 取最小，等于“有一处没做到就直接 0”。这和“指令里有多个 op，逐个看是否完成，再聚合”的做法对得上，且让不同评分员的判断路径一致，是论文能拿到较高 alpha 的主因（原文自己的归因是 unambiguous checklist）。</li>
+<li><b>档位越少越稳：</b>Table 8 显示三档比四档 Fleiss 高、比二档不那么两极。给标注员的粒度宁可粗但每档有硬定义，不要一上来就 5 分制、10 分制。</li>
+<li><b>质检用“明显样例”：</b>每任务 10–20 个有共识答案的样本，先筛评分员再放量，比事后算 kappa 更早发现问题；3 位评分员就够，更多人 alpha 反而略降。</li>
+<li><b>这篇没解决：</b>标注员是众包非专家，只标 3 档、没有“改动过大/过小”的细分，也没把“保持不变”独立成一项（而是并入 SC）；没有成对/并排比较的数据，不能直接得到偏好对。</li>
+</ul>
+<h3>(2) 能看细节的模型：同时看两张图、看清差别、对照要求</h3>
+<ul class="b">
+<li><b>证据：不看原图的指标没用。</b>LPIPS/DINO/CLIP-I/DreamSim 是“输出和原图相似度”，CLIP 只看文本-输出，在两个编辑任务上都是约 0 相关；说明编辑评测必须把“原图—输出—指令”三者放在一起判，这是 VLM judge 要补上的部分。</li>
+<li><b>“模型把原图原样返回”要被抓出来：</b>Text2Live 类的 SC=0、PQ=1，判官必须能识别“没有改动”，否则质量分会把它判成好图。几何平均或“SC 为 0 直接否决”是对付这类情况的一个简单结构。</li>
+<li><b>“背景被换掉”要有对应的判据：</b>Figure 7 下行 B 看着是质量不错的“戴帽子的人”，却因背景整体变了被判 SC=0。给 judge 的输入至少要有原图，才有可能判出这种失败。</li>
+<li><b>这篇没解决：</b>没有任何自动判官的实验（ImagenHub 本身不训练也不测 VLM）；后续 VIEScore 才用 MLLM 复现 SC/PQ。</li>
+</ul></section>
+
+<section id="s8"><h2>八、局限</h2>
+<h3>原文自己承认的</h3>
+<ul class="b">
+<li>依赖人评：「A limitation of this work is the reliance on human raters, which is expensive and time-consuming.」作者计划开发更通用的自动评测去逼近人评。</li>
+<li>自动指标各自只覆盖人评的一部分，所以相关性低（Table 6 题注）。</li>
+</ul>
+<h3>本页看到的</h3>
+<ul class="b">
+<li>协议层面：SC=1 的定义较松（「the overall idea is correct」），编辑强度、局部细节是否做到并不细分；SC 把“保持背景”和“完成指令”混在一起，无法拆开诊断。</li>
+<li>一致性只报了 Overall 的每模型数字，没有 SC/PQ 分开的一致性，也没有总体平均；分数集中在地板附近的模型 alpha 很低（SDEdit 0.13、Text2Live 0.17），说明低分段区分度差。</li>
+<li>评分员是 Prolific 众包，作者团队也参与评分；没有分析评分员背景对编辑任务（需要看细节）的影响。</li>
+<li>数据局限：两个编辑任务都用 MagicBrush 的 179 条，场景和编辑类型相对单一；是 2023 年的模型，不含后来的指令编辑和多模态编辑模型。</li>
+<li>摘要与正文对“相关性最高的任务”的表述不一致（生成 vs 编辑）。</li>
+<li>相关系数的计算粒度和类型原文未交代清楚。</li>
+</ul></section>
+
+<section id="s9"><h2>附：关键原文摘录</h2>
+<details><summary>展开</summary><ul>
+<li>「Our human evaluation achieves a high inter-worker agreement of Krippendorff's alpha on 76% models with a value higher than 0.4.」（Abstract）</li>
+<li>「None of the existing automatic metrics has a Spearman's correlation higher than 0.2 except subject-driven image generation.」（Abstract）</li>
+<li>「SC(y, X) = min{g(y, c1), g(y, c2), …, g(y, ck)} … as long as the output is inconsistent with any of the conditions, the evaluation score should become zero.」（4.1）</li>
+<li>「We derive O = √SC × PQ as the overall rating of a model. One benefit of using geometric mean as the design choice is that the rating is penalized when one of the aspect scores is too low.」（4.1）</li>
+<li>「We assigned 3 raters for each model … Krippendorff's Alpha … is expected to yield a higher value than Fleiss kappa.」（5, Experiment Setup）</li>
+<li>「We found that a majority of results in Text2Live simply return the input as output (in that case SC=0 and PQ=1).」（5.2 Ablation）</li>
+<li>「SC=0: Image not following one or more of the conditions at all (e.g. … different background in editing task …).」（A.2）</li>
+<li>「To validate the annotation quality, we selected a few (around 10-20) significant samples with obvious ratings for each task. We rated them by ourselves … Poor performance will be rejected.」（A.6）</li>
+<li>「Krippendorff's Alpha generally decreases as the number of raters increases. It starts at around 0.70 with 3 raters and has a noticeable drop at 10 raters to 0.64.」（A.6）</li>
+<li>「The computable metrics all hold different assumptions which only contribute part of the aspects in human evaluation. This makes a low correlation with human evaluations.」（Table 6 题注）</li>
+</ul></details></section>
+</div></div>
+
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

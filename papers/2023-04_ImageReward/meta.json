@@ -1,0 +1,11 @@
+{
+ "id": "2304.05977",
+ "short": "ImageReward",
+ "title": "ImageReward: Learning and Evaluating Human Preferences for Text-to-Image Generation",
+ "pub": "2023-04",
+ "venue": "NeurIPS 2023",
+ "task": "文生图人类偏好打分器（prompt + 单图 → 标量分；BLIP 系专用打分器，非通用 VLM，路线图中的前身）",
+ "base_model": "BLIP（ViT-L 图像编码器 + 12 层文本 transformer）+ MLP 头，冻结 70% 层",
+ "benchmarks": "自建测试集 466 条 prompt / 6,399 对偏好准确率；Recall/Filter@k；人评选图胜率；6 个文生图模型排名相关",
+ "key_result": "偏好准确率 65.14%，高于 CLIP 54.82、Aesthetic 57.35、BLIP 57.76"
+}

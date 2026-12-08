@@ -1,0 +1,312 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>CheckDistill 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a>
+<a href="#s2">二、任务：判什么</a>
+<a href="#s3">三、输入输出样例</a>
+<a href="#s4">四、数据与标注</a>
+<a class="s" href="#s4a">清单怎么生成</a><a class="s" href="#s4b">真实清单样例</a><a class="s" href="#s4c">判分与过滤</a>
+<a href="#s5">五、训练方法</a>
+<a class="s" href="#s5a">基座与老师/学生</a><a class="s" href="#s5b">阶段一 SFT</a><a class="s" href="#s5c">阶段二 CR-OPSD</a><a class="s" href="#s5d">奖励读出</a><a class="s" href="#s5e">超参</a>
+<a href="#s6">六、评测</a>
+<a class="s" href="#s6a">主表</a><a class="s" href="#s6b">成本与精度</a><a class="s" href="#s6c">消融</a><a class="s" href="#s6d">下游 RL</a>
+<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s8">八、局限</a>
+<a href="#s9">附：原文摘录</a>
+</nav><div class="wrap">
+<header><h1>CheckDistill：把「逐条核对清单」的功夫练进模型，部署时只吐 4 个分数</h1>
+<div class="sub meta">CheckDistill: Adaptive Checklist Distillation for Efficient Distributional Reward Modeling in Image Editing · <a href="https://arxiv.org/abs/2610.26740">arXiv 2610.26740</a> · 2026-10 · 会议：原文未给出</div></header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl"><ul class="b">
+<li><b>判什么：</b>输入「原图（可多张）+ 编辑指令 + 编辑后的图」，逐点（一次一张）输出 4 个 0–9 的分：指令遵循 IF、属性保持 AP、上下文保持 CP、感知质量 PQ，再加权成一个标量奖励，给修图模型做在线 RL。</li>
+<li><b>怎么训：</b>先用 Gemini-3.0-Flash 针对每条「原图+指令」生成一份<b>实例专属的原子化检查清单</b>，逐条核对每张候选图，得到分数、逐条判断和理由；再用 SFT 初始化，最后让「看得到清单和判断的老师」去教「只看原输入的学生」（CR-OPSD，带可靠度加权的 on-policy 自蒸馏）。部署时学生不要清单、不写推理，只输出约 10 个 token。</li>
+<li><b>最该记住：</b>Qwen3.5-9B 版在 MMRB2 / MER-Bench / EditReward-Bench 上 72.30 / 56.67 / 82.90，三项都超过所比的开源 baseline；输出 token 约为「SFT 后写清单+推理」那条路的 1/70（约 10 vs 约 700），MMRB2 准确率还高 4.6 个点。老师特权信息里<b>不放标准分数</b>反而更好。</li>
+</ul></div></section>
+
+<section id="s2"><h2>二、任务：这个 judge 判什么</h2>
+<p><b>大白话：</b>像一个只看一眼就打分的阅卷人。但它的「眼力」是靠带着逐条清单反复批改后练出来的，所以一眼扫过去也能顾到「这个数字有没有改对」「那条评论有没有被误删」这类细节。</p>
+<ul>
+<li><b>输入：</b>x = (u, I_src, I_edt)，指令 u、原图 I_src、编辑图 I_edt；一次只评一张候选（pointwise），成对比较和多候选排序靠比较标量分得到（A.4）。</li>
+<li><b>输出：</b>四个整数分，固定顺序 [IF, AP, CP, PQ]，每个 0–9；RL 时不取 argmax，而是对 4 个分数位置的概率分布取期望。</li></ul>
+<div class="tw"><table><thead><tr><th>维度</th><th>原文定义（3.1 / F.1）</th></tr></thead><tbody>
+<tr><td>IF 指令遵循</td><td>measures whether the requested edits are correctly executed（编辑对象对不对、内容对不对、幅度够不够、有无漏改错改）</td></tr>
+<tr><td>AP 属性保持</td><td>measures whether unspecified attributes of edited objects are preserved（被编辑物体上没要求改的身份/颜色/结构/姿态等）</td></tr>
+<tr><td>CP 上下文保持</td><td>measures whether non-edited content remains unchanged（没涉及的物体、背景、色调光照构图）</td></tr>
+<tr><td>PQ 感知质量</td><td>overall visual quality of the edited image；与指令无关，只看出图本身（清晰度、伪影、结构、光影、边缘融合）</td></tr></tbody></table></div>
+<p>聚合（式 1）：R_SC = Σ w_δ·S_δ（δ ∈ IF/AP/CP，权重 0.4 / 0.35 / 0.25）；R = R_SC^λ × S_PQ^(1−λ)，SC/PQ 指数 0.8 / 0.2。</p></section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>论文有两类真实样例：图 2 展示清单生成与逐条核对（标注管线产出），附录图 6 展示 CheckDistill 自己的清单引导输出。<b>注意：部署时的学生只输出 4 个数字，下面的逐条判断是教师/SFT 阶段产物。</b></p>
+<div class="card"><h4>样例 A：直播界面大改（图 2）——16 条 IF + 2 条 AP + 2 条 CP</h4><img src="fig/fig2_checklist.png" style="width:100%" alt="fig2">
+<p>指令（节选）：Transform the reference into a futuristic “Mars Base Open Day” tech livestream. … Upper-left UI: “Elon Musk,” “1.286M likes,” … Delete “Mars: First time catching you live!” from the lower-left chat. Keep the other six comments’ usernames, messages and order unchanged. …<br>
+中文：把参考图改成未来感「火星基地开放日」科技直播……左上角 UI 写「1.286M likes」……删掉左下角聊天里「Mars: First time catching you live!」那条，其余六条评论的用户名、内容和顺序保持不变……</p>
+<p><b>判定结果：</b>IF 7/9（原文表头为 Score 7 / 9）：#1 点赞数是「556K likes」而不是「1.286M likes」（Fail）；#5 要删的评论仍然可见（Fail）；其余通过。AP 9/9，CP 9/9。<br>
+说明：这类「数字写错」「该删的没删」的小错，正是固定维度提示词容易放过、而逐条清单能抓住的。</p></div>
+<div class="card"><h4>样例 B：水彩仓鼠（附录图 6，胜/负两张图的清单引导输出）</h4><img src="fig/fig6_hamster.png" style="width:100%" alt="fig6">
+<p>Prompt：Create a watercolor painting of this hamster curled up in a cozy, knitted sock.<br>中文：画一幅水彩，仓鼠蜷在一只舒适的针织袜子里。</p>
+<p><b>败方图输出（原文）：</b>“2. knitted sock: A cozy, knitted object is added, but it is rendered as a thick braided rope or basket rather than a sock.” … IF: “…the knitted object is clearly a rope or basket, failing to represent a ‘sock’ as requested.” 分数 <code>[6, 9, 9, 9]</code>。<br>
+中文：针织物被画成了粗绳编织物/篮子，不是袜子；IF 6，AP/CP/PQ 均 9。<br>
+<b>胜方图输出：</b>袜子有细致罗纹，仓鼠在袜中探头，IF 判「基本满足，但『蜷缩』被理解为探头」，分数 <code>[9, 9, 9, 9]</code>。</p></div>
+</section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<p><b>大白话：</b>人只给「谁更好」的偏好；具体的逐条判断和分数由 Gemini 按清单打，然后用人的偏好去过滤掉排序对不上的样本。</p>
+<ul><li><b>CheckDistill-40K：</b>约 20K 来自 EditReward-Data，约 20K 用 Qwen-Image-Edit 按同一管线生成候选。SFT 用其中 10K 子集 D_SFT，CR-OPSD 用全量。</li>
+<li><b>人类标注：</b>同一编辑条件 h=(u, I_src) 用不同随机种子出 K 张候选，人工做成对比较，得 I_w ≻ I_l。标注人数、界面、一致性数字：<b>原文未给出</b>。</li></ul>
+<h3 id="s4a">清单怎么生成</h3>
+<ul>
+<li><b>谁生成：</b>Gemini-3.0-Flash，<b>只看原图+指令，不看任何候选图</b>，产出变长清单 C = {c_j}，同一条件下所有候选共用同一份清单（保证评分口径一致）。</li>
+<li><b>每条清单项 5 个字段：</b>type（IF/AP/CP）、object、location、bbox_2d（归一化到 [0,1000] 的框，新增物体给预期区域，定不了则 null）、content（原子要求）；多参考图时加 ref_image。输出为一个 JSON list。</li>
+<li><b>生成三步（模板 E.1）：</b>①先描述参考图里真实可见的元素（位置、数量、颜色、姿态…）；②把指令拆成增/删/改操作；③每个操作拆成可独立验证的条目。</li>
+<li><b>规则：</b>Groundedness（必须来自可见内容或指令，不得臆造）、Atomicity（一条只验一件事）、Removal（删除只写被删对象与位置，不描述填充）、BBox 必须紧贴物体、输出前自检。</li>
+<li><b>三类含义：</b>IF = 被编辑对象上必须做的动作；AP = 被编辑对象上应保持不变的关键属性；CP = 与编辑无关的每个物体，内容统一写 “Keep this object unchanged.”</li>
+<li><b>PQ 不用清单：</b>用固定通用 rubric、只看编辑图，不看原图。</li></ul>
+<h3 id="s4b">真实清单样例（附录图 6 的输入，原文）</h3>
+<div class="card"><p style="margin:0;font-family:var(--mono);font-size:12px;white-space:pre-wrap">Prompt: Create a watercolor painting of this hamster curled up in a cozy, knitted sock.
+1. [IF] overall style
+   Location: entire image   Bbox_2d: [0, 0, 1000, 1000]
+   Content: Apply a watercolor painting style to the entire image.
+2. [IF] knitted sock
+   Location: around the hamster
+   Content: Add a cozy, knitted sock into the scene.        (新增物体，无 bbox)
+3. [IF] hamster
+   Location: center of the image   Bbox_2d: [210, 170, 740, 850]
+   Content: Change the hamster's pose to be curled up inside the knitted sock.
+4. [AP] hamster's fur
+   Location: body of the hamster   Bbox_2d: [210, 170, 740, 850]
+   Content: Maintain the golden and light brown fur color as seen in the reference image.
+5. [AP] hamster's facial features
+   Location: head of the hamster   Bbox_2d: [370, 350, 600, 600]
+   Content: Preserve the hamster's key facial features, specifically the small black eyes and the pink nose.</p></div>
+<div class="card"><p style="margin:0;font-family:var(--mono);font-size:12px;white-space:pre-wrap">Prompt（图 3 示意）: Replace the fluffy long-haired ginger cat in the foreground with a cat that has tabby patterns and green eyes.
+清单: Change the cat's eyes to green. / Change the foreground cat's fur to have tabby patterns.
+      Keep the cat's original pose. / Keep the background unchanged.</p></div>
+<p>图 2 的直播界面例子共 20 条（IF#1–#16，AP#1–#2，CP#1–#2），见样例 A；粒度细到「点赞数文字」「六条评论的顺序」。</p>
+<h3 id="s4c">判分与过滤</h3>
+<ul><li><b>独立判分：</b>两套 Gemini-3.0-Flash 模板。SC 模板输入（指令、清单、原图、编辑图），先逐条写判断（ckl reason），再分别给 IF/AP/CP 的 0–9 分与理由；PQ 模板只看编辑图。</li>
+<li><b>SC 评分尺：</b>先估算该维度被满足条目的比例，再按缺陷严重度定档（9 = 完全满足无缺陷；5 = 约三分之二满足或有一处明显缺陷；3 = 只满足一小部分或有一处严重缺陷如改错对象/结构崩坏；0 = 完全没做）。规则：错改比漏改惩罚更重；IF ≤ 3 时总分不得超过 4；要求用满 0–9，不要扎堆在 5–7。</li>
+<li><b>偏好一致性过滤：</b>用式 1 聚合四维分，若人工偏好 w ≻ l 时 R_w &gt; R_l 则该对一致；在候选组层面保留「与所有保留候选的人工偏好都一致」的最大子集。过滤掉多少条：<b>原文未给出</b>。</li></ul></section>
+
+<section id="s5"><h2>五、训练方法</h2>
+<h3 id="s5a">基座与老师/学生</h3>
+<div class="tw"><table><thead><tr><th>角色</th><th>具体版本（原文）</th></tr></thead><tbody>
+<tr><td>CheckDistill 学生基座（三个版本）</td><td>Qwen3-VL-8B-Instruct；Qwen3.5-4B；Qwen3.5-9B（主打）</td></tr>
+<tr><td>标注老师（造数据）</td><td>Gemini-3.0-Flash（清单、判断、理由、分数）</td></tr>
+<tr><td>蒸馏阶段的老师</td><td><b>不是另一个更大的模型</b>：和学生同一套 SFT 权重，区别是老师多看到特权信息 z=(C, J, A)；老师是学生的 EMA（更新率 0.01）</td></tr></tbody></table></div>
+<p>特权信息 z：C 清单、J 逐条判断（含可见证据）、A 四个维度的理由（IF/AP/CP/PQ）。不含标准分数。</p>
+<h3 id="s5b">阶段一：混合 SFT</h3>
+<p>两种监督格式混训（10K 子集）：(1) 输入 x，直接预测 [IF, AP, CP, PQ] 四个分；(2) 输入 (x, C)，生成逐条判断 J、理由 A、分数 g。损失就是标准的自回归交叉熵：<code>L_SFT = -E Σ_t log p_θ(y_t | x', y_&lt;t)</code>。作用：学会输出格式和分数范围，并同时具备「直接打分」和「带清单推理」两种能力。</p>
+<h3 id="s5c">阶段二：CR-OPSD</h3>
+<ol>
+<li>学生只看标准输入，自己 rollout 出响应前缀（每个 prompt 4 条）；老师在同一前缀上，额外看特权信息 z，给出下一 token 分布。</li>
+<li>在学生 Top-K（K=10）的候选 token 上做蒸馏（截断支持集），保留候选概率权重。</li>
+<li><b>可靠度权重：</b>在 4 个分数位置，老师先对有效分数 token（0–9 ∩ Top-K）做重归一化，求期望分 E_t；与标注分 g 比：<code>r_unit = clip(1 - |E_t - g|/9, 0, 1)</code>，再用余弦映射 <code>r = r_min + (r_max - r_min)·(1 - cos(π·r_unit))/2</code>，r 范围 [0.8, 1.2]。非分数位置系数 c=1，分数位置 c=r。老师越接近标注，监督越强。</li>
+<li>每个候选 token 的加权优势：<code>A_t(y) = sg[ c_t · p_S(y) · log( p_T(y) / p_S(y) ) ]</code>；损失 <code>L = -E[ (1/|y|) Σ_t Σ_{y∈Top-K} A_t(y) · log p_S(y) ]</code>。KL 系数 0。</li></ol>
+<p>大白话：学生自己写，老师（多看了答案线索的它自己）在每一步告诉它「我更倾向哪些 token」；老师自己若和人工标注对不上，就把这一步的声音调小。</p>
+<h3 id="s5d">奖励读出（分布式奖励）</h3>
+<p>RL 时在 4 个分数位置，对 0–9 概率重归一化取期望 <code>S̄_δ = Σ s·p(s)</code>，再按式 1 加权成 R。好处：即便两张图的最可能分数 token 相同，期望也能拉开差距（保留不确定性）。</p>
+<h3 id="s5e">超参</h3>
+<div class="tw"><table><thead><tr><th>项</th><th>SFT（表 4，ms-swift，8×A100）</th><th>CR-OPSD（表 5，verl）</th></tr></thead><tbody>
+<tr><td>学习率 / 调度</td><td class="n">1e-5 线性，warmup 0.1</td><td class="n">1e-6 余弦，warmup 0.03</td></tr>
+<tr><td>全局 batch</td><td class="n">32（每卡 1 × 累积 4）</td><td class="n">128</td></tr>
+<tr><td>其他</td><td>AdamW，ZeRO-2，最大序列 32768，图像最大 802,816 像素</td><td>每 prompt 4 rollout，Top-K 10，最大响应长度 128，1 epoch，温度 1.0，EMA 0.01，KL 0</td></tr></tbody></table></div></section>
+
+<section id="s6"><h2>六、评测</h2>
+<p>三个奖励基准（A.4，均与训练数据不重叠）：MMRB2（单参考/多参考/总体，总体按样本数加权）、MER-Bench（2/3/4 候选排序，取算术平均）、EditReward-Bench（PF 指令遵循、CS 一致性、总体；PF 取 IF 分，CS 由 AP 0.35 与 CP 0.25 加权）。所有模型逐点打分后比较标量。</p>
+<h3 id="s6a">主表（原文 Table 1，准确率 %，节选）</h3>
+<div class="tw"><table><thead><tr><th>模型</th><th>MMRB2 总体</th><th>MER-Bench 总体</th><th>EditReward-Bench 总体</th></tr></thead><tbody>
+<tr><td>GPT-4.1</td><td class="n">56.60</td><td class="n">46.83</td><td class="n">73.40</td></tr>
+<tr><td>Gemini-3.1-Pro</td><td class="n">64.29</td><td class="n">54.50</td><td class="n">79.80</td></tr>
+<tr><td>Gemini-3.0-Flash</td><td class="n">65.34</td><td class="n">57.17</td><td class="n">80.90</td></tr>
+<tr><td>Qwen3-VL-8B-Instruct（未训）</td><td class="n">62.10</td><td class="n">43.67</td><td class="n">75.80</td></tr>
+<tr><td>Qwen3.5-4B（未训）</td><td class="n">57.20</td><td class="n">42.33</td><td class="n">70.50</td></tr>
+<tr><td>Qwen3.5-9B（未训）</td><td class="n">62.40</td><td class="n">47.17</td><td class="n">78.20</td></tr>
+<tr><td>EditReward</td><td class="n">65.70</td><td class="n">44.83</td><td class="n">79.20</td></tr>
+<tr><td>EditScore-8B</td><td class="n">57.00</td><td class="n">35.00</td><td class="n">69.00</td></tr>
+<tr><td>SpatialReward</td><td class="n">66.10</td><td class="n">49.67</td><td class="n">80.30</td></tr>
+<tr><td>GRPO（Qwen3.5-9B，同 SFT 起点）</td><td class="n">69.70</td><td class="n">56.33</td><td class="n">81.10</td></tr>
+<tr><td>Token-level GRPO（Qwen3.5-9B）</td><td class="n">70.00</td><td class="n">55.50</td><td class="n">81.70</td></tr>
+<tr><td>CheckDistill（Qwen3-VL-8B）</td><td class="n">67.70</td><td class="n">52.83</td><td class="n">78.90</td></tr>
+<tr><td>CheckDistill（Qwen3.5-4B）</td><td class="n">72.60</td><td class="n">51.83</td><td class="n">82.70</td></tr>
+<tr><td><b>CheckDistill（Qwen3.5-9B）</b></td><td class="n"><b>72.30</b></td><td class="n"><b>56.67</b></td><td class="n"><b>82.90</b></td></tr></tbody></table></div>
+<p>要点：9B 版比 SpatialReward 高 6.20 / 7.00 / 2.60 个点；超过 GPT-4.1 与 Gemini-3.1-Pro 三项；MER-Bench 略低于 Gemini-3.0-Flash（56.67 vs 57.17）。4B 版比自己的基座在 MMRB2 高 15.40 个点。同基座 9B 上比 GRPO / Token-level GRPO 在 MMRB2 高 2.60 / 2.30，EditReward-Bench 高 1.80 / 1.20；但 MER-Bench 上 GRPO 的 56.33 与它几乎持平（原文 Table 1）。</p>
+<p><b>Baseline 小结：</b>闭源判官（GPT-4.1、Gemini-3.1-Pro、Gemini-3.0-Flash）；未训练基座；专用奖励模型 EditReward、EditScore-8B、SpatialReward（子项结果转引自 SpatialReward 论文）；同基座 RL 对照 GRPO、Token-level GRPO（附录 B：序列级优势 vs 仅在 4 个分数位置给维度级优势，奖励 r=1-|S-g|/9）。</p>
+<h3 id="s6b">成本与精度（原文 Fig. 5，MMRB2，Qwen3.5-9B）</h3>
+<img src="fig/fig5_scaling.png" style="width:70%" alt="fig5">
+<div class="tw"><table><thead><tr><th>配置（输入上下文 → 生成内容）</th><th>MMRB2 准确率</th><th>输出 token</th></tr></thead><tbody>
+<tr><td>零样本：无 → 分数</td><td class="n">55.76</td><td>约 10（图中最左）</td></tr>
+<tr><td>零样本：给清单 → 分数</td><td class="n">58.90</td><td>约 10</td></tr>
+<tr><td>零样本：给清单+判断 → 分数</td><td class="n">70.60</td><td>约 10（<b>老师上限的证据</b>）</td></tr>
+<tr><td>零样本：无 → 通用理由+分数</td><td class="n">61.07</td><td>原文未给具体数</td></tr>
+<tr><td>零样本：无 → 清单+判断+分数</td><td class="n">62.40</td><td>原文未给具体数</td></tr>
+<tr><td>零样本：给清单 → 判断+分数</td><td class="n">63.41</td><td>原文未给具体数</td></tr>
+<tr><td>SFT：无 → 分数</td><td class="n">63.50</td><td>约 10</td></tr>
+<tr><td>SFT：无 → 清单+判断+分数</td><td class="n">67.70</td><td>约 700</td></tr>
+<tr><td><b>CheckDistill：无 → 分数</b></td><td class="n"><b>72.30</b></td><td><b>约 10</b></td></tr></tbody></table></div>
+<p>原文结论：CheckDistill 比 SFT 直接打分高 8.80、比 SFT 推理版高 4.60，甚至超过「给了清单和判断的零样本」70.60，输出 token 约为约 700 token 推理配置的 1/70。部署开销：下游 RL 用 40×A100，其中 32 张训练、8 张部署奖励模型（表 6）。单次推理延迟/吞吐：<b>原文未给出</b>。</p>
+<h3 id="s6c">消融（Table 3，Qwen3.5-9B）</h3>
+<div class="tw"><table><thead><tr><th>老师特权信息</th><th>MMRB2</th><th>MER</th><th>EditReward-B</th></tr></thead><tbody>
+<tr><td>C</td><td class="n">72.10</td><td class="n">54.83</td><td class="n">82.10</td></tr>
+<tr><td>C+J</td><td class="n">72.00</td><td class="n">56.00</td><td class="n">82.20</td></tr>
+<tr><td><b>C+J+A</b></td><td class="n"><b>72.30</b></td><td class="n"><b>56.67</b></td><td class="n"><b>82.90</b></td></tr>
+<tr><td>C+J+A+分数 g（如 OPSD 直接给标签）</td><td class="n">70.10</td><td class="n">55.83</td><td class="n">81.30</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>CR-OPSD 设计</th><th>MMRB2</th><th>MER</th><th>EditReward-B</th></tr></thead><tbody>
+<tr><td>去掉可靠度加权</td><td class="n">70.00</td><td class="n">55.00</td><td class="n">82.10</td></tr>
+<tr><td>线性映射（替代余弦）</td><td class="n">71.30</td><td class="n">56.17</td><td class="n">82.30</td></tr>
+<tr><td>argmax 可靠度（替代期望分）</td><td class="n">70.60</td><td class="n">55.50</td><td class="n">82.60</td></tr>
+<tr><td><b>CR-OPSD</b></td><td class="n"><b>72.30</b></td><td class="n"><b>56.67</b></td><td class="n"><b>82.90</b></td></tr></tbody></table></div>
+<p>注意：C 单独就已有 72.10，加 J、A 的增益很小（0.2–2.4 个点，MER-Bench 上最大）；最大的单点收益是可靠度加权（+2.30 MMRB2）和不给老师分数标签（+2.20）。</p>
+<h3 id="s6d">下游 RL（Table 2）</h3>
+<p>用 CheckDistill-9B 作奖励，DiffusionNFT + LoRA 后训练 Qwen-Image-Edit：ImgEdit-Bench 4.29→4.46，REDEdit-Bench 4.10→4.26，GEdit-EN 8.18→8.28；对 UniWorld-Qwen-Image-Edit（4.30 / 4.06 / 8.12）也更高。</p>
+<img src="fig/fig3_overview.png" style="width:100%" alt="fig3"><p style="font-size:12px;color:var(--sub)">图 3（原文）：数据构建、两阶段训练、奖励反馈对齐总览。</p></section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<h3>(1) 如何高效把人的判断经验蒸馏进模型</h3>
+<ul>
+<li><b>可直接用：</b>把「判断经验」写成每条样本自己的原子清单（对象+位置+框+一句话要求），而不是只靠几条固定维度的话。标注侧人只管偏好，清单判分交给强模型，再用人的偏好过滤，标注成本落在「人给排序、模型给细节」上。</li>
+<li><b>可直接用：</b>清单只在训练时当特权信息；部署的小模型直接出分数。适合在线 RL 要求高吞吐的场景（约 10 token）。</li>
+<li><b>可直接用：</b>不要把标准分数喂给老师（70.10 vs 72.30）；分数位置按老师与标注是否吻合降权，防止老师幻觉污染学生。</li>
+<li><b>没解决：</b>清单本身由 Gemini 生成，错了没有被独立验证；人类偏好的规模、标注者一致性未披露，无法判断标签天花板；样本是编辑模型出图，没有分层看修图小幅改动的难例。</li></ul>
+<h3>(2) 能看细节、同时看两张图、对照要求判断</h3>
+<ul>
+<li><b>可直接用：</b>清单里带 bbox，让判官先在原图定位再去编辑图对应区域比对（SC 模板规则 2）；对修图的「局部改动」尤其合适。</li>
+<li><b>可直接用：</b>AP/CP 拆开：被编辑物体的属性 vs 其他物体/背景/色调光照；CP 条目统一写「保持不变」，天然成为一份「没让改就不许改」的逐物体检查表。</li>
+<li><b>可参考：</b>输入为原图+指令+出图，但是逐点打分，并非把两张候选并排看；它对细节的敏感来自训练期清单而不是模型结构。</li>
+<li><b>没解决：</b>学生看不到清单，细小差别（如数字错一位）是否真的内化，只能从总体基准准确率间接看；论文未提供逐类细节错误的召回数据。</li></ul></section>
+
+<section id="s8"><h2>八、局限</h2>
+<p><b>原文承认的：</b>原文没有单独的 Limitations 章节（正文与附录未给出）。仅在方法中指出「证据增强的预测仍可能不可靠」，因而引入可靠度加权。</p>
+<p><b>我们看到的：</b></p>
+<ul>
+<li>训练和标签高度依赖 Gemini-3.0-Flash，上限和偏差被它框住；换老师需重做。</li>
+<li>基准是三个公开偏好基准，没有给「小幅修图」专用的评测；人类偏好标注细节未披露。</li>
+<li>MER-Bench 3/4 候选排序仍只有 60.50 / 27.50 左右，多候选细粒度排序依然难。</li>
+<li>只有 4B / 8B / 9B 三个小模型的结果，没和更大学生比；也没有延迟吞吐的实测数字。</li>
+<li>下游收益是 ImgEdit / REDEdit / GEdit 的小幅提升（如 GEdit-EN +0.10），没有和其他奖励模型在同一 RL 设置下对比。</li></ul></section>
+
+<section id="s9"><h2>附：原文摘录</h2>
+<details><summary>展开 8 条</summary><ol style="font-size:13px">
+<li>"The deployed student directly predicts four score distributions without checklist inputs or explicit reasoning and aggregates their expectations into a scalar reward." — Abstract</li>
+<li>"we use Gemini-3.0-Flash to generate a variable-length checklist C = {c_j}, without access to any candidate result." — 3.2 Hybrid Rubric Design</li>
+<li>"comprising approximately 20K samples from EditReward-Data and 20K samples generated with Qwen-Image-Edit … For the first-stage SFT, we use a 10K subset" — 3.2 末</li>
+<li>"We implement CheckDistill on Qwen3-VL-8B-Instruct, Qwen3.5-4B, and Qwen3.5-9B. Unless otherwise specified, we set K = 10 and use reliability weights in [0.8, 1.2]." — 4.1 Implementation Details</li>
+<li>"the IF/AP/CP weights are set to (0.4, 0.35, 0.25), with SC/PQ exponents of 0.8/0.2." — 4.1</li>
+<li>"CheckDistill reaches 72.30% with about 10 output tokens … Compared with the approximately 700-token SFT reasoning configuration, CheckDistill achieves higher accuracy with approximately 1/70 of the output tokens" — 4.3</li>
+<li>"further exposing dimension scores to the teacher … does not yield additional gains: (C, J, A) outperforms (C, J, A, g) by 2.20, 0.84, and 1.60 points" — 4.3 Privileged-Information Design</li>
+<li>"the teacher is maintained as an exponential moving average (EMA) of the student with an update rate of 0.01." — Appendix A.2；"GPUs 40× NVIDIA A100 (32 for training, 8 for reward model deployment)" — Table 6</li></ol></details></section>
+</div></div>
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

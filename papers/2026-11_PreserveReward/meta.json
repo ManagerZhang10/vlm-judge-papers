@@ -1,0 +1,11 @@
+{
+ "id": "2611.34446",
+ "short": "PreserveReward",
+ "title": "PreserveReward: Reliable Consistency Reward Modeling for Image Editing via Dual-Teacher On-Policy Self-Distillation",
+ "pub": "2026-11",
+ "venue": "原文未给出",
+ "task": "只判编辑一致性（非编辑内容有没有被改）的奖励模型，输出理由 + 0-25 分",
+ "base_model": "Qwen3.5-9B / Qwen3.8-27B（全量训练 1 epoch，veRL）",
+ "benchmarks": "EditReward-Bench 一致性子集、EditReward-Compass 一致性子集、EBench-18K；下游 GEdit-Bench v1/v2、KRIS-Bench（RL 前后）",
+ "key_result": "27B 两两准确率 84.70 / 84.60 / 80.73；9B 80.60 / 78.93 / 76.61；RL 后 KRIS 一致性 3.67→4.07"
+}
