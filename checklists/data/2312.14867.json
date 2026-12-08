@@ -1,0 +1,88 @@
+{
+ "id": "2312.14867",
+ "short": "VIEScore",
+ "who_writes": "人工固定（每类任务一套固定 rubric，无逐样本动态生成）",
+ "size": "2 大维度：SC 按任务 1–3 个子分（编辑任务 2 个：编辑成功度、过度编辑），PQ 固定 2 个子分（自然度、瑕疵）；全部 0–10",
+ "item_format": "prompt = context prompt（角色+JSON 输出格式）+ rating prompt（RULES + 每个子分的 0 和 10 锚点定义 + 输出 score 列表顺序 + 指令/主体占位符）；输出 JSON {score:[...], reasoning:\"...\"}",
+ "judge_format": "每个子分 0–10 整数打分，只给 0 和 10 两端锚点定义，中间不细分档；MLLM 一次看完所有输入图+指令，附简短 reasoning",
+ "aggregate": "SC = min(各 SC 子分)；PQ = min(各 PQ 子分)；O = sqrt(SC × PQ)（论文式 2：O = [min(α1..αi) · min(β1..βi)]^(1/2)，原文公式字符抽取不全，此为按文意还原）。例：SC=min(7,9,0)=0；PQ=min(7,8)=7",
+ "usage": "零样本评测（GPT-4v / Gemini / LLaVA 等当 judge，与人评做 Spearman 相关）；另测 one-shot ICL",
+ "items": [
+  {
+   "group": "PQ（所有任务）",
+   "en": "A score from 0 to 10 will be given based on image naturalness. ( 0 indicates that the scene in the image does not look natural at all or gives an unnatural feeling such as a wrong sense of distance, wrong shadow, or wrong lighting. 10 indicates that the image looks natural. )",
+   "zh": "按图像自然度打 0–10 分。0 = 场景完全不自然，或有距离感错误、阴影错误、光照错误等不自然感；10 = 图像看起来自然。"
+  },
+  {
+   "group": "PQ（所有任务）",
+   "en": "A second score from 0 to 10 will rate the image artifacts. ( 0 indicates that the image contains a large portion of distortion, watermarks, scratches, blurred faces, unusual body parts, or subjects not harmonized. 10 indicates the image has no artifacts. )",
+   "zh": "第二个 0–10 分评瑕疵。0 = 大面积畸变、水印、划痕、脸模糊、异常身体部位或主体不协调；10 = 无瑕疵。输出 score = [naturalness, artifacts]。"
+  },
+  {
+   "group": "SC 文本引导生成",
+   "en": "A score from 0 to 10 will be given based on the success in following the prompt. (0 indicates that the AI-generated image does not follow the prompt at all. 10 indicates the AI-generated image follows the prompt perfectly.)",
+   "zh": "按遵循 prompt 的成功度打 0–10。输出 score = [score]。"
+  },
+  {
+   "group": "SC 文本/掩码引导编辑（编辑任务专用）",
+   "en": "A score from 0 to 10 will be given based on the success of the editing. (0 indicates that the scene in the edited image does not follow the editing instructions at all. 10 indicates that the scene in the edited image follows the editing instruction text perfectly.)",
+   "zh": "score1 = 编辑成功度：0 = 完全没按编辑指令改；10 = 完美遵循编辑指令。"
+  },
+  {
+   "group": "SC 文本/掩码引导编辑（编辑任务专用）",
+   "en": "A second score from 0 to 10 will rate the degree of overediting in the second image. (0 indicates that the scene in the edited image is completely different from the original. 10 indicates that the edited image can be recognized as a minimally edited yet effective version of the original.)",
+   "zh": "score2 = 过度编辑程度：0 = 编辑后与原图完全不同；10 = 可认出是原图的最小改动且有效的版本。"
+  },
+  {
+   "group": "SC 控制引导生成",
+   "en": "A score from 0 to 10 will be given based on the success in following the prompt. (0 indicates that the second image does not follow the prompt at all. 10 indicates the second image follows the prompt perfectly.)",
+   "zh": "score1 = 遵循文本 prompt。"
+  },
+  {
+   "group": "SC 控制引导生成",
+   "en": "A second score from 0 to 10 will rate how well the generated image is following the guidance image. (0 indicates that the second image does not follow the guidance at all. 10 indicates that the second image is following the guidance image.)",
+   "zh": "score2 = 遵循引导图（canny/openpose 等）。"
+  },
+  {
+   "group": "SC 主体驱动生成",
+   "en": "A score from 0 to 10 will be given based on the success in following the prompt. (0 indicates that the second image does not follow the prompt at all. 10 indicates the second image follows the prompt perfectly.)",
+   "zh": "score1 = 遵循 prompt。"
+  },
+  {
+   "group": "SC 主体驱动生成",
+   "en": "A second score from 0 to 10 will rate how well the subject in the generated image resembles the token subject in the first image. (0 indicates that the subject in the second image does not look like the token subject at all. 10 indicates the subject in the second image looks exactly like the token subject.)",
+   "zh": "score2 = 生成图主体与参考主体的相似度。"
+  },
+  {
+   "group": "SC 主体引导编辑",
+   "en": "A score from 0 to 10 will rate how well the subject in the generated image resembles the token subject in the second image. (0 indicates that the subject in the third image does not look like the token subject at all. 10 indicates the subject in the third image looks exactly like the token subject.)",
+   "zh": "score1 = 主体相似度。"
+  },
+  {
+   "group": "SC 主体引导编辑",
+   "en": "A second score from 0 to 10 will rate the degree of overediting in the second image. (0 indicates that the scene in the edited image is completely different from the first image. 10 indicates that the edited image can be recognized as a minimally edited yet effective version of the original.)",
+   "zh": "score2 = 过度编辑程度。"
+  },
+  {
+   "group": "SC 多概念组合（正文 Fig.3 描述，附录无模板）",
+   "en": "(1) Is the image aligning with the prompt? (2) Does the object in the image resemble the first concept? (3) Does the object in the image resemble the second concept?",
+   "zh": "SC 三个子分：对齐 prompt、像概念1、像概念2。"
+  },
+  {
+   "group": "PQ（正文 Sec.3 描述）",
+   "en": "(i) Does the image give an unnatural feeling such as a wrong sense of distance, wrong shadow, or wrong lighting? (ii) Does the image contain a portion of distortion, watermark, scratches, etc.?",
+   "zh": "PQ 两个子分的正文问法。"
+  }
+ ],
+ "items_note": "附录 A 共 1 套 PQ + 6 套 SC 模板，上列为全量打分说明；多概念组合任务的 SC 模板附录未给，仅正文 Fig.3 描述 3 个子分。每个子分只有 0 与 10 的锚点，原文无其他档位定义。",
+ "full_example": {
+  "input": "多概念组合：两张概念图 + 文本 \"dog sitting in a driving car\"",
+  "rubric": "SC 三子分：对齐 prompt、像概念1、像概念2；PQ 两子分：自然度、无瑕疵",
+  "verdicts": "SC Scores: Alignment with the prompt: 7; Resemblance to concept 1: 9; Resemblance to concept 2: 0。PQ Scores: looks natural: 7; Has no artifacts: 8。Response 摘录: \"The dog isn't sitting as a driver would, hence the score of 7 for following the prompt...\"",
+  "final": "SC score = min(7, 9, 0) = 0; PQ score = min(7, 8) = 7",
+  "source": "Figure 3（这是多概念任务样例，不是编辑任务；编辑任务无完整样例）"
+ },
+ "prompt_template": "[Context]\nYou are a professional digital artist. You will have to evaluate the effectiveness of the AI-generated image(s) based on the given rules. You will have to give your output in this way (Keep your reasoning concise and short.):\n{\n\"score\" : [...],\n\"reasoning\" : \"...\"\n}\n\n[PQ Rating Prompt Template (for all tasks)]\nRULES:\nThe image is an AI-generated image. The objective is to evaluate how successfully the image has been generated.\nOn a scale 0 to 10:\nA score from 0 to 10 will be given based on image naturalness.\n( 0 indicates that the scene in the image does not look natural at all or gives an unnatural feeling such as a wrong sense of distance, wrong shadow, or wrong lighting. 10 indicates that the image looks natural. )\nA second score from 0 to 10 will rate the image artifacts.\n( 0 indicates that the image contains a large portion of distortion, watermarks, scratches, blurred faces, unusual body parts, or subjects not harmonized. 10 indicates the image has no artifacts. )\nPut the score in a list such that output score = [naturalness, artifacts]\n\n[SC Rating Prompt Template (Text/Mask-Guided Image Editing)]\nRULES:\nTwo images will be provided: The first being the original AI-generated image and the second being an edited version of the first. The objective is to evaluate how successfully the editing instruction has been executed in the second image. Note that sometimes the two images might look identical due to the failure of the image edit.\nOn scale of 0 to 10:\nA score from 0 to 10 will be given based on the success of the editing. (0 indicates that the scene in the edited image does not follow the editing instructions at all. 10 indicates that the scene in the edited image follows the editing instruction text perfectly.)\nA second score from 0 to 10 will rate the degree of overediting in the second image. (0 indicates that the scene in the edited image is completely different from the original. 10 indicates that the edited image can be recognized as a minimally edited yet effective version of the original.)\nPut the score in a list such that output score = [score1, score2], where ’score1’ evaluates the editing success and ’score2’ evaluates the degree of overediting.\nEditing instruction: <instruction>",
+ "source": "Appendix A Prompt Templates；正文 Sec.3 Rating instructions 与 Figure 3、式 (2)",
+ "takeaway": "把「指令遵循」和「过度编辑（保持原图）」拆成两个独立 0–10 分，再取 min 聚合，一个维度崩就整体崩；锚点只给 0/10 两端，简单但档位漂移大，修图 judge 可抄拆维度+min，但需补中间档锚点。"
+}

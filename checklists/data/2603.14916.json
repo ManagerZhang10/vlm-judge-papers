@@ -1,0 +1,19 @@
+{
+ "id": "2603.14916", "short": "EditHF-1M / EditHF",
+ "who_writes": "人工固定：三个维度由论文作者固定定义，没有逐样本清单；评分标准只有维度定义，无逐档细则",
+ "size": "3 个维度（Perceptual/Visual Quality、Editing Alignment、Attribute Preservation）；每维度只有一句定义，没有子问题。五档 bad/poor/fair/good/excellent 只是把连续分数等分成 5 段的训练用标签，原文没有给每档的文字定义",
+ "item_format": "维度名 + 一句话定义（含若干关注点）；无权重、无逐档 rubric",
+ "judge_format": "人工：排序（每组 3 人，三维度分别排）+ 打分（原图+编辑图+编辑 prompt，5-point continuous scale，三方面各打一个分）。模型：输出三维度标量分，文本里带分数",
+ "aggregate": "人工分：去离群值（超出均值 2 个标准差；离群率>5% 的评分者剔除）后每人转 Z 分数，z_ij = (s_ij - mu_i) / sigma_i，z_j = 对 N_j 个评分者取平均，Score_j = 100 * (z_j + 3) / 6，线性缩放到 [0,100]。排序：组内 3 人平均名次，M 张图生成 C(M,2) 个偏好对。文本档：L(s)=l_i 当 m + (i-1)/5*(M-m) < s <= m + i/5*(M-m)，M/m 为最大/最小分，l = {bad,poor,fair,good,excellent}。RL 里用三维度平均分选 chosen/rejected",
+ "usage": "标注 + 训练奖励模型（三阶段：文本五档交叉熵 -> 点式 MSE -> 对式 Bradley-Terry 损失），再作 DPO 奖励",
+ "items": [
+  {"group": "Perceptual Quality", "en": "measures the overall visual quality of the edited image, such as realism, absence of artifacts, structural integrity, color consistency, and the richness of visual details.", "zh": "衡量编辑图整体视觉质量，如真实感、无伪影、结构完整、色彩一致、细节丰富。"},
+  {"group": "Editing Alignment", "en": "evaluates the degree to which the edited image correctly follows the given editing instruction, assessing whether the intended modifications are accurately and completely applied.", "zh": "评估编辑图在多大程度上正确遵循编辑指令，看预期修改是否被准确、完整地执行。"},
+  {"group": "Attribute Preservation", "en": "assesses how well the edited image maintains essential attributes of the source image beyond the intended edits, including preservation of subject identity, key visual characteristics, and contextual consistency.", "zh": "评估编辑之外，编辑图对原图关键属性的保持程度，包括主体身份、关键视觉特征、上下文一致性。"}
+ ],
+ "items_note": "三个维度定义全量（正文 Sec.3 主观评测部分，论文中该维度在模型文本里叫 visual quality）。五档 bad/poor/fair/good/excellent 的逐档文字定义原文未给出，只在式(5)里按分数区间等分。标注指南原文只有零散句子（见 prompt_template 附注）；补充材料（Supplementary Material）的标注细节不在抽出的正文里，未取得",
+ "full_example": null,
+ "prompt_template": "模型 prompt（Fig.4 Assistant Prompt）：\"Given the source image and <instruction prompt>, assess the edited image across three dimensions: visual quality, editing alignment, and attribute preservation.\"\n模型输出（Fig.4）：\"The visual quality score of the image is 85.0 (55.4). The editing alignment score of the image is 62.8 (32.4). The attribute preservation score of the image is 92.4 (67.6).\"\n标注指南原句：\"Annotators are asked to rank the edited images along the three evaluation dimensions independently.\"；\"Participants are randomly shown a source image, an edited image, and the corresponding editing prompt, and asked to rate the edited image on a 5-point continuous scale across three aspects.\"；\"All annotators undergo rigorous training following a standardized protocol. A pre-test is conducted to assess participants' comprehension of the criteria and their alignment with the standard examples. Participants who did not meet the required accuracy threshold were excluded from further participation.\"；\"Each image ranking group is annotated by three professional annotators, while each score is obtained from ratings provided by five professional annotators\"（测试集分数 15 人）；\"Groups exhibiting low agreement are re-annotated by additional three annotators\"。\n五档定义原文：\"{l_i}_{i=1..5} = {bad,poor,fair,good,excellent} are the standard five-point rating levels.\"（仅此一句，无逐档语义）",
+ "source": "Sec.3 主观评测（三维定义、标注流程、式1）；Sec.4.2 Training Strategy 式(5)；Fig.4（prompt 与输出）；论文 arXiv 2603.14916",
+ "takeaway": "三维度分开（质量/指令对齐/保持）且各自独立排序、独立打分，这点可抄；但论文并没有逐档文字标准，五档只是分数等分切出来的标签，要抄细则不能指望它。"
+}

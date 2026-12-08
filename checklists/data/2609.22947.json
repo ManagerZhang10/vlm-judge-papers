@@ -1,0 +1,153 @@
+{
+ "id": "2609.22947",
+ "short": "RewardVerse",
+ "who_writes": "模型按每个 (维度, prompt) 动态生成（rubric 生成器只看查询 q，不看视频）；训练用的种子 rubric 由 Gemini-3.1-Pro 在每维 30 对偏好上 Propose/Verify/Revise 自演化，再用 MCR2 采样压到 5 条",
+ "size": "每次生成恰好 5 个 theme，每个 theme 至少 2 条 tips；16 个 EvalVerse 维度（6 大轴）；训练 480 对偏好（每维 30 对）",
+ "item_format": "JSON：{\"rubrics\":[{\"theme\":\"...\",\"weight\":0.NN,\"tips\":[\"...\",\"...\"]}, ...]}，weight 在 (0,1) 且和为 1",
+ "judge_format": "对每个 theme 打 1–5 整数；打分位读取 token '1'~'5' 的 logits，softmax 后取期望（soft-logits），得到连续分；单视频 pointwise，一行输出 theme_1: _ ... theme_5: _",
+ "aggregate": "S(y|R) = sum_k w_k * c_k(y|R)，c_k = sum_{v=1..5} v * softmax(l_v)；训练用偏好奖励 sigmoid(S(yw) - S(yl)) + 格式奖励，GRPO",
+ "usage": "视频生成 RL 的奖励模型（也做零样本 pointwise 评测，下游用 Visual Quality 维度做 GRPO 微调 Wan-2.2）",
+ "items": [
+  {
+   "group": "1. Visual Concept Design",
+   "en": "D1 Character: Clarity, recognizability, and adherence of character appearance to the designated settings.",
+   "zh": "D1 Character：角色外观的清晰度、可辨识度，以及与指定设定的契合度。"
+  },
+  {
+   "group": "1. Visual Concept Design",
+   "en": "D2 Scene: Plausibility and appeal of the scene setup; establishment of a clear, distinct, and aesthetically valuable visual style.",
+   "zh": "D2 Scene：场景设置的合理性与吸引力；建立清晰、独特且有美学价值的视觉风格。"
+  },
+  {
+   "group": "2. Acting",
+   "en": "D3 Consistency: Coherence of character identities and attributes across frames without temporal drifting, morphing, or flickering.",
+   "zh": "D3 Consistency：角色身份与属性跨帧保持一致，无时序漂移、变形或闪烁。"
+  },
+  {
+   "group": "2. Acting",
+   "en": "D4 Action: Naturalness and physical plausibility of character movements aligned with their established identity.",
+   "zh": "D4 Action：角色动作的自然度与物理合理性，并与其既定身份相符。"
+  },
+  {
+   "group": "2. Acting",
+   "en": "D5 Expression: Accuracy and vividness of facial expressions in conveying the intended emotions.",
+   "zh": "D5 Expression：面部表情传达目标情绪的准确度与生动度。"
+  },
+  {
+   "group": "3. Cinematography",
+   "en": "D6 Composition: Clarity, stability, and explicit visual intent of individual shot compositions.",
+   "zh": "D6 Composition：单个镜头构图的清晰度、稳定性与明确的视觉意图。"
+  },
+  {
+   "group": "3. Cinematography",
+   "en": "D7 Lens: Reasonableness, clarity, and stability of camera parameters (focal length, depth-of-field, etc.).",
+   "zh": "D7 Lens：相机参数（焦距、景深等）的合理性、清晰度与稳定性。"
+  },
+  {
+   "group": "3. Cinematography",
+   "en": "D8 Pacing: Appropriateness of camera movements and blocking; absence of jarring or unmotivated motion.",
+   "zh": "D8 Pacing：运镜与走位是否恰当；无突兀或无动机的运动。"
+  },
+  {
+   "group": "4. Aesthetics",
+   "en": "D9 Visual Quality: Low-level perceptual quality, temporal consistency, and absence of digital artifacts.",
+   "zh": "D9 Visual Quality：底层感知质量、时序一致性，无数字伪影。"
+  },
+  {
+   "group": "4. Aesthetics",
+   "en": "D10 Chromaticity: Color harmony, saturation control, and emotive power.",
+   "zh": "D10 Chromaticity：色彩和谐、饱和度控制与情绪感染力。"
+  },
+  {
+   "group": "4. Aesthetics",
+   "en": "D11 Materiality: Aesthetic appeal and self-consistent realism of textures, surface properties, and fine details.",
+   "zh": "D11 Materiality：纹理、表面属性与细节的美感及自洽的真实感。"
+  },
+  {
+   "group": "4. Aesthetics",
+   "en": "D12 Lighting: Physical plausibility and artistic execution of illumination, shading, and cinematic lighting logic.",
+   "zh": "D12 Lighting：光照、明暗的物理合理性与艺术呈现，及电影化布光逻辑。"
+  },
+  {
+   "group": "5. Affectivity",
+   "en": "D13 Grounding: Stability and recognizability of the overall emotional direction and atmospheric setting.",
+   "zh": "D13 Grounding：整体情绪走向与氛围设定的稳定性和可辨识度。"
+  },
+  {
+   "group": "5. Affectivity",
+   "en": "D14 Progression: Natural and controlled build-up, transition, and resolution of emotion across the temporal dimension.",
+   "zh": "D14 Progression：情绪在时间维度上的铺垫、转换与收束是否自然可控。"
+  },
+  {
+   "group": "6. Multi-Shot Cutting",
+   "en": "D15 Logic: Continuity of time, space, and action between shot transitions; effectiveness of editing in aiding narrative comprehension.",
+   "zh": "D15 Logic：镜头转换间时间、空间、动作的连续性；剪辑对叙事理解的帮助。"
+  },
+  {
+   "group": "6. Multi-Shot Cutting",
+   "en": "D16 Rhythm: Overall control of shot durations and cutting cadence; effective emotional guidance and clear temporal organization.",
+   "zh": "D16 Rhythm：镜头时长与剪切节奏的整体把控；有效的情绪引导与清晰的时间组织。"
+  },
+  {
+   "group": "Fig.7 左 Visual Quality（Fig.7 rubric 样例；dynamic rubric，非 16 维定义）",
+   "en": "theme: Color Depth and Consistency; w=0.2; tips: Evaluate the saturation and depth of colors throughout the frame. | Ensure consistent color grading across light sources and objects.; score: 4.21",
+   "zh": "主题「色彩深度与一致性」，权重 0.2，打分 4.21（tips 原文见 en）"
+  },
+  {
+   "group": "Fig.7 左 Visual Quality（Fig.7 rubric 样例；dynamic rubric，非 16 维定义）",
+   "en": "theme: Lighting and Shadows Alignment; w=0.2; tips: Verify that shadows cast by the character align with the light source. | Check for correct gradient of light intensity across the scene.; score: 3.85",
+   "zh": "主题「光影对齐」，权重 0.2，打分 3.85（tips 原文见 en）"
+  },
+  {
+   "group": "Fig.7 左 Visual Quality（Fig.7 rubric 样例；dynamic rubric，非 16 维定义）",
+   "en": "theme: Texture Detail and Material Fidelity; w=0.2; tips: Assess the level of detail in textures such as skin, costumes, and background elements. | Ensure realistic rendering of materials like sweat or fabric.; score: 3.92",
+   "zh": "主题「纹理细节与材质保真」，权重 0.2，打分 3.92（tips 原文见 en）"
+  },
+  {
+   "group": "Fig.7 左 Visual Quality（Fig.7 rubric 样例；dynamic rubric，非 16 维定义）",
+   "en": "theme: Visual Style and Genre Compliance; w=0.2; tips: Ensure adherence to the specified visual style or genre. | Maintain a cohesive visual style from frame to frame.; score: 4.02",
+   "zh": "主题「视觉风格与类型契合」，权重 0.2，打分 4.02（tips 原文见 en）"
+  },
+  {
+   "group": "Fig.7 左 Visual Quality（Fig.7 rubric 样例；dynamic rubric，非 16 维定义）",
+   "en": "theme: Dynamic Scene Composition; w=0.2; tips: Check for proper composition in dynamic scenes with characters in motion. | Verify balance and placement of characters within the frame.; score: 4.07",
+   "zh": "主题「动态场景构图」，权重 0.2，打分 4.07（tips 原文见 en）"
+  },
+  {
+   "group": "Fig.7 右 Consistency（Fig.7 rubric 样例；dynamic rubric，非 16 维定义）",
+   "en": "theme: Facial Expression Consistency; w=0.2; tips: Elderly man's facial expressions should maintain a consistent firmness throughout the shots. | Avoid sudden changes in the position or appearance of facial features.; score: 4.74",
+   "zh": "主题「面部表情一致性」，权重 0.2，打分 4.74（tips 原文见 en）"
+  },
+  {
+   "group": "Fig.7 右 Consistency（Fig.7 rubric 样例；dynamic rubric，非 16 维定义）",
+   "en": "theme: Clothing Details Stability; w=0.2; tips: The light yellowrobe with gold patterns on Person_01 should remain unchanged in all shots. | The texture and pattern of the clothing should stay consistent without alterations.; score: 4.54",
+   "zh": "主题「服饰细节稳定」，权重 0.2，打分 4.54（tips 原文见 en）"
+  },
+  {
+   "group": "Fig.7 右 Consistency（Fig.7 rubric 样例；dynamic rubric，非 16 维定义）",
+   "en": "theme: Gaze Direction Accuracy; w=0.2; tips: Person_01's gaze direction towards the left should remain consistent across shots. | Person_02's focus should stay directed at Person_01's speech.; score: 4.09",
+   "zh": "主题「视线方向准确」，权重 0.2，打分 4.09（tips 原文见 en）"
+  },
+  {
+   "group": "Fig.7 右 Consistency（Fig.7 rubric 样例；dynamic rubric，非 16 维定义）",
+   "en": "theme: Body Language Continuity; w=0.15; tips: Person_01's emphatic gesture using his right index and middle fingers should persist in all shots. | Person_02's posture should reflect attentiveness and readiness to respond.; score: 3.88",
+   "zh": "主题「肢体语言连贯」，权重 0.15，打分 3.88（tips 原文见 en）"
+  },
+  {
+   "group": "Fig.7 右 Consistency（Fig.7 rubric 样例；dynamic rubric，非 16 维定义）",
+   "en": "theme: Background Elements Consistency; w=0.25; tips: The ornately decorated traditional Chinese room with carved wooden window lattices and classical paintings should remain unchanged. | The lighting should maintain its brightness and evenness without variation.; score: 4.53",
+   "zh": "主题「背景元素一致」，权重 0.25，打分 4.53（tips 原文见 en）"
+  }
+ ],
+ "items_note": "16 维 EvalVerse 定义（Table 11）全量列出（D1–D16，英文原句为 'Dxx 名称: Evaluation Focus 原文'；Axis 列见 group）。另附 Fig.7 两张 dynamic rubric 样例各 5 条（共 10 条，逐字取自 PDF 抽文）。PDF 抽文把 tips 两条拼在一起，用 ' | ' 分隔，Fig.7 权重 '10.2' 等为 '序号1 权重0.2' 粘连的还原。论文无 16 维逐维的固定 rubric 列表（rubric 是动态生成的）。",
+ "full_example": {
+  "input": "Fig.7：左 Visual Quality 维度，右 Consistency 维度，prompt 为多镜头清宫场景（[shot_0_prompt] Eye-level close-up: In the center of the frame is an elderly man (Person_01) wearing a light yellow robe with gold patterns. He has a shaved forehead with a Qing Dynasty queue and a sparse beard on his chin. ...）；另有一段民间祭祀舞台 prompt（young man (Person_02) with exaggerated black butterfly face paint ... Tyndall effect ... high-saturation red, purple, and gold）。抽文无法确定两段 prompt 各对应哪侧，Consistency 侧 tips 明显指向 elderly man/Person_01 的清宫 prompt。",
+  "rubric": "见 items 中 Fig.7 左/右各 5 条（theme + weight + 2 tips + 分数）。",
+  "verdicts": "左 Visual Quality 各 theme 分：4.21 / 3.85 / 3.92 / 4.02 / 4.07；右 Consistency 各 theme 分：4.74 / 4.54 / 4.09 / 3.88 / 4.53（权重 0.2/0.2/0.2/0.15/0.25）。",
+  "final": "图中汇总数字：Visual Quality 4.05（或 4.01，抽文顺序 '4.05 4.01 4.39' 版面混乱），Consistency 4.39 / 4.74 并存；按公式复算左 = 4.014，右 = 4.389，故左 4.01、右 4.39 最合理；4.05 与 4.74 的归属待看原图确认。图注：Left (Visual Quality): themes and tips stay abstract. Right (Consistency): tips dynamically ground on specific entities in the prompt, illustrating scene-adaptation.",
+  "source": "A.4.3 Figure 7"
+ },
+ "prompt_template": "【A.4.1 Dynamic Rubric Generation（生成器 prompt，全文）】\nYou are a cinematic video evaluation expert. Generate exactly five\nrubric items for scoring videos on the {dimension} dimension.\n\nTask:\n{task_description}\n\nCaption:\n{caption}\n\nEach rubric contains:\n- a clear theme;\n- a weight in (0, 1), with all weights summing to 1;\n- at least two observable evaluation tips.\n\nOutput strict JSON:\n{\n\"rubrics\": [\n{\n\"theme\": \"...\",\n\"weight\": 0.NN,\n\"tips\": [\"...\", \"...\"]\n},\n...\n]\n}\n\n【A.4.1 Rubric-Guided Scoring（打分器 prompt，全文）】\nYou are a strict video reward judge for the {dimension} dimension.\nScore the single video on each rubric using an integer from 1 to 5.\n\nCaption:\n{caption}\n\nRubric:\n{rubric_text}\n\nRespond with exactly one line:\ntheme_1: _ theme_2: _ theme_3: _ theme_4: _ theme_5: _\n\n（A.4.1 Seed Rubric Generation 仅有文字描述，无 prompt 原文）For each training pair, the teacher receives the target dimension, generation prompt, videos, and human scores. It is asked to generate observable and dimension-specific criteria, with all rubric weights summing to one. The generated rubric is then used to score the videos and is revised when its prediction differs from the human label by more than 0.5. We use at most five revision rounds and remove near-duplicate rubrics using a token-level Jaccard threshold of 0.85.",
+ "source": "Appendix A.2 Table 11（16 维定义）；A.4.1（prompt 模板）；A.4.3 Figure 7（rubric 样例）；§4.1 公式 1–3",
+ "takeaway": "rubric 只依赖查询、不看图，可对同一指令生成一次复用；5 条 theme+权重+可观察 tips，再逐条 1–5 打分取 logits 期望加权，是修图 judge 做「按指令动态清单 + 连续分」最直接的抄法；且生成器对全局质量类维度写抽象 tips、对一致性类维度写具体实体。"
+}

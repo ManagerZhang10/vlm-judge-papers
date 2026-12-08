@@ -1,0 +1,152 @@
+{
+ "id": "2312.10240",
+ "short": "RichHF-18K",
+ "who_writes": "人工固定（统一标注指南，27 名培训并校准的标注员，每图 3 人）",
+ "size": "2 张热图（瑕疵/不合理点、错位点）+ 1 条错位关键词序列 + 4 个 5 档分；瑕疵 6 类（共 9 子条）、错位 6 类",
+ "item_format": "瑕疵：编号类别+子条+「unless specified in the text caption」例外；错位：类别定义+what-to-do（点文本哪个词、是否同时点图上区域）",
+ "judge_format": "点标注（有效半径=图高 1/20）；错位关键词逐词点选；四项分 5-point Likert（UI 5 4 3 2 1）",
+ "aggregate": "分数取 3 人平均后标准化 (s-1)/4；关键词 3 人多数投票；点转圆盘热图后 3 人平均热图",
+ "usage": "标注 -> 训练 RAHF 多任务奖励/反馈模型（预测热图、关键词、四分），用于排序、生成引导、inpainting 区域",
+ "items": [
+  {
+   "group": "Supp. 8.1 Image artifacts/implausibility definitions | 1. Distorted human/animal bodies/faces",
+   "en": "(a) Distorted/combined faces and/or body parts (unless specified in the text caption)",
+   "zh": "(a) 脸和/或身体部位畸形、融合（除非文本说明如此）"
+  },
+  {
+   "group": "Supp. 8.1 Image artifacts/implausibility definitions | 1. Distorted human/animal bodies/faces",
+   "en": "(b) Missing body parts (unless specified in the text caption)",
+   "zh": "(b) 缺失身体部位（除非文本说明如此）"
+  },
+  {
+   "group": "Supp. 8.1 Image artifacts/implausibility definitions | 1. Distorted human/animal bodies/faces",
+   "en": "(c) Additional body parts (unless specified in the text caption)",
+   "zh": "(c) 多出身体部位（除非文本说明如此）"
+  },
+  {
+   "group": "Supp. 8.1 Image artifacts/implausibility definitions | 2. Distorted objects (non human/animal)",
+   "en": "(a) Distorted objects (e.g., furniture, vehicles, buildings) (unless specified in the text caption)",
+   "zh": "(a) 物体（家具、车辆、建筑等）畸形（除非文本说明如此）"
+  },
+  {
+   "group": "Supp. 8.1 Image artifacts/implausibility definitions | 3. Distorted/Nonsensical text",
+   "en": "(a) Text that is distorted, nonsensical, or misspelled (unless specified in the text caption)",
+   "zh": "(a) 文字扭曲、无意义或拼写错误（除非文本说明如此）"
+  },
+  {
+   "group": "Supp. 8.1 Image artifacts/implausibility definitions | 4. Nonsensical Representations",
+   "en": "(a) Representations that are unrealistic/nonsensical (unless specified in the text caption), or difficult to understand",
+   "zh": "(a) 不真实/无意义、或难以理解的表现（除非文本说明如此）"
+  },
+  {
+   "group": "Supp. 8.1 Image artifacts/implausibility definitions | 5. Excessive blurriness/lack of sharpness",
+   "en": "(a) The image contains excessive blurriness or quality that detracts from the overall image (focus on one part of the image is OK)",
+   "zh": "(a) 图像过度模糊或质量问题损害整体（只聚焦于局部可以接受）"
+  },
+  {
+   "group": "Supp. 8.1 Image artifacts/implausibility definitions | 5. Excessive blurriness/lack of sharpness",
+   "en": "(b) The image contains a lack of definition/sharpness that detracts from the overall image",
+   "zh": "(b) 清晰度/锐度不足损害整体"
+  },
+  {
+   "group": "Supp. 8.1 Image artifacts/implausibility definitions | 6. Any other",
+   "en": "6. Any other artifacts or implausibility not covered above",
+   "zh": "6. 以上未覆盖的其他瑕疵或不合理"
+  },
+  {
+   "group": "Supp. 8.2 Text-image misalignment definitions and what-to-do",
+   "en": "1. Something is missing: a human/animal/object specified in the text caption is missing in the image  [what-to-do] • Click on that word of the human/animal/object in the text",
+   "zh": "缺失：文本指定的人/动物/物体在图中没有；点文本中该词"
+  },
+  {
+   "group": "Supp. 8.2 Text-image misalignment definitions and what-to-do",
+   "en": "2. Incorrect attributes: an attribute (e.g., color) of an object specified in the text is incorrect in the image  [what-to-do] • Click on that word of the attribute in the text and click on the region of the object on the image",
+   "zh": "属性错（如颜色）；点文本中的属性词，并在图上点该物体区域"
+  },
+  {
+   "group": "Supp. 8.2 Text-image misalignment definitions and what-to-do",
+   "en": "3. Incorrect actions: an action specified in the text caption is not represented in the image  [what-to-do] • Click on that word of the action in the text and click on the region of the wrong actions on the image",
+   "zh": "动作错；点文本动作词，并在图上点错误动作区域"
+  },
+  {
+   "group": "Supp. 8.2 Text-image misalignment definitions and what-to-do",
+   "en": "4. Incorrect numbers: counts of humans/animals/objects in the image do not match those specified in the text  [what-to-do] • Click on the number in the text",
+   "zh": "数量错；点文本中的数字"
+  },
+  {
+   "group": "Supp. 8.2 Text-image misalignment definitions and what-to-do",
+   "en": "5. Incorrect position: the spatial position of two entities in the image does not match that specified in the text  [what-to-do] • Click on the word of the position in the text",
+   "zh": "位置错；点文本中的位置词"
+  },
+  {
+   "group": "Supp. 8.2 Text-image misalignment definitions and what-to-do",
+   "en": "6. Other: any other inconsistency between text and image  [what-to-do] • Click on the word of the inconsistency in the text",
+   "zh": "其他不一致；点文本中对应词"
+  },
+  {
+   "group": "标注方式（正文 3.1 / Supp. 8.3）",
+   "en": "For each generated image, the annotators are first asked to examine the image and read the text prompt used to generate it. Then, they mark points on the image to indicate the location of any implausibility/artifact or misalignment w.r.t the text prompt.",
+   "zh": "先看图、读 prompt，再在图上点点标出瑕疵/不合理或与文本不对齐的位置"
+  },
+  {
+   "group": "标注方式（正文 3.1 / Supp. 8.3）",
+   "en": "The annotators are told that each marked point has an “effective radius” (1/20 of the image height), which forms an imaginary disk centering at the marked point.",
+   "zh": "每个点有「有效半径」=图高 1/20，即以该点为圆心的圆盘"
+  },
+  {
+   "group": "标注方式（正文 3.1 / Supp. 8.3）",
+   "en": "Lastly, annotators label the misaligned keywords and the four types of scores for plausibility, image-text alignment, aesthetic, and overall quality, respectively, on a 5-point Likert scale.",
+   "zh": "最后标错位关键词，并按 5 档 Likert 给 plausibility、alignment、aesthetics、overall 四项分"
+  },
+  {
+   "group": "标注方式（正文 3.1 / Supp. 8.3）",
+   "en": "Annotators are asked to first click on the image to annotate the artifact/implausible regions and misalignment regions, and then select the misaligned keywords and the fine-grained scores on the right of the panel.",
+   "zh": "先在图上点瑕疵区和错位区，再选错位关键词和细分分数"
+  },
+  {
+   "group": "标注方式（正文 3.1 / Supp. 8.3）",
+   "en": "allowing annotators to perform all annotations on the same UI, so that the fine-grained scores are based on the annotated regions and keywords.",
+   "zh": "同一界面完成全部标注，使细分分数基于已标的区域和关键词"
+  },
+  {
+   "group": "标注方式（正文 3.1 / Supp. 8.3）",
+   "en": "To ensure the annotators understand the above definitions, we provide 4-10 examples for each definition of the annotation terms in the guideline.",
+   "zh": "指南中每条定义配 4-10 个示例"
+  },
+  {
+   "group": "标注方式（正文 3.1 / Supp. 8.3）",
+   "en": "we instruct the annotators to do a quick search on the internet regarding any unfamiliar concepts in the text prompts and skip samples with confusing prompts full of strange concepts.",
+   "zh": "不熟悉的概念先上网查，prompt 满是怪概念的样本跳过"
+  },
+  {
+   "group": "标注方式（正文 3.1 / Supp. 8.3）",
+   "en": "All the annotators (27 in total) are trained with the annotation guidelines and calibrated, before they perform the annotation in order to reduce annotation discrepancy and improve quality.",
+   "zh": "27 名标注员，标前培训并校准"
+  },
+  {
+   "group": "标注方式（正文 3.1 / Supp. 8.3）",
+   "en": "we ask the annotators to mark these images with a special flag and skip the annotation.",
+   "zh": "不当图像/prompt 打特殊标记并跳过"
+  },
+  {
+   "group": "标注方式（正文 3.1 / Supp. 8.3）",
+   "en": "we strive to provide feedback to the annotators frequently to make them less nitpicking about human faces and hands.",
+   "zh": "常给标注员反馈，避免对人脸和手过度挑剔（已知 over-annotation 问题）"
+  },
+  {
+   "group": "四项 5 档分定义",
+   "en": "原文未给出：正文和附录只说 plausibility / alignment / aesthetics / overall 四项用 5-point Likert scale（UI 为 5 4 3 2 1），没有逐档（1–5）定义，也没有四项各自的分数含义说明；只称 definitions 在 supplementary，而附录只有瑕疵与错位定义",
+   "zh": "论文没有给出 5 档分的逐档定义或四项的单独评分指南"
+  },
+  {
+   "group": "分数处理",
+   "en": "We standardize the scores s with the formula (s−smin)/(smax −smin) (smax = 5 and smin = 1) so that the scores lie in the range [0, 1].",
+   "zh": "分数标准化到 0-1"
+  }
+ ],
+ "items_note": "瑕疵定义 6 类 9 子条、错位定义 6 条全量逐字；标注流程句选取关键句。四项 5 档分定义原文没有，已如实标注。",
+ "full_example": null,
+ "prompt_template": "原文未给出（人工标注，无 judge prompt）",
+ "source": "正文 3.1、3.2、3.4、Fig.1；Supplementary 8.1、8.2、8.3、8.4（txt 约 988-1120 行）",
+ "takeaway": "瑕疵清单每条都带「文本没要求才算」的例外，错位清单要求点到具体词+区域，可抄；但 5 档分没有任何逐档定义，论文无法提供可对照的评分细则。"
+}

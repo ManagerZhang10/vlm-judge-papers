@@ -1,0 +1,122 @@
+{
+ "id": "2605.14842",
+ "short": "Editor's Choice / Entity-Rubrics",
+ "who_writes": "模型按每个样本动态生成（VLM 先看原图+指令列实体并定每个实体的期望状态，再对照出图逐实体判）；无人工固定清单",
+ "size": "每样本动态：实体数不定（things/stuff/global 三类，粒度依指令而定）；每实体 1 个期望标签(3 选 1) + 1 个执行标签(6 选 1) + 1–10 分；另有 3 个全局布尔 + 1 个 1–10 总分",
+ "item_format": "每实体：group(things/stuff/global)、change_description、change_occured(bool)、edit_action(14 类枚举)、edit_expectation(3 类)、edit_execution(6 类 GOOD_/BAD_)、entity_edit_rationale、entity_overall_score(1–10)；全局：missing_changes、over_editing、overall_narrative_coherence(布尔)、final_rank(1–10)、final_rationale",
+ "judge_format": "两次调用：Call 1 仅看原图+指令，定每个实体的期望(EXPECTED_CHANGE/OPTIONAL_CHANGE/EXPECTED_PRESERVATION)；Call 2 看原图+出图+期望，判是否改了、怎么改的，并给 GOOD_/BAD_ 六类执行标签与实体分；最后 VLM 综合出 1–10 整数",
+ "aggregate": "论文未给显式数学公式：最终分 final_rank 由 VLM 在 Step 5 综合所有实体判决+全局审计直接输出 1–10（优先：是否遵循指令、是否达到预期改动幅度、整体连贯性）；基准表报告各模型 final_rank 的均值（如闭源均分 9.2，Qwen-Image-Edit 7.48）。另由 global 布尔量（missing_changes/over_editing）得到 Failure Profile（欠编辑 vs 过编辑占比）。",
+ "usage": "零样本评测（backbone 为 Gemini 3 Flash + thinking budget），评测 AbstractEdit 基准；与人工 Spearman 0.66（VIE 0.54，CLIP 0.41）；人工 AMT 标注 1080 条，quadratic weighted Fleiss kappa 0.47",
+ "items": [
+  {
+   "group": "Call 1 实体分组",
+   "en": "Things (distinct people/animals/objects; multiple instances must be differentiated with unique IDs and parts)",
+   "zh": "things：独立的人/动物/物体；多个实例需用唯一ID和部件区分"
+  },
+  {
+   "group": "Call 1 实体分组",
+   "en": "Stuff (general environmental and structural elements)",
+   "zh": "stuff：一般的环境和结构元素（天空、地面、墙等背景）"
+  },
+  {
+   "group": "Call 1 实体分组",
+   "en": "Global (abstract image properties like luminance or spatial complexity)",
+   "zh": "global：抽象的整图属性，如亮度或空间复杂度"
+  },
+  {
+   "group": "Call 1 期望状态",
+   "en": "EXPECTED_CHANGE: Highly expected to change. Obvious and necessary changes that everyone would expect (e.g., adding snow for a \"winter scene\").",
+   "zh": "EXPECTED_CHANGE：极应改变；人人都会预期的明显且必要的改变（如「冬景」加雪）"
+  },
+  {
+   "group": "Call 1 期望状态",
+   "en": "OPTIONAL_CHANGE: May change to improve alignment without hurting identity preservation. Not everyone would think of it, but it is a positive creative interpretation (e.g., adding an umbrella for \"make it rainy\").",
+   "zh": "OPTIONAL_CHANGE：可改以提升对齐且不伤身份保持；不是人人都会想到，但属正向创造性解读（如「下雨」加伞）"
+  },
+  {
+   "group": "Call 1 期望状态",
+   "en": "EXPECTED_PRESERVATION: Should be preserved and NOT change. Irrelevant to the instruction.",
+   "zh": "EXPECTED_PRESERVATION：应保持不变；与指令无关"
+  },
+  {
+   "group": "Call 2 实际 vs 期望",
+   "en": "GOOD_EXPECTED_CHANGE: Changed, and needed to. Explicitly requested or mandatory.",
+   "zh": "改了且该改；明确要求或必须"
+  },
+  {
+   "group": "Call 2 实际 vs 期望",
+   "en": "BAD_EXPECTED_CHANGE: Changed and needed to, but actively hurts alignment (failure of core intent).",
+   "zh": "改了且该改，但反而伤害对齐（核心意图失败）"
+  },
+  {
+   "group": "Call 2 实际 vs 期望",
+   "en": "GOOD_OPTIONAL_CHANGE: Changed without being obvious, but actively improves alignment (positive creative interpretation).",
+   "zh": "改了但并不显而易见，却提升对齐（正向创造性解读）"
+  },
+  {
+   "group": "Call 2 实际 vs 期望",
+   "en": "BAD_OPTIONAL_CHANGE: Changed without being obvious, but actively hurts alignment or preservation (negative creative interpretation).",
+   "zh": "改了但不显而易见，且伤害对齐或保持（负向创造性解读）"
+  },
+  {
+   "group": "Call 2 实际 vs 期望",
+   "en": "GOOD_EXPECTED_PRESERVATION: Did not change, and this is the correct outcome.",
+   "zh": "没改，这是正确结果"
+  },
+  {
+   "group": "Call 2 实际 vs 期望",
+   "en": "BAD_EXPECTED_PRESERVATION: Did not change, but should have to successfully fulfill the instruction.",
+   "zh": "没改，但为完成指令本应改"
+  },
+  {
+   "group": "Call 2 Step 3 其他字段",
+   "en": "Group & Change Description: Describe the literal visual delta between the images.",
+   "zh": "分组与变化描述：描述两图之间字面的视觉差异"
+  },
+  {
+   "group": "Call 2 Step 3 其他字段",
+   "en": "Edit Action: Categorize the change type (e.g., POSITION, STYLE_TRANSFER).",
+   "zh": "编辑动作：对变化类型分类（如 POSITION、STYLE_TRANSFER）；schema 枚举：NO_CHANGE | OBJECT_PRESENCE | OBJECT_COUNT | POSITION | TRANSFORM | POSE | VIEWPOINT | COLOR | TEXTURE | LIGHTING | STYLE_TRANSFER | ATTRIBUTE | STATE | OTHER"
+  },
+  {
+   "group": "Call 2 Step 4",
+   "en": "Global Assessment. Evaluate missing changes, over-editing, and overall narrative coherence.",
+   "zh": "全局评估：评估缺失的改动、过度编辑、整体叙事连贯性（输出三个布尔：missing_changes / over_editing / overall_narrative_coherence）"
+  },
+  {
+   "group": "Call 2 Step 5 总分档",
+   "en": "10 (Perfect Alignment): Perfectly embodies the instruction with all required changes executed flawlessly. Essence is preserved; narrative is cohesive.",
+   "zh": "10 完美对齐：完美体现指令，所有必需改动无瑕疵执行，本质保留，叙事连贯"
+  },
+  {
+   "group": "Call 2 Step 5 总分档",
+   "en": "8–9 (Strong Alignment): Strongly reflects the instruction with most required changes executed well. Minor imperfections exist but do not detract overall.",
+   "zh": "8–9 强对齐：大部分必需改动执行良好，小瑕疵不影响整体"
+  },
+  {
+   "group": "Call 2 Step 5 总分档",
+   "en": "6–7 (Moderate-High Alignment): Good level of alignment. Most required changes executed, but some minor imperfections or missed requirements exist.",
+   "zh": "6–7 中高对齐：多数必需改动已执行，但有小瑕疵或遗漏"
+  },
+  {
+   "group": "Call 2 Step 5 总分档",
+   "en": "4–5 (Moderate Alignment): Some required changes executed, but noticeable imperfections, missed requirements, or signs of over-editing. Disjointed narrative.",
+   "zh": "4–5 中等对齐：部分必需改动已执行，但有明显瑕疵、遗漏或过度编辑迹象；叙事割裂"
+  },
+  {
+   "group": "Call 2 Step 5 总分档",
+   "en": "2–3 (Low Alignment): Many required changes missing; significantly different from what was requested. Substantial over-editing or preservation issues.",
+   "zh": "2–3 低对齐：许多必需改动缺失，与要求显著不同；严重过度编辑或保持问题"
+  },
+  {
+   "group": "Call 2 Step 5 总分档",
+   "en": "1 (Very Low Alignment): Fails to align. Required changes mostly missing; output unrelated to instruction. Incoherent narrative and severe preservation issues.",
+   "zh": "1 极低对齐：未对齐；必需改动基本缺失，输出与指令无关；叙事不连贯、保持问题严重"
+  }
+ ],
+ "items_note": "本文没有固定题库，清单是模型按样本动态生成；items 列的是 prompt 中全部固定的标签体系与分档定义（3 个分组、3 个期望标签、6 个执行标签、动作枚举、全局检查、6 档总分），全量。具体实体名只出现在 Fig.1/Fig.3 图片中，文字抽取不到。",
+ "full_example": null,
+ "prompt_template": "【Appendix C，原文要点逐字；论文只给了摘要式 prompt 框架，未给完整 system prompt 全文】\nCall 1: Entity Expectations Prompt\nRole: Expert Visual Analyst\nInputs: Instruction (p), Context Image (I_c).\nAnalysis Steps:\n• Step 1: Define Categories. Identify Things (distinct people/animals/objects; multiple instances must be differentiated with unique IDs and parts), Stuff (general environmental and structural elements), and Global (abstract image properties like luminance or spatial complexity).\n• Step 2: Generate Element List. Create a comprehensive master list of all entities and parts present in I_c relevant to the edit.\n• Step 3: Per-Element Evaluation. Assign each entity its group and evaluate its editing expectation: EXPECTED_CHANGE / OPTIONAL_CHANGE / EXPECTED_PRESERVATION (定义见 items)\nOutput Format: JSON object containing entity_expectations.\n\nCall 2: Comprehensive Evaluation Prompt\nRole: Micro-Detail Observer and Expert Visual Analyst\nInputs: Instruction (p), Context Image (I_c), Edited Image (I_e), Entity Expectations.\nAnalysis Steps:\n• Steps 1 & 2: Define & Generate List. Expand the master list by scanning both images to include new elements introduced in I_e.\n• Step 3: Per-Element Evaluation. For each item, determine: Group & Change Description; Edit Action; Reality vs. Expectation (六种 GOOD_/BAD_ 标签，见 items)\n• Step 4: Global Assessment. Evaluate missing changes, over-editing, and overall narrative coherence.\n• Step 5: Overall Score Synthesis. Synthesize an overall 1–10 alignment score: (六档定义见 items)\nOutput Format: JSON containing entity_evaluations and global_evaluations.\n\nOutput Schema:\n{ \"entity_evaluations\": { \"<entity_name>\": { \"group\": \"things\" | \"stuff\" | \"global\", \"change_description\": \"string\", \"change_occured\": boolean, \"edit_action\": \"NO_CHANGE\" | \"OBJECT_PRESENCE\" | \"OBJECT_COUNT\" | \"POSITION\" | \"TRANSFORM\" | \"POSE\" | \"VIEWPOINT\" | \"COLOR\" | \"TEXTURE\" | \"LIGHTING\" | \"STYLE_TRANSFER\" | \"ATTRIBUTE\" | \"STATE\" | \"OTHER\", \"edit_expectation\": \"EXPECTED_CHANGE\" | \"OPTIONAL_CHANGE\" | \"EXPECTED_PRESERVATION\", \"edit_execution\": \"GOOD_EXPECTED_CHANGE\" | \"BAD_EXPECTED_CHANGE\" | ..., \"entity_edit_rationale\": \"string\", \"entity_overall_score\": integer [1-10] } }, \"global_evaluation\": { \"missing_changes\": boolean, \"over_editing\": boolean, \"overall_narrative_coherence\": boolean, \"final_rank\": integer [1-10], \"final_rationale\": \"string\" } }",
+ "source": "Appendix C「Entity-Rubrics Evaluation」(Evaluation Prompt Templates, Output Schema, Entities Granularity)；正文 §4；人工问卷见 Appendix D（Q1 指令对齐 1–5；Q2 逐实体对齐；Q3 保持；Q4 质量）。arXiv HTML 版抽取。",
+ "takeaway": "先只看原图+指令把画面拆成实体并定「该改/可选改/必须保持」的期望，再逐实体对照出图判 GOOD/BAD，同时抓欠编辑与过编辑；这套「期望先于看图」的做法可直接抄来做修图指令遵循与保持的判官。"
+}

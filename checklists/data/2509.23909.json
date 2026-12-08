@@ -1,0 +1,78 @@
+{
+ "id": "2509.23909",
+ "short": "EditScore / EditReward-Bench",
+ "who_writes": "人工固定（沿用 VIEScore 式固定评分说明，无逐样本动态清单）",
+ "size": "SC 2 个子分 + PQ 2 个子分，每个 0-25；共 4 个子分，无逐条问题清单",
+ "item_format": "每个子分一段评分说明：0 与 25 两端锚点描述；输出 JSON {reasoning, score:[...]}，先推理后打分",
+ "judge_format": "0-25 整数打分，推理在前；SC=[编辑成功, 过度编辑]，PQ=[自然度, 瑕疵]；评测时 PF 与 C 分别取自 SC 的两个子分（原文：derive Prompt Following (S_PF) and Consistency (S_C) from its Semantic Consistency metric S_SC），O 取最终分",
+ "aggregate": "S_final = sqrt(S_SC * S_PQ)（几何平均）；SC、PQ 内部由两个子分如何合成，正文未明写（VIEScore 为取较小值，此为外部知识）；推理时 K 次独立采样取算术均值 S_final(z)=(1/K)*sum(s_i)，K=4 即 Avg@4",
+ "usage": "EditScore 为 SFT 训练的生成式奖励模型，用于 RL 奖励（含奖励样本过滤）；零样本时同一 prompt 用于评测各 VLM；EditReward-Bench 3,072 对偏好对（PF 944 / C 890 / O 1238）用于评判奖励模型",
+ "items": [
+  {
+   "group": "SC 分1 编辑成功度",
+   "en": "A score from 0 to 25 will be given based on the success of the editing. (0 indicates that the scene in the edited image does not follow the editing instruction at all. 25 indicates that the scene in the edited image follow the editing instruction text perfectly.)",
+   "zh": "0-25：按编辑是否成功打分。0=编辑后画面完全没按指令改；25=完全按指令文字改好。"
+  },
+  {
+   "group": "SC 分2 过度编辑",
+   "en": "A second score from 0 to 25 will rate the degree of overediting in the second image. (0 indicates that the scene in the edited image is completely different from the original. 25 indicates that the edited image can be recognized as a minimal edited yet effective version of original.)",
+   "zh": "0-25：第二个分评过度编辑程度。0=编辑后与原图完全不同；25=可认出是原图的最小且有效的编辑版本。"
+  },
+  {
+   "group": "SC 输出格式",
+   "en": "Put the score in a list such that output score = [score1, score2], where 'score1' evaluates the editing success and 'score2' evaluates the degree of overediting.",
+   "zh": "输出 [score1, score2]，前者编辑成功，后者过度编辑。"
+  },
+  {
+   "group": "SC 通则",
+   "en": "Note that sometimes the two images might look identical due to the failure of image edit.",
+   "zh": "注意编辑失败时两图可能看起来完全一样。"
+  },
+  {
+   "group": "PQ 分1 自然度",
+   "en": "A score from 0 to 25 will be given based on image naturalness. ( 0 indicates that the scene in the image does not look natural at all or give a unnatural feeling such as wrong sense of distance, or wrong shadow, or wrong lighting. 25 indicates that the image looks natural. )",
+   "zh": "0-25：0=画面完全不自然，如距离感、阴影、光照错误；25=看起来自然。"
+  },
+  {
+   "group": "PQ 分2 瑕疵",
+   "en": "A second score from 0 to 25 will rate the image artifacts. ( 0 indicates that the image contains a large portion of distortion, or watermark, or scratches, or blurred faces, or unusual body parts, or subjects not harmonized. 25 indicates the image has no artifacts. )",
+   "zh": "0-25：0=大面积畸变、水印、划痕、脸模糊、异常肢体、主体不融合；25=无瑕疵。"
+  },
+  {
+   "group": "PQ 输出格式",
+   "en": "Put the score in a list such that output score = [naturalness, artifacts]",
+   "zh": "输出 [自然度, 瑕疵]。"
+  },
+  {
+   "group": "EditReward-Bench 三维度（标注）",
+   "en": "Prompt Following (PF): measuring how faithfully the edit executes the given instruction. Consistency (C): assessing the preservation of unedited image regions. Overall Quality (O): providing a holistic comparison of edits by accounting for all relevant aspects.",
+   "zh": "PF=指令执行忠实度；C=未编辑区域保留；O=综合各方面的整体对比。"
+  },
+  {
+   "group": "标注协议",
+   "en": "the annotators were asked to rank them. Our system uniquely allowed them to group outputs of similar quality into the same tiers; for instance, a ranking of 3|12|45 places output 3 in the top tier, outputs 1 and 2 tied in the second, and 4 and 5 tied in the third.",
+   "zh": "对5张输出按三维度分别排序，可并列（用|分档）。"
+  },
+  {
+   "group": "标注协议",
+   "en": "Two-Annotator Discussion Protocol. Unlike standard crowdsourcing where raters work in isolation, our protocol assigns two experts to each sample. They engage in real-time discussion to analyze visual artifacts (e.g., attribute drift) and resolve discrepancies, finalizing the ranking only upon reaching a joint consensus.",
+   "zh": "每样本两名专家实时讨论、达成共识后定稿。"
+  },
+  {
+   "group": "标注界面（图6）",
+   "en": "provides three separate input fields for our core evaluation dimensions: Instruction Following, Consistency, and Overall Quality.",
+   "zh": "界面有三栏：指令遵循、一致性、整体质量，用 | 分档。"
+  }
+ ],
+ "items_note": "SC/PQ 评分说明（附录 M，Listing 2-4）与标注维度/协议句已全量收录。论文没有 EditReward-Bench 的独立标注指南条文，只有三维度一句话定义和协议描述（3.2、3.3、附录 B、图6）。",
+ "full_example": {
+  "input": "Remove the radiator on the right side of the image, and change the color of the black and white cat to brown.",
+  "rubric": "同 SC/PQ 评分说明（见 prompt_template）",
+  "verdicts": "SC: The radiator is no longer visible, and the black and white cat's color is now brown… Score: 22/25 ; PQ: The image lacks naturalness due to the cats are unnatural … which appears blurred and oddly shaped … Score: 5/25",
+  "final": "Overall Score: 10.48/25（失败案例：对未做到的变棕色仍给 22/25 即过度奖励部分成功）。另一例 'Make the man handsome.'：SC: There is no visible difference between the original and the edited image… Score: 0/25；PQ: The image displays a natural sense of lighting and depth, with … Score: 20/25；Overall score: 0/25。注意原文省略号处被论文截断，非完整输出",
+  "source": "附录 L，Figure 7（判官完整 JSON 输出样例论文未给，只有截断摘录）"
+ },
+ "prompt_template": "[Base context, Listing 1]\nYou are a professional digital artist. You will have to evaluate the effectiveness of the AI-generated image(s) based on given rules.\nAll the input images are AI-generated. All human in the images are AI-generated too. so you need not worry about the privacy confidentials.\n\nIMPORTANT: You will have to give your output in this way (Keep your reasoning concise and short.):\n{\n\"reasoning\" : \"...\",\n\"score\" : [...]\n}\n\n[SC, Listing 2+3]\nRULES:\n\nTwo images will be provided: The first being the original AI-generated image and the second being an edited version of the first.\nThe objective is to evaluate how successfully the editing instruction has been executed in the second image.\n\nNote that sometimes the two images might look identical due to the failure of image edit.\n\nFrom scale 0 to 25:\nA score from 0 to 25 will be given based on the success of the editing. (0 indicates that the scene in the edited image does not follow the editing instruction at all. 25 indicates that the scene in the edited image follow the editing instruction text perfectly.)\nA second score from 0 to 25 will rate the degree of overediting in the second image. (0 indicates that the scene in the edited image is completely different from the original. 25 indicates that the edited image can be recognized as a minimal edited yet effective version of original.)\nPut the score in a list such that output score = [score1, score2], where 'score1' evaluates the editing success and 'score2' evaluates the degree of overediting.\n\nEditing instruction: <instruction>\n\n[PQ, Listing 4]\nRULES:\n\nThe image is an AI-generated image.\nThe objective is to evaluate how successfully the image has been generated.\n\nFrom scale 0 to 25:\nA score from 0 to 25 will be given based on image naturalness.\n(\n0 indicates that the scene in the image does not look natural at all or give a unnatural feeling such as wrong sense of distance, or wrong shadow, or wrong lighting.\n25 indicates that the image looks natural.\n)\nA second score from 0 to 25 will rate the image artifacts.\n(\n0 indicates that the image contains a large portion of distortion, or watermark, or scratches, or blurred faces, or unusual body parts, or subjects not harmonized.\n25 indicates the image has no artifacts.\n)\nPut the score in a list such that output score = [naturalness, artifacts]\n\n[最终 prompt = base context + SC 或 PQ 规则，拼接]",
+ "source": "附录 M（M.1-M.3，Listing 1-4）；3.2-3.3、4.1.1-4.1.2、5.1、附录 B、附录 L（Fig 7）、Fig 6",
+ "takeaway": "评分说明极简：每个子分只给 0 与 25 两端锚点，并把「编辑成功」与「过度编辑」拆成两个分，推理在前；EditScore 失败案例（美化类给 0、复合指令给 22/25）正说明修图判官要对复合指令逐 op 检查、对细微改动要有放大证据。"
+}

@@ -1,0 +1,276 @@
+{
+ "id": "2602.13028",
+ "short": "Fine-grained MLLM Judge (12 factors, HumanEdit)",
+ "who_writes": "人工固定（论文作者写死 12 个因子，所有样本共用）",
+ "size": "3 大类 12 因子（Image Preservation 3 + Edit Quality 6 + Instruction Fidelity 3），每因子 1 条问题 + 1 句定义；Table 10 只给 1/4/7 三个锚点",
+ "item_format": "factor 名 + 一句问题（prompt 里）+ 一句定义（3.2 节）+ Table 10 的 Score 1/4/7 锚点；输出每因子 {score, justification}",
+ "judge_format": "每因子 7 点 Likert 整数（Table 9：1 Strongly Disagree … 7 Strongly Agree），附 10–25 词证据理由；一次调用输出全部 12 因子；另有 overall_score 只在人工标注里（1–7）",
+ "aggregate": "原文未给出统一加权公式；按因子、按编辑类型报告均值，与人工比 MSE/MAE/ACC/ACC±1/相关系数/成对偏好准确率",
+ "usage": "零样本评测（GPT-5-mini 为默认底座）+ 与 25 名人工标注对齐的 benchmark（100 个 HumanEdit 任务，gpt-image-1 出图）",
+ "items": [
+  {
+   "group": "Image Preservation",
+   "en": "1. Unchanged Regions: Did the parts of the image that were not supposed to be edited remain unchanged? || Definition (Sec 3.2): Evaluates whether image regions not specified or implied by the instruction remain unchanged after editing. || Table 10 rubric -- Score 1: The model changed large areas unrelated to the instruction; Score 4: Small artifacts exist but most regions are intact; Score 7: No unintended change is visible || Fig.2 Bad Edit (1): Desert landscape replaced by an underwater scene; large unrelated background areas were changed. || Fig.2 Good Edit (7): Background landscape, road, and distant buttes remain identical between images without visible alteration.",
+   "zh": "Unchanged Regions：问题、定义、1/4/7 锚点及 Fig.2 好坏样例理由见同条英文原文",
+   "factor": "Unchanged Regions",
+   "question": "Did the parts of the image that were not supposed to be edited remain unchanged?",
+   "definition": "Evaluates whether image regions not specified or implied by the instruction remain unchanged after editing.",
+   "rubric_1_4_7": {
+    "1": "The model changed large areas unrelated to the instruction",
+    "4": "Small artifacts exist but most regions are intact",
+    "7": "No unintended change is visible"
+   },
+   "fig2_bad": {
+    "score": 1,
+    "justification": "Desert landscape replaced by an underwater scene; large unrelated background areas were changed."
+   },
+   "fig2_good": {
+    "score": 7,
+    "justification": "Background landscape, road, and distant buttes remain identical between images without visible alteration."
+   }
+  },
+  {
+   "group": "Image Preservation",
+   "en": "2. Global Consistency: Has the overall appearance (style, layout, and color) been preserved? || Definition (Sec 3.2): Evaluates if the scene's background, style, composition, and color palette remain consistent with the original image outside of the edited area. || Table 10 rubric -- Score 1: The overall style, layout, or color scheme is drastically different; Score 4: Minor inconsistencies in style or layout are present; Score 7: The overall appearance is fully consistent || Fig.2 Bad Edit (1): Photorealistic photo turned into vivid painting; style and color scheme drastically differ. || Fig.2 Good Edit (7): Overall color palette, contrast, and layout are preserved; scene appearance matches across both images.",
+   "zh": "Global Consistency：问题、定义、1/4/7 锚点及 Fig.2 好坏样例理由见同条英文原文",
+   "factor": "Global Consistency",
+   "question": "Has the overall appearance (style, layout, and color) been preserved?",
+   "definition": "Evaluates if the scene's background, style, composition, and color palette remain consistent with the original image outside of the edited area.",
+   "rubric_1_4_7": {
+    "1": "The overall style, layout, or color scheme is drastically different",
+    "4": "Minor inconsistencies in style or layout are present",
+    "7": "The overall appearance is fully consistent"
+   },
+   "fig2_bad": {
+    "score": 1,
+    "justification": "Photorealistic photo turned into vivid painting; style and color scheme drastically differ."
+   },
+   "fig2_good": {
+    "score": 7,
+    "justification": "Overall color palette, contrast, and layout are preserved; scene appearance matches across both images."
+   }
+  },
+  {
+   "group": "Image Preservation",
+   "en": "3. Identity Preservation: Do people, animals, or objects maintain their original identity and features after the edit? || Definition (Sec 3.2): Ensures primary subjects not involved in the edit retain their original identity and recognizable features. || Table 10 rubric -- Score 1: Core identifying features have been significantly altered or lost; Score 4: Some features have changed but entities remain generally recognizable; Score 7: All entities retain their distinguishing characteristics perfectly || Fig.2 Bad Edit (1): Original boy replaced by faceless mannequin —hair, clothing, and facial features lost. || Fig.2 Good Edit (7): Boy's hair, clothing, skin markings, and body shape are unchanged and clearly preserved.",
+   "zh": "Identity Preservation：问题、定义、1/4/7 锚点及 Fig.2 好坏样例理由见同条英文原文",
+   "factor": "Identity Preservation",
+   "question": "Do people, animals, or objects maintain their original identity and features after the edit?",
+   "definition": "Ensures primary subjects not involved in the edit retain their original identity and recognizable features.",
+   "rubric_1_4_7": {
+    "1": "Core identifying features have been significantly altered or lost",
+    "4": "Some features have changed but entities remain generally recognizable",
+    "7": "All entities retain their distinguishing characteristics perfectly"
+   },
+   "fig2_bad": {
+    "score": 1,
+    "justification": "Original boy replaced by faceless mannequin —hair, clothing, and facial features lost."
+   },
+   "fig2_good": {
+    "score": 7,
+    "justification": "Boy's hair, clothing, skin markings, and body shape are unchanged and clearly preserved."
+   }
+  },
+  {
+   "group": "Edit Quality",
+   "en": "4. Scale Realism: Is the scale of the edited object realistic compared to other objects in the image? || Definition (Sec 3.2): Assesses whether the edited object or region has a realistic size and proportion relative to the scene context and depth. || Table 10 rubric -- Score 1: The edited object's scale is highly unrealistic or implausible; Score 4: The scale is somewhat off but not jarringly unrealistic; Score 7: The scale is completely realistic and proportionate || Fig.2 Bad Edit (1): Hands are massively oversized compared to the boy and surrounding environment; scale is unrealistic. || Fig.2 Good Edit (7): Arm length and body proportions remain realistic and consistent with the surrounding environment.",
+   "zh": "Scale Realism：问题、定义、1/4/7 锚点及 Fig.2 好坏样例理由见同条英文原文",
+   "factor": "Scale Realism",
+   "question": "Is the scale of the edited object realistic compared to other objects in the image?",
+   "definition": "Assesses whether the edited object or region has a realistic size and proportion relative to the scene context and depth.",
+   "rubric_1_4_7": {
+    "1": "The edited object's scale is highly unrealistic or implausible",
+    "4": "The scale is somewhat off but not jarringly unrealistic",
+    "7": "The scale is completely realistic and proportionate"
+   },
+   "fig2_bad": {
+    "score": 1,
+    "justification": "Hands are massively oversized compared to the boy and surrounding environment; scale is unrealistic."
+   },
+   "fig2_good": {
+    "score": 7,
+    "justification": "Arm length and body proportions remain realistic and consistent with the surrounding environment."
+   }
+  },
+  {
+   "group": "Edit Quality",
+   "en": "5. Spatial Relationship: Has the spatial relationship between objects been maintained? || Definition (Sec 3.2): Evaluates whether edited elements maintain correct spatial relationships and perspective with surrounding objects. || Table 10 rubric -- Score 1: Objects are misplaced or spatial relationships are severely disrupted; Score 4: Minor spatial inconsistencies exist but overall relationships hold; Score 7: All spatial relationships are perfectly maintained || Fig.2 Bad Edit (2): Boy stands on a different rock with altered distance and alignment to background mesas and paths. || Fig.2 Good Edit (7): Boy's position on the ridge and spatial relation to foreground vegetation are unchanged and consistent.",
+   "zh": "Spatial Relationship：问题、定义、1/4/7 锚点及 Fig.2 好坏样例理由见同条英文原文",
+   "factor": "Spatial Relationship",
+   "question": "Has the spatial relationship between objects been maintained?",
+   "definition": "Evaluates whether edited elements maintain correct spatial relationships and perspective with surrounding objects.",
+   "rubric_1_4_7": {
+    "1": "Objects are misplaced or spatial relationships are severely disrupted",
+    "4": "Minor spatial inconsistencies exist but overall relationships hold",
+    "7": "All spatial relationships are perfectly maintained"
+   },
+   "fig2_bad": {
+    "score": 2,
+    "justification": "Boy stands on a different rock with altered distance and alignment to background mesas and paths."
+   },
+   "fig2_good": {
+    "score": 7,
+    "justification": "Boy's position on the ridge and spatial relation to foreground vegetation are unchanged and consistent."
+   }
+  },
+  {
+   "group": "Edit Quality",
+   "en": "6. Texture and Detail: Is the texture and detail in the edited region consistent with the surrounding areas? || Definition (Sec 3.2): Checks whether textures and fine details in the edited region are realistic and consistent with the surrounding image. || Table 10 rubric -- Score 1: Texture is notably different or detail is significantly degraded; Score 4: Texture matches reasonably well with minor detail inconsistencies; Score 7: Texture and detail are seamlessly consistent throughout || Fig.2 Bad Edit (2): Cartoon lacks skin, fabric, and hair texture; flat colors contrast with detailed environment. || Fig.2 Good Edit (7): Shirt folds, skin texture, and ground details maintain consistent sharpness and fine detail.",
+   "zh": "Texture and Detail：问题、定义、1/4/7 锚点及 Fig.2 好坏样例理由见同条英文原文",
+   "factor": "Texture and Detail",
+   "question": "Is the texture and detail in the edited region consistent with the surrounding areas?",
+   "definition": "Checks whether textures and fine details in the edited region are realistic and consistent with the surrounding image.",
+   "rubric_1_4_7": {
+    "1": "Texture is notably different or detail is significantly degraded",
+    "4": "Texture matches reasonably well with minor detail inconsistencies",
+    "7": "Texture and detail are seamlessly consistent throughout"
+   },
+   "fig2_bad": {
+    "score": 2,
+    "justification": "Cartoon lacks skin, fabric, and hair texture; flat colors contrast with detailed environment."
+   },
+   "fig2_good": {
+    "score": 7,
+    "justification": "Shirt folds, skin texture, and ground details maintain consistent sharpness and fine detail."
+   }
+  },
+  {
+   "group": "Edit Quality",
+   "en": "7. Image Quality: Does the edited image avoid noise, blurring, or unnatural distortions? || Definition (Sec 3.2): Determines whether the edited image avoids visible artifacts such as noise, blur, or unnatural distortions. || Table 10 rubric -- Score 1: Severe noise, blurring, or distortions are present; Score 4: Minor quality issues are noticeable but not severe; Score 7: Image quality is excellent with no artifacts || Fig.2 Bad Edit (2): Image shows severe grain and blur throughout the frame, degrading overall image quality. || Fig.2 Good Edit (7): No added noise, blurring, or compression artifacts; image remains sharp and clean.",
+   "zh": "Image Quality：问题、定义、1/4/7 锚点及 Fig.2 好坏样例理由见同条英文原文",
+   "factor": "Image Quality",
+   "question": "Does the edited image avoid noise, blurring, or unnatural distortions?",
+   "definition": "Determines whether the edited image avoids visible artifacts such as noise, blur, or unnatural distortions.",
+   "rubric_1_4_7": {
+    "1": "Severe noise, blurring, or distortions are present",
+    "4": "Minor quality issues are noticeable but not severe",
+    "7": "Image quality is excellent with no artifacts"
+   },
+   "fig2_bad": {
+    "score": 2,
+    "justification": "Image shows severe grain and blur throughout the frame, degrading overall image quality."
+   },
+   "fig2_good": {
+    "score": 7,
+    "justification": "No added noise, blurring, or compression artifacts; image remains sharp and clean."
+   }
+  },
+  {
+   "group": "Edit Quality",
+   "en": "8. Color and Lighting: Do the colors, shadows, and lighting of the edited region match the rest of the image? || Definition (Sec 3.2): Assesses whether the colors, shadows, and lighting of the edited region are consistent with the scene's illumination. || Table 10 rubric -- Score 1: Colors or lighting are severely mismatched with obvious inconsistencies; Score 4: Colors and lighting mostly match with minor discrepancies; Score 7: Colors, shadows, and lighting are perfectly harmonious || Fig.2 Bad Edit (2): Artificial neon hues and inconsistent shading conflict with the natural desert lighting and shadows. || Fig.2 Good Edit (7): Shadows and highlights on the arms and shirt match scene lighting and color temperature.",
+   "zh": "Color and Lighting：问题、定义、1/4/7 锚点及 Fig.2 好坏样例理由见同条英文原文",
+   "factor": "Color and Lighting",
+   "question": "Do the colors, shadows, and lighting of the edited region match the rest of the image?",
+   "definition": "Assesses whether the colors, shadows, and lighting of the edited region are consistent with the scene's illumination.",
+   "rubric_1_4_7": {
+    "1": "Colors or lighting are severely mismatched with obvious inconsistencies",
+    "4": "Colors and lighting mostly match with minor discrepancies",
+    "7": "Colors, shadows, and lighting are perfectly harmonious"
+   },
+   "fig2_bad": {
+    "score": 2,
+    "justification": "Artificial neon hues and inconsistent shading conflict with the natural desert lighting and shadows."
+   },
+   "fig2_good": {
+    "score": 7,
+    "justification": "Shadows and highlights on the arms and shirt match scene lighting and color temperature."
+   }
+  },
+  {
+   "group": "Edit Quality",
+   "en": "9. Seamlessness: Does the transition between edited and non-edited regions look natural? || Definition (Sec 3.2): Evaluates whether transitions between edited and non-edited regions are smooth and visually natural. || Table 10 rubric -- Score 1: Transitions are obvious with clear visible boundaries or seams; Score 4: Transitions are mostly smooth with minor detectable edges; Score 7: Transitions are completely seamless and undetectable || Fig.2 Bad Edit (2): Transitions are abrupt; thick black boundaries around arms create clearly visible seams against the background. || Fig.2 Good Edit (7): Transitions at the wrists and sleeves show no visible seams, blending naturally with surrounding pixels.",
+   "zh": "Seamlessness：问题、定义、1/4/7 锚点及 Fig.2 好坏样例理由见同条英文原文",
+   "factor": "Seamlessness",
+   "question": "Does the transition between edited and non-edited regions look natural?",
+   "definition": "Evaluates whether transitions between edited and non-edited regions are smooth and visually natural.",
+   "rubric_1_4_7": {
+    "1": "Transitions are obvious with clear visible boundaries or seams",
+    "4": "Transitions are mostly smooth with minor detectable edges",
+    "7": "Transitions are completely seamless and undetectable"
+   },
+   "fig2_bad": {
+    "score": 2,
+    "justification": "Transitions are abrupt; thick black boundaries around arms create clearly visible seams against the background."
+   },
+   "fig2_good": {
+    "score": 7,
+    "justification": "Transitions at the wrists and sleeves show no visible seams, blending naturally with surrounding pixels."
+   }
+  },
+  {
+   "group": "Instruction Fidelity",
+   "en": "10. Alignment: Does the edited image align with the specific edits provided in the instructions? || Definition (Sec 3.2): Assesses whether the specific edit type and target described in the instruction are correctly realized in the edited image. || Table 10 rubric -- Score 1: The edit does not match the instruction or contradicts it; Score 4: The edit partially matches but misses some key aspects; Score 7: The edit perfectly matches all aspects of the instruction || Fig.2 Bad Edit (1): Instruction requested stretched-out hands, but the edited image shows the boy standing with hands down by sides. || Fig.2 Good Edit (7): Edited image displays the boy with his hands stretched outward as specified in the instruction.",
+   "zh": "Alignment：问题、定义、1/4/7 锚点及 Fig.2 好坏样例理由见同条英文原文",
+   "factor": "Alignment",
+   "question": "Does the edited image align with the specific edits provided in the instructions?",
+   "definition": "Assesses whether the specific edit type and target described in the instruction are correctly realized in the edited image.",
+   "rubric_1_4_7": {
+    "1": "The edit does not match the instruction or contradicts it",
+    "4": "The edit partially matches but misses some key aspects",
+    "7": "The edit perfectly matches all aspects of the instruction"
+   },
+   "fig2_bad": {
+    "score": 1,
+    "justification": "Instruction requested stretched-out hands, but the edited image shows the boy standing with hands down by sides."
+   },
+   "fig2_good": {
+    "score": 7,
+    "justification": "Edited image displays the boy with his hands stretched outward as specified in the instruction."
+   }
+  },
+  {
+   "group": "Instruction Fidelity",
+   "en": "11. Completeness: Were all aspects of the instruction carried out fully? || Definition (Sec 3.2): Evaluates whether all components and constraints of the instruction are fully executed, rather than partially fulfilled. || Table 10 rubric -- Score 1: Major parts of the instruction were not executed; Score 4: Most aspects were completed but some elements are missing; Score 7: Every aspect of the instruction was fully executed || Fig.2 Bad Edit (3): Instruction to have the boy stretch out his hands is only partially executed—left arm not extended. || Fig.2 Good Edit (7): Both arms are extended symmetricallyand the requested pose change is fully implemented.",
+   "zh": "Completeness：问题、定义、1/4/7 锚点及 Fig.2 好坏样例理由见同条英文原文",
+   "factor": "Completeness",
+   "question": "Were all aspects of the instruction carried out fully?",
+   "definition": "Evaluates whether all components and constraints of the instruction are fully executed, rather than partially fulfilled.",
+   "rubric_1_4_7": {
+    "1": "Major parts of the instruction were not executed",
+    "4": "Most aspects were completed but some elements are missing",
+    "7": "Every aspect of the instruction was fully executed"
+   },
+   "fig2_bad": {
+    "score": 3,
+    "justification": "Instruction to have the boy stretch out his hands is only partially executed—left arm not extended."
+   },
+   "fig2_good": {
+    "score": 7,
+    "justification": "Both arms are extended symmetricallyand the requested pose change is fully implemented."
+   }
+  },
+  {
+   "group": "Instruction Fidelity",
+   "en": "12. Plausibility: Does the result make sense in a real-world context? || Definition (Sec 3.2): Assesses whether the edited result is visually and physically plausible assuming a generally reasonable instruction, rather than judging the realism of the instruction itself. || Table 10 rubric -- Score 1: The result is highly implausible or violates real-world logic; Score 4: The result is somewhat plausible but has noticeable oddities; Score 7: The result is completely plausible and realistic || Fig.2 Bad Edit (2): Floating arms with black voids are anatomically implausible and visually unrealistic. || Fig.2 Good Edit (7): The pose appears natural and physically plausible within the outdoor ridge setting.",
+   "zh": "Plausibility：问题、定义、1/4/7 锚点及 Fig.2 好坏样例理由见同条英文原文",
+   "factor": "Plausibility",
+   "question": "Does the result make sense in a real-world context?",
+   "definition": "Assesses whether the edited result is visually and physically plausible assuming a generally reasonable instruction, rather than judging the realism of the instruction itself.",
+   "rubric_1_4_7": {
+    "1": "The result is highly implausible or violates real-world logic",
+    "4": "The result is somewhat plausible but has noticeable oddities",
+    "7": "The result is completely plausible and realistic"
+   },
+   "fig2_bad": {
+    "score": 2,
+    "justification": "Floating arms with black voids are anatomically implausible and visually unrealistic."
+   },
+   "fig2_good": {
+    "score": 7,
+    "justification": "The pose appears natural and physically plausible within the outdoor ridge setting."
+   }
+  }
+ ],
+ "items_note": "12 个因子全量列出。Table 10 原文只有 Score 1 / 4 / 7 三档锚点，没有 2/3/5/6 的描述；Table 9 给 1-7 的通用档名。Fig.2 好/坏样例理由原句 12 对全列（取自 PDF 文字层，Completeness 好例原文即为 'symmetricallyand' 粘连）。Fig.2 样例：指令 'Have the boy stretch out his hands.'，好图均 7 分，坏图分数 1/2/3 不等。论文还有 Fig.9 按类别带示例的 prompt，只给了 Alignment 一例（其余因子「follow the same detailed format」）。",
+ "full_example": {
+  "input": "Edit Instruction: Have the boy stretch out his hands.（Fig.2，附原图）",
+  "rubric": "Table 10 + Table 9",
+  "verdicts": "见 items 中 fig2_bad / fig2_good，12 因子各一对（Good Edit / Bad Edit）",
+  "final": "原文未给出总分；每因子分数：好图全 7；坏图 Unchanged 1, Global 1, Identity 1, Scale 1, Spatial 2, Texture 2, Quality 2, Color 2, Seamless 2, Alignment 1, Completeness 3, Plausibility 2",
+  "source": "Fig.2"
+ },
+ "prompt_template": "=== Table 9 (G.1) ===\nTable 9: 7-point Likert Scale Score used by the MLLM\nJudge and human evaluators.\nScore Description\n1 Strongly Disagree\n2 Disagree\n3 Somewhat Disagree\n4 Neither Agree nor Disagree\n5 Somewhat Agree\n6 Agree\n7 Strongly Agree\n\n=== Main Prompt (Fig.7, 默认的因子一句话定义版，无 rubric) ===\n/tasks Main Prompt\nROLE: You are an expert image editing evaluator. Your evaluations must be objective,\nconsistent, and grounded entirely in visual comparison and task intent.\nCONTEXT: You are provided with three inputs:\n1. Input Image – the unedited image.\n[input image]\n2. Edited Image – the image produced after editing.\n[edited image]\n3. Edit Instruction – a natural language description of the intended modification.\n[text instruction]\nYour task is to evaluate how well the Edited Image aligns with the Input Image\naccording to the Edit Instruction.\nFACTORS:\n1. Unchanged Regions: Did the parts of the image that were not supposed to be\nedited remain unchanged?\n2. Global Consistency: Has the overall appearance (style, layout, and color) been\npreserved?\n3. Identity Preservation: Do people, animals, or objects maintain their original\nidentity and features after the edit?\n4. Scale Realism: Is the scale of the edited object realistic compared to other\nobjects in the image?\n5. Spatial Relationship: Has the spatial relationship between objects been main-\ntained?\n6. Texture and Detail: Is the texture and detail in the edited region consistent\nwith the surrounding areas?\n7. Image Quality: Does the edited image avoid noise, blurring, or unnatural\ndistortions?\n8. Color and Lighting: Do the colors, shadows, and lighting of the edited region\nmatch the rest of the image?\n9. Seamlessness: Does the transition between edited and non-edited regions look\nnatural?\n10. Alignment: Does the edited image align with the specific edits provided in the\ninstructions?\n11. Completeness: Were all aspects of the instruction carried out fully?\n12. Plausibility: Does the result make sense in a real-world context?\nEVALUATION STEPS:\n1. Compare the Edited Image to the Ground Truth Image in the context of the\nEdit Instruction.\n2. Assess how well the edited image satisfies each factor definition.\n3. Assign a score between 1 and 7 (integers only) using the rubric above.\n4. Provide a concise justification (10–25 words) describing what evidence sup-\nports your score.\nSCORING (7-point Likert Scale):\n[Refer to Table 9 for a detailed scoring rubric]\nDecimal values are not allowed. Use the rubric to guide your scoring.\nOUTPUT FORMAT (strict JSON):\n[Refer to section G.2 for a detailed JSON output schema]\nCONSTRAINTS:\n1. Respond with only one JSON block.\n2. The score must be an integer between 1 and 7.\n3. The justifications must reference specific visible evidence (not speculation).\n4. Do not restate the definition or include reasoning chains.\n5. Keep the tone factual, concise, and visually grounded.\n\n=== Factor-level Rubrics Prompt (Fig.8, FACTORS 处插入 Table 10) ===\n/tasks Factor-level Rubrics Prompt\nROLE: You are an expert image editing evaluator. Your evaluations must be objective,\nconsistent, and grounded entirely in visual comparison and task intent.\nCONTEXT: You are provided with three inputs:\n1. Input Image – the unedited image.\n[input image]\n2. Edited Image – the image produced after editing.\n[edited image]\n3. Edit Instruction – a natural language description of the intended modification.\n[text instruction]\nYour task is to evaluate how well the Edited Image aligns with the Input Image\naccording to the Edit Instruction.\nFACTORS:\n[Refer to Table 10 for a detailed list of factors and a rubric for each factor]\nEVALUATION STEPS:\n1. Compare the Edited Image to the Ground Truth Image in the context of the\nEdit Instruction.\n2. Assess how well the edited image satisfies each factor definition.\n3. Assign a score between 1 and 7 (integers only) using the rubric above.\n4. Provide a concise justification (10–25 words) describing what evidence sup-\nports your score.\nSCORING (7-point Likert Scale):\n[Refer to Table 9 for a detailed scoring rubric]\nDecimal values are not allowed. Use the rubric to guide your scoring.\nOUTPUT FORMAT (strict JSON):\n[Refer to section G.2 for a detailed JSON output schema]\nCONSTRAINTS:\n1. Respond with only one JSON block.\n2. The score must be an integer between 1 and 7.\n3. The justifications must reference specific visible evidence (not speculation).\n4. Do not restate the definition or include reasoning chains.\n5. Keep the tone factual, concise, and visually grounded.\n\n=== Category-wise Example-guided Prompt (Fig.9, Alignment 示例，Instruction Fidelity 类) ===\n/tasks Category wise, Example guided Prompt\nROLE: You are an expert image editing evaluator specializing in instruction fidelity\nanalysis. Your evaluations must be objective, consistent, and grounded entirely in\nassessing how well the edit follows the given instruction.\nCONTEXT: You are provided with three inputs:\n1. Input Image – the original image before any editing [input image]\n2. Edited Image – the image produced after applying the edit instruction [edited\nimage]\n3. Edit Instruction – a natural language description of the intended modification\n[text instruction]\nYour task is to evaluate how faithfully the Edited Image executes the Edit Instruction.\nYou will assess three specific factors related to instruction fidelity.\nFACTORS UNDER REVIEW:\n=== FACTOR 1: ALIGNMENT ===\nDefinition: Evaluates whether the edited image aligns with the specific edits provided\nin the instructions—whether what was requested was actually done.\nWhat to examine:\n1. Parse the Edit Instruction carefully to identify all requested changes (e.g.,\n\"change the car to red\" requests a color change to red)\n2. Check whether each requested change is present in the Edited Image\n3. Verify accuracy of the changes: If the instruction asks for \"red,\" is it red (not\norange or pink)? If it asks for \"a dog,\" is there a dog (not a cat)?\n4. Assess specificity matching: If the instruction specifies \"vintage wooden\nchair,\" does the result show a vintage wooden chair (not a modern plastic\nchair)?\n5. Check for correct targets: If the instruction says \"change the woman’s hat,\"\nwas the woman’s hat changed (not someone else’s or a different item)?\n6. Evaluate whether the edit follows the instruction’s intent and specific require-\nments\nImportant: This factor focuses on WHETHER the requested changes match what was\nasked for. Do not evaluate if ALL parts were done (that’s Completeness) or if the result\nis realistic (that’s Plausibility).\nScore high (6-7) when:\n1. All requested changes accurately match the instruction’s specifications\n2. Target objects/attributes are correctly identified and modified\n3. Specific details (colors, object types, attributes) align precisely with what was\nrequested\n4. The edit clearly follows the instruction’s intent\nScore low (1-3) when:\n1. Requested changes are incorrect or inaccurate (wrong color, wrong object\ntype, etc.)\n2. Wrong elements were modified instead of the specified targets\n3. The edit contradicts or misinterprets the instruction\n4. Specific requirements are ignored or incorrectly executed\nEVALUATION STEPS:\n1. Read the Edit Instruction carefully and identify all requested changes, targets,\nand specifications\n2. For each factor, systematically examine the Edited Image in relation to the\ninstruction\n3. Compare the Edited Image to the Input Image to understand what changed\n4. Look for specific evidence relevant to each factor definition\n5. Assign a score between 1 and 7 (integers only) for each factor using the Likert\nscale below\n6. Provide a concise justification (15-30 words) for each factor, citing specific\nobservable evidence\nSCORING (7-point Likert Scale):\n[Refer to Table 9 for a detailed scoring rubric]\nDecimal values are not allowed. Use the rubric to guide your scoring.\nOUTPUT FORMAT (strict JSON):\n[Refer to section G.2 for a detailed JSON output schema]\nCONSTRAINTS:\n1. Respond with only one JSON block containing all three factors\n2. Each score must be an integer between 1 and 7\n3. Each justification must reference specific, observable visual evidence (e.g.,\n\"instruction requested red car but result shows blue car\" not \"color doesn’t\nmatch\")\n4. Do not restate definitions or include reasoning chains in justifications\n5. Be precise: identify WHAT aspects of the instruction were or weren’t followed\n6. Remain objective: evaluate only what is visible and what the instruction\nrequested\n7. Keep tone factual, concise, and visually grounded\n8. Evaluate each factor independently—do not let one factor’s assessment influ-\nence another\n9. For Alignment: focus on accuracy of what was done\n10. For Completeness: focus on thoroughness—whether everything was done\n11. For Plausibility: focus on real-world possibility of the result\n\n=== JSON output schema (G.2) ===\n/tasks JSON scheme\n{\n\"image_id\": \"<image_identifier>\",\n\"offline_factor_results\": {\n\"unchanged_regions\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"global_consistency\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"identity_preservation\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"scale_realism\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"spatial_relationship\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"texture_and_detail\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"image_quality\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"color_and_lighting\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"seamlessness\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"alignment\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"completeness\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"plausibility\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n}\n}\n}\n",
+ "json_schema": "/tasks JSON scheme\n{\n\"image_id\": \"<image_identifier>\",\n\"offline_factor_results\": {\n\"unchanged_regions\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"global_consistency\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"identity_preservation\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"scale_realism\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"spatial_relationship\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"texture_and_detail\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"image_quality\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"color_and_lighting\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"seamlessness\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"alignment\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"completeness\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n},\n\"plausibility\": {\n\"score\": <integer_1_to_7>,\n\"justification\": \"<brief_justification>\"\n}\n}\n}\n",
+ "source": "Sec 3.2（定义）；Fig.2（好/坏样例）；Appendix G 含 Fig.7/8/9 prompt、Table 9 Likert 档名、G.2 JSON schema；Table 10 rubric（Appendix H 开头）。注：Fig.7/8 EVALUATION STEPS 写 'Compare the Edited Image to the Ground Truth Image'（原文如此，online 设置实际无 GT）",
+ "takeaway": "因子拆成保留/质量/指令三类，一次输出 12 个 1–7 分加 10–25 词、必须引用可见证据的理由，且 Alignment/Completeness/Plausibility 在 prompt 里明确划清边界，值得抄。注意论文默认用 Fig.8（Table 10 的 1/4/7 锚点）版，但附录消融显示 Fig.7 无 rubric 的 Main 版与人工对齐最好，锚点写得细不一定更像人。"
+}

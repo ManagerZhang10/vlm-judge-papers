@@ -1,0 +1,98 @@
+{
+ "id": "2310.18235",
+ "short": "DSG",
+ "who_writes": "模型按每个样本动态生成（PaLM2，少样本 preamble，in-context 示例取自人工标注、固定 seed；TIFA160 另有 3 位专家人工标注 tuple/依赖作对照）",
+ "size": "每个 prompt 动态生成：原子 tuple 数不定（Fig.4 样例 7 条）。语义类别 4 大类（entity/attribute/relation/global）、Table 8 共 14 个细类；DSG-1k 共 1,060 个 prompt、8,258 题（3,398+2,251+2,082+527）",
+ "item_format": "三步产物：(1) 'id | tuple'，entity/global 为 1-tuple，attribute 为 2-tuple（属性, 实体），relation 为 3-tuple（关系, 主体, 客体），前缀写语义类别如 'Entity - whole (motorcycle)'；(2) 'id | question' 二元 yes/no 问题；(3) 'id | dependencies (comma separated)' 父 tuple id 列表，构成 DAG",
+ "judge_format": "每题交给 VQA 模型（PaLI/mPLUG/InstructBLIP）答 yes/no；answer==yes 记 1 否则 0",
+ "aggregate": "id2scores[id]=1 if VQA answer=='yes' else 0；若任一父题得分为 0，则该子题得分强制置 0（DSG 主方案；消融：DSG(drop)=丢弃子题不计，DSG(w/o dep)=不看依赖）；final = sum(id2scores.values()) / len(id2scores)",
+ "usage": "零样本评测 T2I 图文对齐（与人工 1-5 Likert 做相关性：PaLI 下 Spearman 0.571 / Kendall 0.458）；同时发布 DSG-1k 基准",
+ "items": [
+  {
+   "group": "Entity",
+   "en": "whole (entire entity, e.g., chair)",
+   "zh": "整体实体"
+  },
+  {
+   "group": "Entity",
+   "en": "part (part of entity, e.g., back of chair)",
+   "zh": "实体的部分"
+  },
+  {
+   "group": "Attribute",
+   "en": "color (e.g., red book)",
+   "zh": "颜色"
+  },
+  {
+   "group": "Attribute",
+   "en": "type (e.g., aviator goggles)",
+   "zh": "类型"
+  },
+  {
+   "group": "Attribute",
+   "en": "material (e.g., wooden chair)",
+   "zh": "材质"
+  },
+  {
+   "group": "Attribute",
+   "en": "count (e.g., 5 geese)",
+   "zh": "数量"
+  },
+  {
+   "group": "Attribute",
+   "en": "texture (e.g., rough surface)",
+   "zh": "纹理"
+  },
+  {
+   "group": "Attribute",
+   "en": "text rendering (e.g., letters “Macaroni”)",
+   "zh": "文字渲染"
+  },
+  {
+   "group": "Attribute",
+   "en": "shape (e.g., triangle block)",
+   "zh": "形状"
+  },
+  {
+   "group": "Attribute",
+   "en": "size (e.g., large fence)",
+   "zh": "大小"
+  },
+  {
+   "group": "Attribute",
+   "en": "原文未给定义（Fig.4样例: parked / painted / chipped）",
+   "zh": "状态"
+  },
+  {
+   "group": "Relation",
+   "en": "spatial (e.g., A next to B)",
+   "zh": "空间关系"
+  },
+  {
+   "group": "Relation",
+   "en": "action (A kicks B)",
+   "zh": "动作关系"
+  },
+  {
+   "group": "Relation",
+   "en": "scale（仅出现在 Table 8 统计，rel-scale 274 题，正文未定义）",
+   "zh": "比例关系"
+  },
+  {
+   "group": "Global",
+   "en": "Global (e.g., bright lighting)",
+   "zh": "全局（如光照）"
+  }
+ ],
+ "items_note": "这里列的是语义类别（原文 Fig.3 图注 + Table 8）。论文没有固定的问题清单：问题是每个 prompt 现生成的。论文正文/附录也没有给出三步 prompt 里的 ${HUMAN ANNOTATION EXAMPLES} 具体示例（preamble 实际 few-shot 内容不在论文中，tuple 步 >20 个示例）。Table 8 各细类题数：ent-whole 2751, ent-part 647, att-state 930, att-color 427, att-type 244, att-material 98, att-count 190, att-size 85, att-texture 79, att-text rendering 110, att-shape 88, rel-spatial 1808, rel-scale 274, global 527。注意 Table 8/15 里还出现 att-style 与 rel-action，与 Fig.3 的列表不完全一致。",
+ "full_example": {
+  "input": "“A blue motorcycle parked by paint chipped doors.”",
+  "rubric": "Prompt → Tuples:\n1. Entity - whole (motorcycle)\n2. Entity - whole (doors)\n3. Attribute - color (motorcycle, blue)\n4. Attribute - state (doors, painted)\n5. Attribute - state (door paint, chipped)\n6. Attribute - state (motorcycle, parked)\n7. Relation - spatial (motorcycle, doors, next to)\n\nTuples → Questions:\n1. Is there a motorcycle?\n2. Are there some doors?\n3. Is the motorcycle blue?\n4. Are the doors painted?\n5. Is the door paint chipped?\n6. Is the motorcycle parked?\n7. Is the motorcycle next to the doors?\n\nTuples → Dependencies:\n1. Independent\n2. Independent\n3. Needs 1 being true\n4. Needs 2 being true\n5. Needs 4 being true\n6. Needs 1 being true\n7. Needs 1 and 2 being true",
+  "verdicts": "原文未给出该样例的逐题 VQA 判决（Fig.4 只展示生成的 DAG）；打分规则见 aggregate 与附录 G 伪代码。另有正文例：「is there a motorcycle?」(root) 模型答 no 而「is the motorcycle blue?」答 yes 属无效查询，应按 DSG 规则把子题置 0。",
+  "final": "原文未给出该样例的最终分数；按规则 = 7 题中 yes 的个数（子题受父题 no 清零）/ 7",
+  "source": "Fig.4（正文 Sec.3）；打分规则 Appendix G Algorithm 1 与 Appendix D.1"
+ },
+ "prompt_template": "（Appendix A, Fig.7，原文全文；示例占位符 ${HUMAN ANNOTATION EXAMPLES} 的内容论文未给）\n\n[Tuple generation]\nTask: given input prompts, describe each scene with skill-specific tuples. Do not generate same tuples again. Do not generate tuples that are not explicitly described in the prompts.\noutput format: id | tuple\n${HUMAN ANNOTATION EXAMPLES}\n\n[Question generation]\nTask: given input prompts and skill-specific tuples, re-write tuple each in natural language question.\noutput format: id | question\n${HUMAN ANNOTATION EXAMPLES}\n\n[Dependency generation]\nTask: given input prompts and tuples, describe the parent tuples of each tuple.\noutput format: id | dependencies (comma separated)\n${HUMAN ANNOTATION EXAMPLES}\n\n（Fig.8 另有评估问题质量的 Precision / Recall / Uniqueness 三个 GPT-3.5 preamble：\nPrecision: Task: a model generated questions to check semantics of images generated from prompts. Given prompts (ground-truth), tuples that decompose the prompts (ground-truth), and questions generated by the model, check the ids of the questions that are not entailed with the tuples. entailed questions: id of questions | ids of tuples entailed with each question wrong questions: ids of questions that are not entailed with GT tuples.\nRecall: ... check the ids of tuples are covered by the questions. covered tuples: id of tuples | ids of questions covering each tuple missed tuples: ids of missed tuples\nUniqueness: ... check the ids of duplicated questions. output format: ids of duplicated questions）\n\n（Appendix G 伪代码中的三个 prompt 均截断为 '...'）",
+ "source": "Sec.3 + Fig.3/Fig.4；Appendix A Fig.7/Fig.8（prompt）；Appendix B Table 7/8（统计）；Appendix D.1（依赖处理三种方式）；Appendix G Algorithm 1（打分）",
+ "takeaway": "可抄：把指令拆成原子 yes/no 检查项并建父子依赖（父不过则子直接记 0，避免『没有摩托车却说它是蓝的』这类无效判定），最终分=通过题数/总题数；分三步生成 tuple→问题→依赖，每步 few-shot 示例更多。"
+}

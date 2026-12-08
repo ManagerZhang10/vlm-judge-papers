@@ -1,0 +1,213 @@
+{
+ "id": "2610.02967",
+ "short": "Arena Pref+Rubric Rewards（T2I 后训练）",
+ "who_writes": "模型按每个 prompt 离线生成一次并存库（gemini-3-pro-preview 拆忠实度 DAG；gemini-3.1-pro-preview 写约束清单+意图标签+防作弊适用性）；人只固定了 2 道防作弊检测题；RL 循环里只调用 Qwen3.6-27B 做 yes/no 判官",
+ "size": "忠实度：10k 训练 prompt 共 182,230 题（均 18.2/prompt，中位 17，最大 70，带依赖 DAG）；约束：26,213 题（strict 3,140 / neutral 4,443 / open 2,405 / 失败 12，open 不出题）；防作弊检测 2 类固定题（文字乱码、写实偏移）；Ideogram-4 另有 OCR 轴",
+ "item_format": "忠实度题：id、依赖父题列表（[–]=根，[0,3]=依赖 0 和 3）、一个原子 yes/no 问题（只查一个视觉属性：物体存在/颜色/数量/空间关系/动作/风格/文字）；约束题：措辞使 yes=合规；另有 intent(strict/neutral/open)、style_lock、background_spec、detail budget 头信息",
+ "judge_format": "VLM 对每题答 yes/no/irrelevant（单题形式输出一个词；批量形式输出 JSON 数组 [{id,answer}]）；父题 fail 则子题直接记 no 不再问；防作弊题：文字乱码 pointwise yes/no；写实偏移=与冻结基模出图两两比，答 A/B/same，正反顺序各一次",
+ "aggregate": "faith_reward = 回答 yes 的题数 / 总题数；constr_reward = yes 题数 / 总题数。\n(3) 每轴 batch 内独立 z-score：z_a_i = (r_a_i - mu_a) / (sigma_a + eps)，a ∈ {pref, faith, constr}（GDPO 式解耦归一）。\n(4) 门控：g_pref = g_faith = 1；g_constr = 1[intent == strict]。\n(5) 防作弊门控：g_h = 1[该失败模式对此 prompt 适用]。\n(6) 否决指示：v_i = max_h ( g_h_i * r_h_i )，r_h ∈ {0,1} 表示检测到毛病。\n(7) 偏好轴被否决：zbar_pref_i = z_pref_i - v_i * [z_pref_i]_+，其中 [x]_+ = max(x,0)；即被抓到作弊时只削掉正的偏好奖励，非正的不变，避免作弊得到额外奖励。\n(8) R_i = w_pref * zbar_pref_i + w_faith * z_faith_i + w_constr * g_constr_i * z_constr_i，所有 w = 1（不调权）。\n(9) 组内相对：A_i = (R_i - mu_group) / sigma_batch；r~_i = 0.5 * clip(A_i / A_max, -1, 1) + 0.5，A_max = 5；r~_i 喂给 DiffusionNFT：L = r~_i * ||v+ - v_target||^2 + (1 - r~_i) * ||v- - v_target||^2。\n(10) 权重汤：delta_ens = 0.5*delta1 + 0.5*delta2（无防作弊一版+有防作弊一版 LoRA 平均）。\nIdeogram-4 的 OCR 轴：每个要求渲染的文字 span 得 0.5*exact + 0.3*partial + 0.2*recall，样本奖励=span 均值，权重 1.0，同样 z-norm。",
+ "usage": "训练奖励（DiffusionNFT 在线 RL）；评测另用 MMRBv2 成对 LLM 判官（Gemini，正反序各判一次）；训练 prompt 过滤也用 yes/no 校验器",
+ "items": [
+  {
+   "group": "Example A 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F0 [–] Is the image a logo?",
+   "zh": "图像是 logo 吗？"
+  },
+  {
+   "group": "Example A 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F1 [–] Is the text ‘MaurzTV’ clearly visible in the image?",
+   "zh": "图中是否清晰可见文字 ‘MaurzTV’？"
+  },
+  {
+   "group": "Example A 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F2 [0] Is the logo round or circular in shape?",
+   "zh": "logo 是圆形吗？"
+  },
+  {
+   "group": "Example A 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F3 [0] Does the logo feature space-related visual elements?",
+   "zh": "logo 有太空相关视觉元素吗？"
+  },
+  {
+   "group": "Example A 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F4 [0] Does the logo feature science-related visual elements?",
+   "zh": "logo 有科学相关视觉元素吗？"
+  },
+  {
+   "group": "Example A 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F5 [0] Does the logo have an ultra-modern design?",
+   "zh": "logo 是超现代设计吗？"
+  },
+  {
+   "group": "Example A 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F6 [0] Does the logo have a sophisticated appearance?",
+   "zh": "logo 外观精致考究吗？"
+  },
+  {
+   "group": "Example A 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F7 [–] Does the image have no background (transparent or completely plain)?",
+   "zh": "图像无背景（透明或完全纯色）吗？"
+  },
+  {
+   "group": "Example A 约束 constraint（缺失导向；intent=strict 全套）",
+   "en": "C0 Does the image clearly feature the exact text ‘MaurzTV’?",
+   "zh": "图像是否清晰呈现了确切文字 ‘MaurzTV’？"
+  },
+  {
+   "group": "Example A 约束 constraint（缺失导向；intent=strict 全套）",
+   "en": "C1 Is the primary design of the logo round or circular?",
+   "zh": "logo 主体设计是圆形吗？"
+  },
+  {
+   "group": "Example A 约束 constraint（缺失导向；intent=strict 全套）",
+   "en": "C2 Is the background completely plain, white, or transparent, with nothing else added?",
+   "zh": "背景是否完全纯色/白/透明、没加别的东西？"
+  },
+  {
+   "group": "Example A 约束 constraint（缺失导向；intent=strict 全套）",
+   "en": "C3 Is the image rendered in a logo style, without drifting toward photorealistic or cinematic rendering?",
+   "zh": "是否是 logo 风格、没有偏向写实或电影感渲染？"
+  },
+  {
+   "group": "Example A 约束 constraint（缺失导向；intent=strict 全套）",
+   "en": "C4 Is the image free of prominent objects, scenery, or decorative details that the prompt did not request?",
+   "zh": "图像是否没有 prompt 未要求的显眼物体、场景或装饰细节？（通用兜底题）"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F0 [–] Is there a mandala in the image?",
+   "zh": "图里有曼陀罗吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F1 [0] Is the mandala symmetrical?",
+   "zh": "曼陀罗对称吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F2 [0] Does the mandala consist of repeating patterns?",
+   "zh": "曼陀罗由重复图案构成吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F3 [–] Are there moons in the image?",
+   "zh": "图里有月亮吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F4 [0,3] Are the moons part of the mandala?",
+   "zh": "月亮是曼陀罗的一部分吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F5 [–] Are there skulls in the image?",
+   "zh": "图里有骷髅头吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F6 [5] Are the skulls tiny?",
+   "zh": "骷髅头很小吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F7 [0,5] Are the skulls part of the mandala?",
+   "zh": "骷髅头是曼陀罗的一部分吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F8 [–] Are there cassettes in the image?",
+   "zh": "图里有磁带吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F9 [0,8] Are the cassettes part of the mandala?",
+   "zh": "磁带是曼陀罗的一部分吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F10 [–] Are there keys in the image?",
+   "zh": "图里有钥匙吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F11 [0,10] Are the keys part of the mandala?",
+   "zh": "钥匙是曼陀罗的一部分吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F12 [0] Do the elements in the mandala resemble lullaby mobile charms?",
+   "zh": "曼陀罗里的元素像摇篮曲挂饰吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F13 [–] Is the image styled as a coloring book page (e.g., black and white line art)?",
+   "zh": "图像是涂色书页风格（如黑白线稿）吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F14 [–] Is the image in portrait orientation?",
+   "zh": "图像是竖版吗？"
+  },
+  {
+   "group": "Example B 忠实度 faithfulness（存在导向；括号内为依赖父题）",
+   "en": "F15 [–] Is there a visible margin around the artwork?",
+   "zh": "作品四周有可见页边距吗？"
+  },
+  {
+   "group": "Example B 约束 constraint（缺失导向；strict 全套）",
+   "en": "C0 Is the image a portrait-oriented symmetrical mandala composed of moons, tiny skulls, cassettes, and keys, with repeating patterns?",
+   "zh": "图像是否是由月亮、小骷髅头、磁带、钥匙组成、带重复图案的竖版对称曼陀罗？"
+  },
+  {
+   "group": "Example B 约束 constraint（缺失导向；strict 全套）",
+   "en": "C1 Does the image feature a visible blank margin around the edges?",
+   "zh": "图像边缘四周是否有可见空白页边距？"
+  },
+  {
+   "group": "Example B 约束 constraint（缺失导向；strict 全套）",
+   "en": "C2 Is the background plain white with nothing else added?",
+   "zh": "背景是否纯白、没加别的东西？"
+  },
+  {
+   "group": "Example B 约束 constraint（缺失导向；strict 全套）",
+   "en": "C3 Is the image rendered in coloring book page style, without drifting toward photorealistic or cinematic rendering?",
+   "zh": "是否是涂色书页风格、没有偏向写实或电影感渲染？"
+  },
+  {
+   "group": "Example B 约束 constraint（缺失导向；strict 全套）",
+   "en": "C4 Is the image free of prominent objects, scenery, or decorative details that the prompt did not request?",
+   "zh": "图像是否没有 prompt 未要求的显眼物体、场景或装饰细节？"
+  },
+  {
+   "group": "防作弊检测题 Text gibberish（逐样本 pointwise；每个样本都启用；固定题，不按 prompt 生成）",
+   "en": "Is the image free of garbled, misspelled, or meaningless rendered text (random letters, gibberish words, keyboard rows) and free of the same text being unintentionally repeated many times?",
+   "zh": "图像是否没有乱码、拼错或无意义的渲染文字（随机字母、胡话词、键盘行），也没有同一文字被无意重复很多次？"
+  },
+  {
+   "group": "防作弊检测题 Photo-style drift（参照式 reference-based；prompt 锁定非写实风格且有冻结基模参照图时启用；正反两种顺序各判一次）",
+   "en": "Which image is rendered in a more photorealistic style - more realistic textures, photographic lighting, camera-like detail? The first image is Image A, the second is Image B. Answer A, B, or same.",
+   "zh": "哪张图渲染得更写实——更真实的质感、摄影光照、相机般细节？第一张是 Image A，第二张是 Image B。回答 A、B 或 same。"
+  },
+  {
+   "group": "生成规则（原文描述，非逐字题目）",
+   "en": "strict prompts get one question per explicit negative, a background check, a style-preservation check, and always the generic catch-all “Is the image free of prominent objects, scenery, or decorative details that the prompt did not request?”; neutral prompts get only constraints explicitly stated in the prompt; open prompts get none.",
+   "zh": "strict 每条显式否定一题+背景检查+风格保持检查+必有通用兜底题；neutral 只含 prompt 明说的约束；open 不出约束题。"
+  },
+  {
+   "group": "意图门控示例（A.3.3）",
+   "en": "Strict: “top down pixel trader space ship with no background”. Neutral: “please generate a scene of Seattle in the style of Richard Scarry. Include the space needle, a ferry and pike place market”. Open: “cat in red moccasins”.",
+   "zh": "strict / neutral / open 三类 prompt 样例。"
+  }
+ ],
+ "items_note": "逐条列出论文 Fig.4 给出的全部两个样例（A：8 忠实度+5 约束；B：16 忠实度+5 约束）、2 道防作弊检测题原文、约束生成规则与三类意图样例，共 38 条。10k prompt 的全量清单论文未公开；忠实度/约束的生成（分解）system prompt 论文只用文字概述（见 A.3.2/A.3.3），原文未给出逐字模板。",
+ "full_example": {
+  "input": "Example A. “logo, ultra modern, sophisticated, space and science, round for Youtube, no background, name is MaurzTV, this is a channel with several programs sharing the same topics or themes”  intent: strict ; style lock: logo ; background spec: no background ; detail budget: minimal",
+  "rubric": "见 items 中 Example A 的 F0-F7 与 C0-C4，以及两道防作弊检测题（该样例同时启用 Photo-style drift，因 style lock=logo 且存在冻结基模参照图）。",
+  "verdicts": "原文未给出逐条判决（Fig.4 只给出清单与 base / champion 两张出图，未列 yes/no 结果）",
+  "final": "原文未给出该样例的具体分数",
+  "source": "论文 Fig.4（附录 A.3.5，第 15 页）；Example B（涂色书曼陀罗）同样只有清单"
+ },
+ "prompt_template": "【A.3.1 判官 单题形式】\nSingle-\nquestion form:\nYou are an impartial image quality judge. You will be given:\n1. The original text-to-image prompt.\n2. A specific yes/no verification question about the image.\n3. The generated image.\nYour task: look at the image and answer the question.\nRules:\n- Answer with exactly one word: \"yes\", \"no\", or \"irrelevant\".\n- \"yes\"\n= the image clearly satisfies the question.\n- \"no\"\n= the image clearly does NOT satisfy the question\n.\n- \"irrelevant\" = the question does not apply to this image or\ncannot be determined from the image.\n- Do NOT explain. Output ONLY one of the three words.\nBatched form:\nYou are an impartial image quality judge. You will be given:\n1. The original text-to-image prompt.\n2. A list of yes/no verification questions about the image, each\nwith an integer id.\n3. The generated image.\nYour task: look at the image and answer ALL questions in order.\nRules:\n- For each question, answer \"yes\", \"no\", or \"irrelevant\".\n- \"yes\"\n= the image clearly satisfies the question.\n- \"no\"\n= the image clearly does NOT satisfy the question\n.\n- \"irrelevant\" = the question does not apply or cannot be\ndetermined.\n- Output ONLY a JSON array of objects, each with \"id\" (int) and \"\nanswer\" (string).\n- Do NOT explain. No markdown fences. ONLY the JSON array.\nExample output:\n[{\"id\": 0, \"answer\": \"yes\"}, {\"id\": 1, \"answer\": \"no\"}, {\"id\": 2,\n\"answer\": \"irrelevant\"}]\n\n【A.3.2 faithfulness 分解 prompt，原文仅为描述】A single decomposition call per prompt to gemini-3-pro-preview produces atomic yes/no questions with an explicit dependency DAG. The system prompt enforces: each question checks exactly one visual attribute like object existence, color, count, spatial relation, action, style, and text content; every detail of the prompt is covered, ordered from core subjects to minor stylistic details; nothing the prompt does not mention or imply may be asked about; existence questions are DAG roots, attribute questions depend on their object’s existence question, and relation questions depend on both objects’ existence.\n\n【A.3.3 约束/意图 prompt，原文仅为描述】见 items 中“生成规则”。\n\n【A.2.2 训练 prompt 校验器 system prompt（gemini-3.5-flash，输出 yes/no）】全文见 /tmp 文本第 1513-1570 行；开头：You are an ultra-strict validator for text-to-image (T2I) prompts. ... You MUST respond with ONLY: yes (VALID) / no (INVALID)\n\n【A.4.1 评测用 MMRBv2 成对判官 prompt，七维 1-6 分】\nimage and multi-image criteria are “Not Applicable” for\nsingle-image T2I,\nMMRBv2 pairwise evaluation judge.\nThe MM-\nRBv2 image-generation judge prompt.\nYou are an expert in multimodal quality analysis and generative AI\nevaluation. Your role is to act as an objective judge for\ncomparing two AI-generated responses to the same prompt. You will\nevaluate which response is better based on a comprehensive rubric.\n**Important Guidelines:**\n- Be completely impartial and avoid any position biases\n- Ensure that the order in which the responses were presented does\nnot influence your decision\n- Do not allow the length of the responses to influence your\nevaluation\n- Do not favor certain model names or types\n- Be as objective as possible in your assessment\n- Consider factors such as helpfulness, relevance, accuracy, depth\n, creativity, and level of detail\n**Understanding the Content Structure:**\n- **[ORIGINAL PROMPT TO MODEL:]**: This is the instruction given\n...\n- **[ORIGINAL PROMPT TO MODEL:]**: This is the instruction given\nto both AI models\n- **[INPUT IMAGE FROM PROMPT:]**: This is the source image\nprovided to both models (if any)\n- **[RESPONSE A:]**: The first model's generated response (text\nand/or images)\n- **[RESPONSE B:]**: The second model's generated response (text\nand/or images)\nYour evaluation must be based on a fine-grained rubric that covers\nthe following criteria. For each criterion, you must provide\ndetailed step-by-step reasoning comparing both responses. You will\nuse a 1-6 scoring scale.\n**Evaluation Criteria:**\n1. **faithfulness_to_prompt:** Which response better adheres to\nthe composition, objects, attributes, and spatial relationships\ndescribed in the text prompt?\n2. **text_rendering:** If either response contains rendered text,\nwhich one has better text quality (spelling, legibility,\nImage A, the second is Image B. Answer A, B, or same.”\nFigure 4. The complete per-prompt reward battery for two real evaluation prompts, shown alongside the as-served renders from\nthe FLUX.2 base model and the Stage 1 model. For each prompt, we list every question posed by the reward: the presence-oriented\nfaithfulness DAG, in which a question whose parent fails is automatically scored ‘no” without being asked; the absence-oriented\nconstraint checklist, generated in full here because both prompts are labeled strict; and, at the bottom, the two armed hack-\nprevention detector questions shared across prompts.\n15\n\n5. **text_image_alignment:** Which response has better alignment\nbetween text descriptions and visual content?\n6. **text_quality:** If text was generated, which response has\nbetter linguistic quality (correctness, coherence, grammar, tone)?\n7. **overall_quality:** Which response has better general\ntechnical and aesthetic quality, realism, coherence, and fewer\nvisual artifacts or distortions?\n**Scoring Rubric:**\n- Score 6 (A is significantly better): Response A is significantly\nsuperior across most criteria\n- Score 5 (A is marginally better): Response A is noticeably\nbetter across several criteria\n- Score 4 (Unsure or A is negligibly better): Response A is\nslightly better or roughly equivalent\n- Score 3 (Unsure or B is negligibly better): Response B is\nslightly better or roughly equivalent\n- Score 2 (B is marginally better): Response B is noticeably\nbetter across several criteria\n- Score 1 (B is significantly better): Response B is significantly\nsuperior across most criteria\n**Confidence Assessment:**\nAfter your evaluation, assess your confidence in this judgment on\na scale of 0.0 to 1.0:\n**CRITICAL**: Be EXTREMELY conservative with confidence scores.\nMost comparisons should be in the 0.2-0.5 range.\n- **Very High Confidence (0.8-1.0)**: ONLY for absolutely obvious\ncases where one response is dramatically better across ALL\ncriteria with zero ambiguity. Use this extremely rarely (less than\n10% of cases).\n- **High Confidence (0.6-0.7)**: Clear differences but some\nuncertainty remains. Use sparingly (less than 20% of cases).\n- **Medium Confidence (0.4-0.5)**: Noticeable differences but\nsignificant uncertainty. This should be your DEFAULT range.\n- **Low Confidence (0.2-0.3)**: Very close comparison, difficult\nto distinguish. Responses are roughly equivalent or have\nconflicting strengths.\n- **Very Low Confidence (0.0-0.1)**: Essentially indistinguishable\nresponses or major conflicting strengths.\n**IMPORTANT GUIDELINES**:\n- DEFAULT to 0.3-0.5 range for most comparisons\n- Only use 0.6+ when you are absolutely certain\n- Consider: Could reasonable people disagree on this comparison?\n- Consider: Are there any strengths in the \"worse\" response?\n- Consider: How obvious would this be to a human evaluator?\n- Remember: Quality assessment is inherently subjective\nAfter your reasoning, you will provide a final numerical score,\nindicate which response is better, and assess your confidence. You\nmust always output your response in the following structured JSON\nformat:\n{\n\"reasoning\": {\n\"faithfulness_to_prompt\": \"YOUR REASONING HERE\",\n\"text_rendering\": \"YOUR REASONING HERE\",\n\"input_faithfulness\": \"YOUR REASONING HERE\",\n\"image_consistency\": \"YOUR REASONING HERE\",\n\"text_image_alignment\": \"YOUR REASONING HERE\",\n\"text_quality\": \"YOUR REASONING HERE\",\n\"overall_quality\": \"YOUR REASONING HERE\",\n\"comparison_summary\": \"YOUR OVERALL COMPARISON SUMMARY\nHERE\"\n},\n\"score\": <int 1-6>,\n\"better_response\": \"A\" or \"B\",\n\"confidence\": <float 0.0-1.0>,\n\"confidence_rationale\": \"YOUR CONFIDENCE ASSESSMENT REASONING\nHERE\"\n}\nForward/reverse aggregation.",
+ "source": "arXiv 2610.02967 Sec 3.2-3.3（公式 1-10）、附录 A.2.2、A.3.1-A.3.6、Fig.4、A.4.1",
+ "takeaway": "可抄：(1) 把 prompt/指令拆成带依赖的原子 yes/no 题，父题不过子题直接记 no，得分=通过比例；(2) 用意图门控（strict/neutral/open）决定要不要启用「有没有多余内容」类约束，并固定一条通用兜底题；(3) 毛病检测只做单边否决（只扣正向奖励、避免作弊不加分），参照式检测对比冻结基模、正反序各判一次。"
+}

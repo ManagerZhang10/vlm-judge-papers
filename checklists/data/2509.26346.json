@@ -1,0 +1,168 @@
+{
+ "id": "2509.26346",
+ "short": "EditReward",
+ "who_writes": "人工固定（专家标注指南 + 固定 prompt 模板）；模型不动态生成清单",
+ "size": "2 个维度（Instruction Following、Visual Quality），各 3 个关键标准（IF: 语义准确/完整性/排他性；VQ: 合理性/无伪影/美学），各 1-4 分四档；无逐条问题清单",
+ "item_format": "每个维度：一句话定义 + Key Criteria（3 条）+ Negative Indicators（3 条）+ 4 档评分描述（4 Very Good / 3 Relatively Good / 2 Relatively Poor / 1 Very Poor）；模型 prompt 另有 Sub-Dimensions 与 Scoring Criteria",
+ "judge_format": "人工：每个候选图在 IF、VQ 上各打 1-4 分 Likert；模型 prompt：输出 1-4 分（单维度模板）或 1-8 分（合并模板）；EditReward 本身是 VLM+MLP 奖励头，输出每维度高斯分布（均值/方差），不显式输出文字",
+ "aggregate": "训练时把两维均值聚合：min(mu_IF, mu_VQ)（Pessimistic Minimum）或 (mu_IF + mu_VQ)/2（Balanced Average）或 mu_IF + mu_VQ（Direct Summation）；回归版本用 sum 分数与 MSE；总分对 tie 对按维度优势拆成两个相反偏好样本",
+ "usage": "标注（构建 EditReward-Data 约 200K 与 EditReward-Bench 500 组）+ 训练奖励模型 + 评测",
+ "items": [
+  {
+   "group": "Instruction Following (标注指南)",
+   "en": "This dimension focuses on how accurately, completely, and exclusively the model executed the text instruction.",
+   "zh": "本维度关注模型执行文字指令的准确、完整、排他程度。"
+  },
+  {
+   "group": "Instruction Following (标注指南)",
+   "en": "Key Criteria: Semantic Accuracy: Correctly interpreting the core meaning.",
+   "zh": "关键标准-语义准确：正确理解核心含义。"
+  },
+  {
+   "group": "Instruction Following (标注指南)",
+   "en": "Key Criteria: Completeness: Fulfilling all parts of the instruction.",
+   "zh": "关键标准-完整性：完成指令的所有部分。"
+  },
+  {
+   "group": "Instruction Following (标注指南)",
+   "en": "Key Criteria: Exclusivity: Avoiding unprompted changes to the rest of the image.",
+   "zh": "关键标准-排他性：不对图像其余部分做未被要求的改动。"
+  },
+  {
+   "group": "Instruction Following (标注指南)",
+   "en": "Negative Indicators: A key part of the instruction is ignored (e.g., color changed but not the object).",
+   "zh": "负面信号：指令的关键部分被忽略（如改了颜色但没改物体）。"
+  },
+  {
+   "group": "Instruction Following (标注指南)",
+   "en": "Negative Indicators: A major misinterpretation (e.g., \"orange\" yields a grapefruit).",
+   "zh": "负面信号：严重误解（如“orange”生成了葡萄柚）。"
+  },
+  {
+   "group": "Instruction Following (标注指南)",
+   "en": "Negative Indicators: The image is unchanged or a random, unrelated image is generated.",
+   "zh": "负面信号：图像未变化，或生成了随机无关的图像。"
+  },
+  {
+   "group": "Instruction Following (标注指南) 评分档",
+   "en": "4 (Very Good): Perfectly executes all aspects of the instruction. Edit is surgical and flawless.",
+   "zh": "4 分（很好）：完美执行指令的所有方面。编辑精准、无瑕疵。"
+  },
+  {
+   "group": "Instruction Following (标注指南) 评分档",
+   "en": "3 (Relatively Good): Achieves the main goal but with minor deviations or omissions (e.g., misses a small detail).",
+   "zh": "3 分（较好）：达成主要目标，但有轻微偏差或遗漏（如漏掉小细节）。"
+  },
+  {
+   "group": "Instruction Following (标注指南) 评分档",
+   "en": "2 (Relatively Poor): Significantly misunderstands or only partially executes the instruction. Unedited areas may be noticeably altered.",
+   "zh": "2 分（较差）：严重误解或只部分执行指令。未编辑区域可能被明显改动。"
+  },
+  {
+   "group": "Instruction Following (标注指南) 评分档",
+   "en": "1 (Very Poor): Completely fails the instruction. The result is unrelated, or the image is corrupted.",
+   "zh": "1 分（很差）：完全未完成指令。结果无关，或图像损坏。"
+  },
+  {
+   "group": "Visual Quality (标注指南)",
+   "en": "This dimension focuses on the physical plausibility, technical flawlessness, and overall aesthetic appeal of the edited image.",
+   "zh": "本维度关注编辑后图像的物理合理性、技术无瑕疵程度和整体美感。"
+  },
+  {
+   "group": "Visual Quality (标注指南)",
+   "en": "Key Criteria: Plausibility: Consistency with real-world physics (lighting, shadows).",
+   "zh": "关键标准-合理性：符合现实物理（光照、阴影）。"
+  },
+  {
+   "group": "Visual Quality (标注指南)",
+   "en": "Key Criteria: Artifact-Free: Absence of visual flaws (blur, distortion, seams).",
+   "zh": "关键标准-无伪影：无视觉瑕疵（模糊、畸变、接缝）。"
+  },
+  {
+   "group": "Visual Quality (标注指南)",
+   "en": "Key Criteria: Aesthetic Quality: The overall harmony, naturalness, and visual appeal.",
+   "zh": "关键标准-美学质量：整体和谐、自然、有视觉吸引力。"
+  },
+  {
+   "group": "Visual Quality (标注指南)",
+   "en": "Negative Indicators: Obvious physical errors (e.g., an object casts no shadow).",
+   "zh": "负面信号：明显物理错误（如物体没有影子）。"
+  },
+  {
+   "group": "Visual Quality (标注指南)",
+   "en": "Negative Indicators: Noticeable and distracting artifacts (e.g., a blurry halo around the edit).",
+   "zh": "负面信号：明显且干扰观感的伪影（如编辑处有模糊光晕）。"
+  },
+  {
+   "group": "Visual Quality (标注指南)",
+   "en": "Negative Indicators: The final image is jarring, ugly, or unbalanced.",
+   "zh": "负面信号：最终图像突兀、难看或失衡。"
+  },
+  {
+   "group": "Visual Quality (标注指南) 评分档",
+   "en": "4 (Very Good): Perfectly realistic and visually flawless. The edit is undetectable and appealing.",
+   "zh": "4 分（很好）：完全真实、视觉无瑕疵。编辑看不出来且好看。"
+  },
+  {
+   "group": "Visual Quality (标注指南) 评分档",
+   "en": "3 (Relatively Good): High quality overall, but close inspection may reveal minor imperfections (e.g., shadow is slightly off).",
+   "zh": "3 分（较好）：整体质量高，但细看可发现小瑕疵（如阴影略有偏差）。"
+  },
+  {
+   "group": "Visual Quality (标注指南) 评分档",
+   "en": "2 (Relatively Poor): The edit is obvious and looks unnatural, with clear visual flaws that detract from its quality.",
+   "zh": "2 分（较差）：编辑痕迹明显、不自然，有损质量的明显视觉瑕疵。"
+  },
+  {
+   "group": "Visual Quality (标注指南) 评分档",
+   "en": "1 (Very Poor): A visual failure, full of severe errors and artifacts, making it unusable.",
+   "zh": "1 分（很差）：视觉失败，充满严重错误和伪影，不可用。"
+  },
+  {
+   "group": "质量控制",
+   "en": "Quality Control. The reliability of our annotations is ensured through a multi-stage process. The process includes: (1) initial pilot studies to refine the annotation guidelines and rubric; (2) a formal training and calibration phase for all annotators to align their judgments; and (3) continuous random sampling and cross-checking of annotations during the formal labeling process to maintain a high inter-annotator agreement (IAA).",
+   "zh": "质量控制：(1) 先导试标改进指南；(2) 正式培训与校准；(3) 正式标注中持续随机抽查交叉核对，保持高标注者一致性。"
+  },
+  {
+   "group": "标注设置",
+   "en": "Annotators provided two separate scores for each candidate on a 4-point Likert scale (1=Poor to 4=Excellent), corresponding to our two evaluation dimensions: (1) Instruction Following, which assesses semantic accuracy, completeness, and the avoidance of unprompted changes; and (2) Visual Quality, which evaluates physical plausibility, absence of artifacts, and overall aesthetic appeal.",
+   "zh": "每个候选图在两个维度上各打一个 4 档 Likert 分。"
+  },
+  {
+   "group": "标注设置",
+   "en": "For EDITREWARD-DATA, each edited image is scored by a single expert annotator on a 4-point scale (1–4) across the two dimensions (IF, VQ).",
+   "zh": "训练数据：每张图由 1 位专家在 IF、VQ 上各打 1-4 分。"
+  },
+  {
+   "group": "标注设置",
+   "en": "For EDITREWARD-BENCH, every group is annotated by three independent experts, again along the two dimensions (IF, VQ).",
+   "zh": "评测集：每组由 3 位独立专家标注。"
+  },
+  {
+   "group": "标注设置",
+   "en": "When disagreements occur, a cross-check protocol ensures consistency across annotators, with the final label derived from majority agreement.",
+   "zh": "有分歧时走交叉核对，最终标签取多数一致。"
+  },
+  {
+   "group": "标注设置",
+   "en": "From the pool of 12 candidates, 7 were randomly sampled for human evaluation.",
+   "zh": "每条指令 12 个候选图中随机抽 7 个给人标。"
+  },
+  {
+   "group": "IAA (Table 9, All data)",
+   "en": "Fleiss' Kappa IF 0.3994 / VQ 0.3111; Krippendorff Alpha IF 0.6685 / VQ 0.5972 (EDITREWARD-DATA: 0.4157/0.3203, 0.6762/0.5720; BENCH: 0.3962/0.3157, 0.6623/0.6114)",
+   "zh": "一致性：IF 高于 VQ，VQ 更主观。"
+  }
+ ],
+ "items_note": "标注指南全文已逐条列全（IF 11 条 + VQ 10 条，含关键标准、负面信号、4 档定义），另含质量控制与标注设置、IAA 共 28 条。标注界面 Figure 4 是截图，无文字说明，见 full_example 描述。附录 A.2 / A.9 中模型 prompt 全文见 prompt_template。",
+ "full_example": {
+  "input": "Figure 4 标注界面（截图，论文只有图注 'Annotation Interface' 和一句 'Detailed interface of the annotations is in Figure 4'，无文字说明）。据图观察：左侧为指令文本（如 'Make those hands appear like five fingers.'、'Change the image to appear like it is happening in NASA.'）、源图和一排候选图切换标签 0-6；右侧按候选编号逐个列出两行单选：'N-Instruction Following and Semantic Fidelity' 与 'N-Visual Quality and Realism'，选项为 4 3 2 1。深色界面。",
+  "rubric": "见 items",
+  "verdicts": "附录 A.10 示例（Replace the text 'NIPS' with 'CVPR'）各模型分数：ovis_u1 IF 3|QA 4; omnigen2 IF 3|QA 4; bagel_think IF 2|QA 4; step1x_v2n IF 3|QA 4; step1x_v2n_random2 IF 3|QA 4; flux_kontext IF 4|QA 4; qwen_edit IF 3|QA 4",
+  "final": "原文未给出聚合后的单一总分",
+  "source": "Appendix A.2 Figure 4；A.10"
+ },
+ "prompt_template": "【A.9 三套模板，原文逐字；注意单维度 IF 模板在原文中开头句误写成 'Visual Quality & Realism'，保持原样】\n\n=== INSTRUCTION EDIT FOLLOWING TEMPLATE ===\n[IMAGE] You are tasked with evaluating an edited image **in comparison with the original source\nimage** based on **Visual Quality & Realism**, and assigning a score from 1 to 4, with 1 being the\nworst and 4 being the best. This dimension focuses on how realistic, artifact-free, and aesthetically\nappealing the edited image is, while remaining consistent with the source image.\n**Inputs Provided:**\n- Source Image (before editing)\n- Edited Image (after applying the instruction)\n- Text Instruction\n**Sub-Dimensions to Evaluate:**\n- **Semantic Accuracy:** Assess whether the edited content accurately captures the semantics of\nthe instruction. The edited result should precisely match the intended meaning. For example, if the\ninstruction is ”replace apples with oranges,” the object must clearly be oranges, not other fruits.\n- **Completeness of Editing:** Check whether **all parts** of the instruction are fully executed. For\nmulti-step edits (e.g., ”replace a red car with a blue bicycle”), both the color change and the object\nreplacement must be done without omissions.\n- **Exclusivity of Edit (No Over-Editing):** Ensure that only the requested parts are changed. The\nrest of the image (as seen in the source) should remain unaltered. For example, if the instruction\nonly involves replacing an object, the background, lighting, and unrelated objects should not be\nunnecessarily modified.\n**Scoring Criteria:**\n- **4 (Very Good):** Perfectly accurate, complete, and exclusive execution of the instruction.\n- **3 (Relatively Good):** Largely correct, but with minor omissions or slight over-editing.\n- **2 (Relatively Poor):** Major misinterpretation, incomplete edits, or noticeable unintended\nchanges.\n- **1 (Very Poor):** Instruction ignored or completely wrong execution.\nText instruction – {text_prompt}\n\n=== INSTRUCTION EDIT QUALITY TEMPLATE ===\n[IMAGE] You are tasked with evaluating an edited image **in comparison with the original source\nimage** based on **Visual Quality & Realism**, and assigning a score from 1 to 4, with 1 being the\nworst and 4 being the best. This dimension focuses on how realistic, artifact-free, and aesthetically\nappealing the edited image is, while remaining consistent with the source image.\n**Inputs Provided:**\n- Source Image (before editing)\n- Edited Image (after applying the instruction)\n- Text Instruction\n**Sub-Dimensions to Evaluate:**\n- **Plausibility & Physical Consistency:** Check whether the edit aligns with the laws of physics\nand the scene context. Lighting, shadows, reflections, perspective, size, and interactions with the\nenvironment should all appear natural compared to the source image.\n- **Artifact-Free Quality:** Look for technical flaws such as blur, distortions, pixel misalignment,\nunnatural textures, or seams around edited regions. High-quality results should be free from such\nvisible artifacts.\n- **Aesthetic Quality:** Evaluate the overall harmony and visual appeal. The image should look\nnatural, balanced, and pleasant. Colors, composition, and atmosphere should enhance the image\nrather than degrade it.\n**Scoring Criteria:**\n- **4 (Very Good):** Perfectly realistic, artifact-free, seamless, and aesthetically pleasing.\n- **3 (Relatively Good):** Mostly realistic and clean, with only minor flaws that do not significantly\ndistract.\n- **2 (Relatively Poor):** Noticeable physical inconsistencies or visible artifacts that make the edit\nunnatural.\n- **1 (Very Poor):** Severe artifacts, incoherent composition, or visually unusable result.\nText instruction – {text_prompt}\n\n=== Full Input Template (1-8 分，合并两维) ===\n[IMAGE] You are tasked with evaluating an edited image **in comparison with the original source\nimage**, and assigning a score from 1 to 8, with 1 being the worst and 8 being the best. This score\nshould reflect **both how accurately the instruction was followed and the visual quality of the edited\nimage**.\n**Inputs Provided:**\n- Source Image (before editing)\n- Edited Image (after applying the instruction)\n- Text Instruction\n**Dimension 1: Instruction Following & Semantic Fidelity**\nEvaluate how well the edited image follows the given instruction. Consider the following sub-\ndimensions:\n- **Semantic Accuracy:** Check if the edited content accurately captures the intended meaning of the\ninstruction. For example, if the instruction is ”replace apples with oranges,” the object must clearly be\noranges, not other fruits.\n- **Completeness of Editing:** Verify that all aspects of the instruction are fully executed. Multi-step\nedits should be completely applied without omissions.\n- **Exclusivity of Edit (No Over-Editing):** Ensure that only the requested changes are applied;\nthe rest of the image should remain consistent with the source image without unintended modifications.\n**Dimension 2: Visual Quality & Realism**\nEvaluate the realism, technical quality, and aesthetic appeal of the edited image. Consider the\nfollowing sub-dimensions:\n- **Plausibility & Physical Consistency:** Check whether the edit aligns with natural laws and scene\ncontext (lighting, shadows, reflections, perspective, and object interactions).\n- **Artifact-Free Quality:** Assess for technical flaws such as blur, distortions, pixel misalignment,\nunnatural textures, or seams around edited regions.\n- **Aesthetic Quality:** Consider overall harmony and visual appeal. Colors, composition, atmo-\nsphere, and balance should enhance the image without degrading realism.\n**Scoring Criteria (1–8):**\n- **8 (Very Good):** Perfect instruction following and flawless visual quality; edits are accurate,\ncomplete, exclusive, and visually seamless.\n- **7 (Relatively Good):** Very good instruction following and high visual quality; minor, non-\ndistracting flaws.\n- **6 (Good):** Good instruction following or mostly good visual quality; minor omissions or slight\nartifacts.\n- **5 (Moderate):** Partially correct edits or moderate visual issues; noticeable flaws but understand-\nable.\n- **4 (Relatively Poor):** Significant misinterpretation, incomplete edits, or noticeable visual\nartifacts.\n- **3 (Poor):** Major errors in instruction following and/or poor visual quality; hard to fully\nunderstand.\n- **2 (Very Poor):** Very poor edits with large semantic errors and strong visual artifacts.\n- **1 (Failed):** Completely wrong edits or visually unusable result.\nText instruction – {text_prompt}",
+ "source": "Appendix A.2 (Annotation Guidelines, Scoring Rubric, Quality Control, Figure 4, Table 9)；A.3；A.9 (Input Template for Reward Model)；A.10；正文 Sec 2.1、3.2 Eq.3",
+ "takeaway": "IF 与 VQ 分开打分且各有 3 条关键标准 + 3 条负面信号 + 4 档定义，IF 显式包含『排他性/不过度编辑』，值得照抄；IAA 显示 VQ 比 IF 更主观，修图 judge 应分维度输出而非单一总分。"
+}

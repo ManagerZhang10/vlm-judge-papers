@@ -1,0 +1,173 @@
+{
+ "id": "2605.18984",
+ "short": "Artifact-Bench",
+ "who_writes": "人工固定：3 域/中间层/30 类型的瑕疵分类法由作者归纳；每条视频由 3 名标注员人工标注瑕疵（视频生成场景，非修图）",
+ "size": "3 个顶层域 / 图 1 实际画出 11 个失败家族（Surface 3 + Structural 4 + Temp-Sem 4；正文称 Structural 有 identity/morphology/spatial depth/functional structure/optical 5 个说法，图上 Identity & Morphology 是合并的一族）/ 30 个细类型；1100 题（RVAC 500, PVRC 250, AID 350）",
+ "item_format": "类型名 + 一句定义（仅 11 个类型在 Task3 选项里露出定义，且原文被截断为“...”）；AID 每题给 6 个选项（类型名: 定义），多选",
+ "judge_format": "Task1 yes/no；Task2 选 <Video A>/<Video B>；Task3 多选字母（如 A,B,D）；答案用 Gemini 3.1 Pro 抽取",
+ "aggregate": "准确率（按 L1-L3 难度分层统计；论文 Table 2 报总分，Gemini 3.1 Pro 47.5）",
+ "usage": "评测 MLLM 识别 AIGC 视频瑕疵能力的 benchmark（零样本提问），非训练奖励",
+ "items": [
+  {
+   "group": "Surface Artifact > Image Quality & Texture",
+   "en": "Inconsistent Blur（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Surface Artifact > Image Quality & Texture",
+   "en": "Texture Inconsistency（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Surface Artifact > Image Quality & Texture",
+   "en": "Oversmoothing（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Surface Artifact > Image Quality & Texture",
+   "en": "Flickering and Noise（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Surface Artifact > Image Quality & Texture",
+   "en": "Text and Symbol Unreadable（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Surface Artifact > Color & Exposure",
+   "en": "Color Exposure Anomaly（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Surface Artifact > Camera & Lens",
+   "en": "Unnatural Camera Motion（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Structural Defect > Identity & Morphology",
+   "en": "Unnatural Morphing: Physically implausible deformations where rigid bodies exhibit warping...",
+   "zh": ""
+  },
+  {
+   "group": "Structural Defect > Identity & Morphology",
+   "en": "Abnormal Multi-Object Merging/Splitting（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Structural Defect > Identity & Morphology",
+   "en": "Feature Instability: Temporal mutation of intrinsic attributes where the identity or details undergo distortion...",
+   "zh": ""
+  },
+  {
+   "group": "Structural Defect > Spatial & Depth",
+   "en": "Occlusion Failure（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Structural Defect > Spatial & Depth",
+   "en": "Spatial Clipping（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Structural Defect > Spatial & Depth",
+   "en": "Depth & Perspective Distortion（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Structural Defect > Functional Structure",
+   "en": "Biological Anatomy Violation: Anatomical deformities that contradict biological common sense...",
+   "zh": ""
+  },
+  {
+   "group": "Structural Defect > Functional Structure",
+   "en": "Non-Biological Structural Loss: Objects or environments have broken structures or missing essential parts...",
+   "zh": ""
+  },
+  {
+   "group": "Structural Defect > Optical Failure",
+   "en": "Refraction Distortion: Light refraction through transparent materials is physically implausible...",
+   "zh": ""
+  },
+  {
+   "group": "Structural Defect > Optical Failure",
+   "en": "Lighting and Shadow Inconsistency（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Structural Defect > Optical Failure",
+   "en": "Reflection Inconsistency（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Structural Defect > Optical Failure",
+   "en": "Baked-in Lighting（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Temp-Sem Violation > Unnatural Motion",
+   "en": "Unnatural Biological Motion（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Temp-Sem Violation > Unnatural Motion",
+   "en": "Identical Multi-Subject Motion: Multiple characters in a scene perform perfectly synchronized actions...",
+   "zh": ""
+  },
+  {
+   "group": "Temp-Sem Violation > Unnatural Motion",
+   "en": "Abnormal Facial Expression（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Temp-Sem Violation > Unnatural Motion",
+   "en": "Dynamic Inconsistency: (Task3 选项里叫 Dynamic and Kinematic Inconsistency) Movement breaks basic physics, such as...",
+   "zh": ""
+  },
+  {
+   "group": "Temp-Sem Violation > Violation of Causality",
+   "en": "Irreversibility Violation（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Temp-Sem Violation > Violation of Causality",
+   "en": "Action w/o Consequence: An action is performed but produces no reaction or change in the target object...",
+   "zh": ""
+  },
+  {
+   "group": "Temp-Sem Violation > Violation of Causality",
+   "en": "Consequence w/o Valid Action: A physical result occurs without a matching trigger or causal action...",
+   "zh": ""
+  },
+  {
+   "group": "Temp-Sem Violation > Commonsense Failure",
+   "en": "Action-Context Mismatch（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Temp-Sem Violation > Commonsense Failure",
+   "en": "Canonical Appearance Violation（定义：原文未给出）",
+   "zh": ""
+  },
+  {
+   "group": "Temp-Sem Violation > Scene Continuity",
+   "en": "Spatial Coherence: The relative positions, interaction points between subjects are inconsistent...",
+   "zh": ""
+  },
+  {
+   "group": "Temp-Sem Violation > Scene Continuity",
+   "en": "Object Disappearance/Appearance: (Task3 选项里叫 Abnormal Object Disappearance/Appearance) An object/person suddenly pops into or vanishes from the scene into thin air without being covered by anything or having a logical reason to enter or leave....",
+   "zh": ""
+  }
+ ],
+ "items_note": "30 类型名全列（来自图 1 / arXiv HTML 的 04_artifact_taxonomy.png，实际数得 30 个）。完整 30 条定义在论文正文、附录、arXiv HTML 中均未给出：附录没有分类表，arXiv 源码包（>1GB，含视频）未能完整下载，tex 未读到。只有 11 个类型的定义以被截断的形式出现在 Task3 示例 Fig 8（Fig 8 即 Task3.png）。标注指南原文未给出，只有流程描述：每条视频 3 名有经验标注员独立标注，三人一致才收；否则 2 名追加复审；最后 2 名行业专家终审；难度 L1-L3 由 3 人评、分歧时加 2 人并讨论/多数投票。注：家族数 11 与任务给的 12 不符，以图为准；zh 字段留空（由主线翻译）。",
+ "full_example": {
+  "input": "Task3 Example 2：一段办公室视频，标注员写的瑕疵注释为 'Headless woman.' 与 'Man appearing out of nowhere.'",
+  "rubric": "选项：A. Identical Multi-Subject Motion: Multiple characters in a scene perform perfectly synchronized actions... B. Action Without Consequence: An action is performed but produces no reaction or change in the target object... C. Spatial Coherence: The relative positions, interaction points between subjects are inconsistent... D. Biological Anatomy Violation: Anatomical deformities that contradict biological common sense... E. Dynamic and Kinematic Inconsistency: Movement breaks basic physics, such as... F. Abnormal Object Disappearance/Appearance: An object/person suddenly pops into or vanishes from the scene into thin air without being covered by anything or having a logical reason to enter or leave....",
+  "verdicts": "原文未给出逐条判决",
+  "final": "Ground Truth: D,F",
+  "source": "Fig 8 / Task3.png（Example 1 的 GT 是 A,B,C,D，标注：Reflection on the bubble deviates from reality and fails to undergo the expected deformation. / Bubble bursts unforced and drifts away suddenly. / Six fingers. / Transition from six fingers to five fingers.）"
+ },
+ "prompt_template": "【Task 1 RVAC】\nPrompt Template for Task 1: Real vs. AI-Generated\nVideo Classification (RVAC)\n<Video>\nDetermine whether the given video is gener-\nated by modern AI-based generative models\n(AIGC).\nVideos created using traditional computer graphics\n(CG), animation pipelines, game engines, or pro-\nfessional rendering tools should NOT be classified\nas AIGC, even though they are not captured from\nthe real world. This includes stylized or animated\ncontent, as well as game footage.\nSuch videos may exhibit visual artifacts due\nto artistic design, rendering limitations, compres-\nsion, or real-time graphics constraints. However,\nthese artifacts are fundamentally different from those\nintroduced by AI generative models and should\nNOT be used as evidence for AIGC classification.\nYour judgment should be based on the pres-\nence of artifacts that are characteristic of AIGC\nmethods, arising from the limitations of generative\nmodels.\nTypical AIGC artifacts include, but are not\nlimited to:\n- temporal inconsistency (e.g., flickering, unstable\ndetails across frames),\n- structural distortions (e.g., warped objects, incon-\nsistent geometry),\n- unnatural motion or dynamics,\n- semantic incoherence (e.g., objects appear-\ning/disappearing or morphing inconsistently),\n- abnormal visual appearance or texture anomalies\n(e.g., overly smooth, painterly, or “oily” rendering).\nDo NOT rely solely on visual style (e.g., ani-\nmation, rendering style, or game graphics) when\nmaking your judgment. Instead, focus on identifying\nartifact patterns that are indicative of AI-based\ngeneration.\nIf such AIGC-specific artifacts are clearly\npresent, classify the video as \"yes\". Otherwise,\nclassify it as \"no\".\nRespond with \"yes\" if the video is AIGC,\nand \"no\" otherwise.\n\n【Task 2 PVRC】\nPrompt Template for Task 2: Pairwise Video Realism\nComparison (PVRC)\nVideo A: <Video A>\nVideo B: <Video B>\nYou are given two videos, <Video A> and\n<Video B>. Both videos are generated by modern\nAI-based generative models (AIGC).\nYour task is to determine which video exhibits\nhigher perceptual realism, i.e., which video contains\nfewer, less noticeable, or less severe artifacts\nintroduced by generative models.\nThe comparison should be based on the pres-\nence and severity of AIGC-specific artifacts, rather\nthan overall visual style or aesthetic preference.\nTypical AIGC artifacts include, but are not\nlimited to:\n- temporal inconsistency (e.g., flickering, unstable\ndetails across frames),\n- structural distortions (e.g., warped objects, incon-\nsistent geometry),\n- unnatural motion or dynamics,\n- semantic incoherence (e.g., objects appear-\ning/disappearing or morphing inconsistently),\n- abnormal visual appearance or texture anomalies\n(e.g., overly smooth, painterly, or “oily” rendering).\nWhen making your decision:\n- Focus on the **severity, frequency, and perceptibil-\nity** of such artifacts.\n- A video with fewer and less perceptible artifacts\nshould be considered more realistic.\n- Minor or barely noticeable artifacts are less\nimportant than severe or obvious ones.\nDo NOT base your decision on:\n- stylistic differences,\n- resolution or sharpness alone,\n- color grading or lighting preferences,\n- high-level semantics or scene plausibility.\nDo not be biased by video length, scene com-\nplexity, or content diversity.\nEven if both videos contain artifacts, you must\nchoose the one that is relatively more realistic.\nRespond with:\n- \"<Video A>\" if <Video A> is more realistic,\n- \"<Video B>\" if <Video B> is more realistic.\n\n【Task 3 AID】\nPrompt Template for Task 3: Artifact Identification\n(AID)\n<Video>\nYou are given a video that is generated by a\nmodern AI-based generative model (AIGC).\nFor the following options, select all AIGC-\nspecific artifacts that are clearly observable in the\nvideo.\nOption:\nA. [Option A]\nB. [Option B]\nC. [Option C]\nD. [Option D]\nE. [Option E]\nF. [Option F]\nRespond using the corresponding letter(s),\nseparated by commas if multiple are selected (e.g.,\n\"A\", \"B,D\", \"A,C,E\").",
+ "source": "Sec 3.1 + Fig 1（分类法）；Sec 3.3 Annotation and Verification；附录 A.2 Evaluation Prompt；Fig 6-8 示例",
+ "takeaway": "提问 prompt 很朴素：明确『不要当证据的东西』（风格、分辨率、美学偏好）并要求按严重度/频率/可察觉度比较；分类法按『看局部外观→需理解结构→需跨帧常识』三层，修图 judge 可借用 Surface 与 Structural 的细类（过平滑、纹理不一致、文字不可读、光影/反射不一致、解剖错误）作为瑕疵清单。"
+}

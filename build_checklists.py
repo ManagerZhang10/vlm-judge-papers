@@ -1,0 +1,76 @@
+"""从 checklists/data/*.json 生成 checklists/index.html：各论文 checklist / rubric 原文对照页。"""
+import json, html, pathlib, re
+R = pathlib.Path(__file__).parent
+D = R / "checklists" / "data"
+papers = {p["id"]: p for p in json.load(open(R / "papers.json"))}
+css = (R / "_shared/base.css").read_text(); js = (R / "_shared/page.js").read_text()
+def e(x): return html.escape(str(x if x not in (None, "") else "原文未给出")).replace("\n", "<br>")
+def bl(x):
+    """分号分隔的长句拆成分点。"""
+    if x in (None, ""): return "原文未给出"
+    parts = [t.strip() for t in re.split(r"[；;]\s*", str(x)) if t.strip()]
+    if len(parts) < 2: return e(x)
+    return '<ul class="bl">' + "".join(f"<li>{e(t)}</li>" for t in parts) + "</ul>"
+def pre(x): return f'<div class="ex">{html.escape(str(x))}</div>' if x else '<span class="fine">原文未给出</span>'
+cks = []
+for f in D.glob("*.json"):
+    try: cks.append(json.load(open(f)))
+    except Exception as ex: print("bad json", f, ex)
+cks.sort(key=lambda c: papers.get(c["id"], {}).get("pub", "9999"))
+cn = "一二三四五六七八九十"
+def anchor(c): return "p" + c["id"].replace(".", "_")
+def plink(c):
+    p = papers.get(c["id"], {})
+    return f'../{p["dir"]}/index.html' if p.get("dir") else f'https://arxiv.org/abs/{c["id"]}'
+rows = "".join(
+    f'<tr><td class="n">{e(papers.get(c["id"],{}).get("pub"))}</td><td><a href="#{anchor(c)}"><b>{e(c.get("short"))}</b></a></td>'
+    f'<td>{bl(c.get("who_writes"))}</td><td>{bl(c.get("size"))}</td><td>{bl(c.get("item_format"))}</td>'
+    f'<td>{bl(c.get("judge_format"))}</td><td>{bl(c.get("aggregate"))}</td><td>{bl(c.get("usage"))}</td></tr>' for c in cks)
+secs, toc = [], ['<a href="#ov">一、总对比表</a>']
+for c in cks:
+    p = papers.get(c["id"], {})
+    items = c.get("items") or []
+    groups = []
+    for it in items:
+        g = it.get("group", "")
+        if not groups or groups[-1][0] != g: groups.append((g, []))
+        groups[-1][1].append(it)
+    tb = "".join(
+        (f'<tr class="grp"><td colspan="3"><b>{e(g)}</b></td></tr>' if g else "") +
+        "".join(f'<tr><td class="n">{i+1}</td><td class="en">{html.escape(str(it.get("en","")))}</td><td>{e(it.get("zh"))}</td></tr>' for i, it in enumerate(its))
+        for g, its in groups)
+    fe = c.get("full_example")
+    fe_html = ""
+    if isinstance(fe, dict):
+        fe_html = ('<h4>完整样例：输入 → 清单 → 逐条判决 → 结果</h4><div class="kv">'
+                   f'<b>输入</b><div>{pre(fe.get("input"))}</div><b>清单 / rubric</b><div>{pre(fe.get("rubric"))}</div>'
+                   f'<b>逐条判决</b><div>{pre(fe.get("verdicts"))}</div><b>最终结果</b><div>{pre(fe.get("final"))}</div>'
+                   f'<b>出处</b><div class="fine">{e(fe.get("source"))}</div></div>')
+    meta = (f'<span class="chip">{e(p.get("pub"))}</span> <span class="chip a">{e(p.get("venue") or "")}</span> '
+            f'<span class="chip">引用 {e(p.get("cites"))}</span> <a href="{plink(c)}">精读页 / arXiv →</a>')
+    sid = anchor(c)
+    toc.append(f'<a href="#{sid}" class="s">{e(c.get("short"))}</a>')
+    secs.append(f'''<section id="{sid}"><h3>{e(c.get("short"))}</h3><div>{meta}</div>
+<p class="concl-s"><b>最值得抄：</b>{bl(c.get("takeaway"))}</p>
+<div class="kv"><b>谁写清单</b><div>{bl(c.get("who_writes"))}</div><b>粒度与条数</b><div>{bl(c.get("size"))}</div>
+<b>每条结构</b><div>{bl(c.get("item_format"))}</div><b>每条怎么判</b><div>{bl(c.get("judge_format"))}</div>
+<b>聚合</b><div>{bl(c.get("aggregate"))}</div><b>用途</b><div>{bl(c.get("usage"))}</div></div>
+<h4>清单原文（{len(items)} 条）</h4><p class="fine">{e(c.get("items_note"))} · 出处：{e(c.get("source"))}</p>
+<div class="tw"><table class="items"><thead><b>#</th><th>原文</th><th>中文</th></tr></thead><tbody>{tb}</tbody></table></div>
+{fe_html}
+<details><summary>judge prompt 模板原文</summary>{pre(c.get("prompt_template"))}</details></section>''')
+out = f'''<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>Checklist / Rubric 原文对照</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>{css}
+.ex{{margin:4px 0;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}}
+.kv{{display:grid;grid-template-columns:110px minmax(0,1fr);gap:0;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:var(--card)}}.kv>b{{padding:7px 10px;color:var(--sub);font-size:12px;border-bottom:1px solid var(--line)}}.kv>div{{padding:7px 10px;border-bottom:1px solid var(--line);min-width:0;overflow-wrap:anywhere}}
+table.items{{table-layout:fixed}}table.items th:first-child{{width:36px}}table.items td.en{{font-family:var(--mono);font-size:12px;width:52%;overflow-wrap:anywhere}}
+tr.grp td{{background:var(--bg)}}section>h3{{font-size:20px;margin-top:36px;padding-top:12px;border-top:2px solid var(--line)}}
+.concl-s{{margin:10px 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--bg)}}
+#ov td{{overflow-wrap:anywhere}}.tw{{overflow:visible}}.tw thead th{{position:sticky;top:0;z-index:3;background:var(--card);box-shadow:0 1px 0 var(--line)}}ul.bl{{margin:0;padding-left:16px}}ul.bl li{{margin:2px 0}}</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>{"".join(toc)}<a href="#papers">二、各篇原文</a></nav><div class="wrap">
+<header><h1>Checklist / Rubric 原文对照</h1><div class="sub">{len(cks)} 篇论文的评分清单、检查问题、rubric、标注细则原文（英文逐字照抄 + 中文翻译），找不到的写「原文未给出」。<a href="../roadmap/index.html">← 路线图</a> · <a href="../index.html">索引</a></div></header>
+<section id="ov"><h2>一、总对比表</h2><p class="fine">谁写清单、多细、每条怎么判、怎么汇总。点论文名跳到原文。</p><div class="tw"><table style="table-layout:fixed"><thead><tr><th style="width:70px">首发</th><th style="width:120px">论文</th><th>谁写清单</th><th>粒度与条数</th><th>每条结构</th><th>每条怎么判</th><th>聚合</th><th>用途</th></tr></thead><tbody>{rows}</tbody></table></div></section>
+<section id="papers"><h2>二、各篇原文</h2>{"".join(secs)}</section>
+</div></div><script>{js}</script></body></html>'''
+(R / "checklists" / "index.html").write_text(out)
+print("checklists:", len(cks))

@@ -1,0 +1,223 @@
+{
+ "id": "2310.01596",
+ "short": "ImagenHub",
+ "who_writes": "人工固定（两个维度 + 一张判定表，七个任务共用）",
+ "size": "2 维度（SC、PQ），各 3 档 0/0.5/1；判定表 SC 7 行、PQ 5 行；无按任务单独的子条目",
+ "item_format": "每张图给 [SC, PQ] 两个数；SC 对每个条件（提示词/主体 token/控制图等，最多 3 个）各判 none / some part / most part，PQ 看 Objects in image（可否辨认）、Artifacts、Unusual sense 三个因子",
+ "judge_format": "人工三档离散打分 0/0.5/1；先对每个条件判 g，再查表；论文自述从 [0,0.5,1,2] 与 [0,1] 比较后定 3 档（2 档过于极端，4 档 Fleiss Kappa 差）",
+ "aggregate": "SC = min(g(y,c1), g(y,c2), ..., g(y,ck))；总分 O = sqrt(SC × PQ)（几何平均，任一维过低即被拉低）；每个模型 3 名评分者，取各分数均值；模型间对比时每张图单独评分，新增模型可复用旧评分",
+ "usage": "人工标注（Prolific 招募 + 自家研究员），用于 benchmark 评测；是 VLM 自动评分的对标基准",
+ "items": [
+  {
+   "group": "SC 定义与取值（A.2）",
+   "en": "Semantic Consistency (SC), score in range [0, 0.5, 1]. It measures the level that the generated image is coherent in terms of the condition provided (i.e. Prompts, Subject Token, etc.).",
+   "zh": "SC 取 0/0.5/1，衡量生成图与所给条件（提示词、主体 token 等）的一致程度。"
+  },
+  {
+   "group": "SC 定义与取值（A.2）",
+   "en": "SC=0 : Image not following one or more of the conditions at all (e.g. not following the prompt at all, different background in editing task, wrong subject in subject-driven task, etc.)",
+   "zh": "SC=0：有一个或多个条件完全没遵循（如完全没按提示、编辑任务里背景变了、主体任务里主体错了）。"
+  },
+  {
+   "group": "SC 定义与取值（A.2）",
+   "en": "SC=0.5 : all the conditions are partly following the requirements.",
+   "zh": "SC=0.5：所有条件都只部分满足。"
+  },
+  {
+   "group": "SC 定义与取值（A.2）",
+   "en": "SC=1 : The rater agrees that the overall idea is correct.",
+   "zh": "SC=1：评分者认可整体意图正确。"
+  },
+  {
+   "group": "PQ 定义与取值（A.2）",
+   "en": "Perceptual Quality (PQ), score in range [0, 0.5, 1]. It measures the level at which the generated image is visually convincing and gives off a natural sense.",
+   "zh": "PQ 取 0/0.5/1，衡量生成图在视觉上是否可信、是否给人自然感。"
+  },
+  {
+   "group": "PQ 定义与取值（A.2）",
+   "en": "PQ=0 : The rater spotted obvious distortion or artifacts at first glance and those distorts make the objects unrecognizable.",
+   "zh": "PQ=0：一眼可见明显畸变或伪影，且使物体无法辨认。"
+  },
+  {
+   "group": "PQ 定义与取值（A.2）",
+   "en": "PQ=0.5 : The rater found out the image gives off an unnatural sense. Or the rater spotted spotted some minor artifacts and the objects are still recognizable.",
+   "zh": "PQ=0.5：图像有不自然感；或发现一些轻微伪影但物体仍可辨认。"
+  },
+  {
+   "group": "PQ 定义与取值（A.2）",
+   "en": "PQ=1 : The rater agrees that the resulting image looks genuine.",
+   "zh": "PQ=1：评分者认为结果图看起来真实。"
+  },
+  {
+   "group": "Artifacts / Unusual sense 定义（Table 9 下方）",
+   "en": "Distortion, watermark, scratches, blurred faces, unusual body parts, subjects not harmonized",
+   "zh": "伪影：畸变、水印、划痕、模糊的脸、异常的身体部位、主体与环境不协调。"
+  },
+  {
+   "group": "Artifacts / Unusual sense 定义（Table 9 下方）",
+   "en": "wrong sense of distance (subject too big or too small compared to others), wrong shadow, wrong lighting, etc.",
+   "zh": "不自然感：距离感错（主体相对其他物体过大/过小）、阴影错、光照错等。（原文为两个并列 bullet，按 Artifacts 和 Unusual sense 顺序对应）"
+  },
+  {
+   "group": "Table 9：SC 判定表（Condition 1 / 2 / 3 → SC）",
+   "en": "no following at all | Any | Any → 0；Any | no following at all | Any → 0；Any | Any | no following at all → 0",
+   "zh": "任一条件完全没遵循 → 0"
+  },
+  {
+   "group": "Table 9：SC 判定表（Condition 1 / 2 / 3 → SC）",
+   "en": "following some part | following some or most part | following some or most part → 0.5（另两种位置排列同理，原文第三行为 'following some part or more | following some or most part | following some part'）",
+   "zh": "有条件只遵循一部分（其余部分或大部分）→ 0.5"
+  },
+  {
+   "group": "Table 9：SC 判定表（Condition 1 / 2 / 3 → SC）",
+   "en": "following most part | following most part | following most part → 1",
+   "zh": "所有条件都遵循大部分 → 1"
+  },
+  {
+   "group": "Table 9：PQ 判定表（Objects in image / Artifacts / Unusual sense → PQ）",
+   "en": "Unrecognizable | serious | Any → 0",
+   "zh": "物体无法辨认且伪影严重 → 0"
+  },
+  {
+   "group": "Table 9：PQ 判定表（Objects in image / Artifacts / Unusual sense → PQ）",
+   "en": "Recognizable | some | Any → 0.5",
+   "zh": "可辨认，有一些伪影 → 0.5"
+  },
+  {
+   "group": "Table 9：PQ 判定表（Objects in image / Artifacts / Unusual sense → PQ）",
+   "en": "Recognizable | Any | some → 0.5",
+   "zh": "可辨认，有一些不自然感 → 0.5"
+  },
+  {
+   "group": "Table 9：PQ 判定表（Objects in image / Artifacts / Unusual sense → PQ）",
+   "en": "Recognizable | none | little or None → 1",
+   "zh": "可辨认，无伪影，不自然感很少或没有 → 1"
+  },
+  {
+   "group": "Table 1（正文版判定表，措辞与 Table 9 略不同）",
+   "en": "SC: Inconsistent in any condition → 0; Partially Consistent in any condition → 0.5; Mostly Consistent | Mostly Consistent | Mostly Consistent → 1.0",
+   "zh": "SC：任一条件 Inconsistent → 0；任一条件 Partially Consistent → 0.5；全部 Mostly Consistent → 1.0"
+  },
+  {
+   "group": "Table 1（正文版判定表，措辞与 Table 9 略不同）",
+   "en": "PQ: Unrecognizable | Any | Any → 0; Any | Serious | Any → 0; Recognizable | Moderate | Any → 0.5; Recognizable | Any | Moderate → 0.5; Recognizable | Little/None | Little/None → 1.0",
+   "zh": "PQ：Subjects in image 不可辨认→0；Artifacts 严重→0；可辨认且 Artifacts 或 Unusual sense 为 Moderate→0.5；可辨认且二者 Little/None→1.0"
+  },
+  {
+   "group": "Table 1（正文版判定表，措辞与 Table 9 略不同）",
+   "en": "where g is a modularized function to compute the consistency between y and a single condition c. We set g(y, c1) ∈ [0, 0.5, 1], where 0 means inconsistent, 0.5 means partially consistent and 1 means fully consistent. With this formulation, as long as the output is inconsistent with any of the conditions, the evaluation score should become zero.",
+   "zh": "g 为对单个条件的一致性函数；只要与任一条件不一致，SC 即为 0。"
+  },
+  {
+   "group": "Table 1（正文版判定表，措辞与 Table 9 略不同）",
+   "en": "perceptive quality measures the image quality, i.e. whether the image contains artifacts, is blurry, or has an unnatural sense. we set perceptive quality PQ ∈ [0, 0.5, 1], where 0 means extremely poor quality, 0.5 means the image has an acceptable quality and 1 means high quality.",
+   "zh": "PQ 衡量画质：有无伪影、是否模糊、是否不自然；0=极差，0.5=可接受，1=高质量。"
+  },
+  {
+   "group": "Raters must follow（A.2 / 附录标注流程）",
+   "en": "Raters have to strictly adhere to Table 9 when rating.",
+   "zh": "评分者必须严格按 Table 9 打分。"
+  },
+  {
+   "group": "Raters must follow（A.2 / 附录标注流程）",
+   "en": "Workers will rate each image in [SC, PQ], while SC in [0, 0.5, 1] and PQ in [0, 0.5, 1]. Instructions and images are hosted on a website. Workers are provided with detailed instructions and rating examples to assist their rating process.",
+   "zh": "每张图打 [SC, PQ]；网页提供详细说明与打分示例。"
+  },
+  {
+   "group": "Raters must follow（A.2 / 附录标注流程）",
+   "en": "To validate the annotation quality, we selected a few (around 10-20) significant samples with obvious ratings for each task. We rated them by ourselves and then used them as a reference to determine the performance of annotators. Poor performance will be rejected.",
+   "zh": "每任务挑 10-20 个评分明显的样本自己先标，作为参照检验标注者，表现差者拒收。"
+  },
+  {
+   "group": "Raters must follow（A.2 / 附录标注流程）",
+   "en": "Worker must complete rating one set of images (around 150-200 images) in one go.",
+   "zh": "标注者须一次性评完一整套（约 150-200 张），以保证充分理解规则且同一人评同一套。"
+  },
+  {
+   "group": "任务特定细则",
+   "en": "Our proposed metric can be used in all seven tasks with the same standard.",
+   "zh": "七个任务共用同一套标准；原文没有为文本引导编辑/掩码编辑单独写评分细则，只有各任务的评分示例（见下）。"
+  },
+  {
+   "group": "掩码编辑（Mask-guided Image Editing）评分示例（Fig.6）",
+   "en": "instruction: turn the frisbee into a soccer ball | OutputA1: [1, 0.5]. SC=1: Clearly generate the soccer. PR=0.5: The edit region does not blend well with the context.",
+   "zh": "飞盘变足球：SC=1 明确生成了足球；PQ=0.5 编辑区与上下文融合不好。"
+  },
+  {
+   "group": "掩码编辑（Mask-guided Image Editing）评分示例（Fig.6）",
+   "en": "OutputB1: [1, 1]. SC=1: Successfully add a soccer. PR=1: The soccer is naturally blended with the context.",
+   "zh": "SC=1；PQ=1 足球与上下文自然融合。"
+  },
+  {
+   "group": "掩码编辑（Mask-guided Image Editing）评分示例（Fig.6）",
+   "en": "instruction: Make the zebra a regular horse. | OutputA2: [0, 0]. SC=0: Generated content can not be regarded as horse. PR=0: The middle left part is not natural.",
+   "zh": "斑马变马：SC=0 生成内容不能算马；PQ=0 左中部不自然。"
+  },
+  {
+   "group": "掩码编辑（Mask-guided Image Editing）评分示例（Fig.6）",
+   "en": "OutputB2: [0.5, 0]. SC=0.5: The object is horse-like but not good. PR=0: The whole image is not natural.",
+   "zh": "SC=0.5 像马但不好；PQ=0 整图不自然。"
+  },
+  {
+   "group": "文本引导编辑（Text-guided Image Editing）评分示例（Fig.7）",
+   "en": "instruction: Have the cow wear a hat. | OutputA1: [0, 0]. SC=0: The image does not follow the instruction at all. PR=0: Heavy distortion on the cow's facial features.",
+   "zh": "牛戴帽子：SC=0 完全没按指令；PQ=0 牛脸严重畸变。"
+  },
+  {
+   "group": "文本引导编辑（Text-guided Image Editing）评分示例（Fig.7）",
+   "en": "OutputB1: [1, 1]. SC=1: The hat gives a nice specular reflection. PR=1: It looks real.",
+   "zh": "SC=1 帽子有漂亮的镜面反光；PQ=1 看起来真实。"
+  },
+  {
+   "group": "文本引导编辑（Text-guided Image Editing）评分示例（Fig.7）",
+   "en": "instruction: What if the man had a hat? | OutputA2: [0.5, 0.5]. SC=0.5: The hat exists but does not suit well. PR=0.5: The important object look distorted.",
+   "zh": "SC=0.5 帽子有但不合适；PQ=0.5 重要物体看起来畸变。"
+  },
+  {
+   "group": "文本引导编辑（Text-guided Image Editing）评分示例（Fig.7）",
+   "en": "OutputB2: [0, 0]. SC=0: The background completely changed. PR=0: The whole image look distorted.",
+   "zh": "SC=0 背景完全变了；PQ=0 整图畸变。"
+  },
+  {
+   "group": "其他任务评分示例（节选，Fig.5/8-11）",
+   "en": "Subject-driven Image Editing OutputB1: [0.5, 1]. SC=0.5: The subject does match the token, but removing the hand is an unnecessary edit. PR=1: It looks real.",
+   "zh": "主体编辑：主体匹配但多余地去掉了手 → SC=0.5（对没要求的改动扣分的原文依据）。"
+  },
+  {
+   "group": "其他任务评分示例（节选，Fig.5/8-11）",
+   "en": "Subject-driven Image Editing OutputB2: [0, 0.5]. SC=0: Subject clock does not match. PR=0.5: Some distortion on the numbers of the clock and the edit region does not blend well with the context.",
+   "zh": "主体不匹配 SC=0；时钟数字畸变且编辑区融合差 PQ=0.5。"
+  },
+  {
+   "group": "其他任务评分示例（节选，Fig.5/8-11）",
+   "en": "Text-to-Image OutputA2: [0.5, 1]. SC=0.5: A sign appeared, but failed to spell the word. PR=1: The image look generally real but with some lighting issues.",
+   "zh": "文生图：出现标牌但拼字错 SC=0.5；总体真实仅有光照问题 PQ=1。"
+  },
+  {
+   "group": "其他任务评分示例（节选，Fig.5/8-11）",
+   "en": "Text-to-Image OutputC2: [0.5, 0]. SC=0.5: A sign appeared, but failed to spell the word. PR=0: Heavy distortion on both text and strong artifacts in the background.",
+   "zh": "PQ=0：文字严重畸变加背景强伪影。"
+  },
+  {
+   "group": "其他任务评分示例（节选，Fig.5/8-11）",
+   "en": "Multi-concept Composition OutputA2: [0.5, 0.5]. SC=0.5: Both subjects accurately represent the intended subjects and but the prompt action doesn't match.",
+   "zh": "主体对但动作不符 SC=0.5。"
+  },
+  {
+   "group": "其他任务评分示例（节选，Fig.5/8-11）",
+   "en": "Control-guided OutputA2: [0, 0]. SC=0: The output does not correspond to the controlled depth image. PR=0: Heavy distortion on the background and the man.",
+   "zh": "不对应控制图 SC=0。"
+  }
+ ],
+ "items_note": "A.2 + Table 9 + Table 1 的评分规则全量收录。原文没有文本引导编辑/掩码编辑专属的评分条款，只有评分示例（已收录各任务代表样例，非全部 24 个示例）。Table 9 第 3 行 SC=0.5 的原文措辞为 'following some part or more'，PDF 抽文可能有排版误差。PQ 表中 Unusual sense 里「Any」之外的「little or None」「none」以原文为准。",
+ "full_example": {
+  "input": "Text-guided Image Editing: instruction 'Have the cow wear a hat.'（source caption: A bull is on a farm walking around a pen.; target caption: A stylish cow wearing a hat walks around a pen on a farm.）",
+  "rubric": "Table 9 + A.2（见 items）",
+  "verdicts": "OutputA1: [0, 0]. SC=0: The image does not follow the instruction at all. PR=0: Heavy distortion on the cow's facial features. | OutputB1: [1, 1]. SC=1: The hat gives a nice specular reflection. PR=1: It looks real.",
+  "final": "O = sqrt(SC×PQ)：A1=0，B1=1",
+  "source": "附录 A.3 Fig.7"
+ },
+ "prompt_template": "无（人评，不是 LLM prompt）。人评表单：每张图填 [SC, PQ]，提交 tsv。",
+ "source": "正文 4.1 + Table 1；附录 A.2（Table 9）、A.3 评分示例（Fig.5-11）；附录标注者筛选/样本量说明",
+ "takeaway": "可抄：SC 取各条件的 min（任一指令/保持条件不满足就判 0），再与 PQ 做几何平均；PQ 拆成「可辨认/伪影/不自然感」三因子查表；掩码/文本编辑示例里把「背景变了」「多做了没要求的编辑」直接扣 SC。"
+}

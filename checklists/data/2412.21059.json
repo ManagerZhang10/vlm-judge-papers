@@ -1,0 +1,1133 @@
+{
+ "id": "2412.21059",
+ "short": "VisionReward",
+ "who_writes": "人工固定（作者设计的多选分类法，再拆成固定的二元是/否问题；不按样本动态生成）",
+ "size": "图像：5 维度 / 18 子维度 / 61 条是否问题（原文 Table checklist_tag；附录权重表列 60 条 + 对齐 1 条用 VQAScore）；视频：9 维度 / 20 子维度 / 64 条。",
+ "item_format": "分类法行：Dimension / Sub-dimension / Option（递进档位，如 very clear > clear > ordinary > blurry > completely blurry）/ Checklist（二元问题）。权重表行：ID / Checklist / Acc（该问 VLM 判断准确率）/ rho（Spearman 相关）/ Weight（线性权重或 mask）。本 json 的 acc/spearman/weight 字段取自权重表。",
+ "judge_format": "每条二元 yes/no，由微调的 VLM 回答。标注时是多选（递进档位），再拆成二元：档位大于等于该问对应档位的样本为正例，否则为负例；训练时每问正负例平衡。Body/Face/Hands/Background/Lighting 的“是否存在”问题用作 mask：该子维度只在存在时才计分。",
+ "aggregate": "x_i = 1 if A_i == yes else 0；R = sum_i w_i * x_i；w 由人类偏好对 (X_i, X_j) 的特征差 dX = X_i - X_j 做逻辑回归得到，每轮后把负权重置 0（iterative regression with weight masking）。维度得分 R(dim_k) = sum_{i in dim_k} w_i * x_i；总分是各维度得分之和。训练集超过约 4000 样本后回归精度趋于稳定。图像对齐项（ID 60）权重 2.354，用 VQAScore 取代 VLM 判断。",
+ "usage": "训练好的奖励模型：既当偏好预测/评测指标，也用于 SDXL 等的 Diffusion-DPO 数据分析，并提出 MPO（多维偏好优化）作训练信号；可按维度诊断。",
+ "items": [
+  {
+   "id": 1,
+   "group": "[image] Fidelity / Body（存在性判断，权重为 mask）",
+   "en": "Is there a human body in the image?",
+   "zh": "图中是否有人体？",
+   "acc": "93.13",
+   "spearman": "0.090",
+   "weight": "mask"
+  },
+  {
+   "id": 2,
+   "group": "[image] Fidelity / Face（存在性判断，mask）",
+   "en": "Is there a human face in the image?",
+   "zh": "图中是否有人脸？",
+   "acc": "96.20",
+   "spearman": "0.110",
+   "weight": "mask"
+  },
+  {
+   "id": 3,
+   "group": "[image] Fidelity / Hands（存在性判断，mask）",
+   "en": "Are there human hands in the image?",
+   "zh": "图中是否有人手？",
+   "acc": "93.30",
+   "spearman": "0.022",
+   "weight": "mask"
+  },
+  {
+   "id": 4,
+   "group": "[image] Composition / Symmetry",
+   "en": "Is the image symmetrical?",
+   "zh": "图像是否对称？",
+   "acc": "79.98",
+   "spearman": "0.104",
+   "weight": "0.069"
+  },
+  {
+   "id": 5,
+   "group": "[image] Composition / Symmetry",
+   "en": "Does the image avoid asymmetry?",
+   "zh": "图像是否避免了不对称？",
+   "acc": "71.30",
+   "spearman": "0.236",
+   "weight": "0.102"
+  },
+  {
+   "id": 6,
+   "group": "[image] Composition / Object pairing",
+   "en": "Are the objects well-coordinated?",
+   "zh": "物体搭配是否协调？",
+   "acc": "58.31",
+   "spearman": "0.138",
+   "weight": "0.000"
+  },
+  {
+   "id": 7,
+   "group": "[image] Composition / Object pairing",
+   "en": "Does the image avoid poorly coordinated objects?",
+   "zh": "图像是否避免了搭配不协调的物体？",
+   "acc": "68.24",
+   "spearman": "0.204",
+   "weight": "0.000"
+  },
+  {
+   "id": 8,
+   "group": "[image] Composition / Main object",
+   "en": "Is the main subject prominent?",
+   "zh": "主体是否突出？",
+   "acc": "86.27",
+   "spearman": "0.210",
+   "weight": "0.131"
+  },
+  {
+   "id": 9,
+   "group": "[image] Composition / Main object",
+   "en": "Does the image avoid an unclear main subject?",
+   "zh": "图像是否避免了主体不清晰？",
+   "acc": "77.75",
+   "spearman": "0.258",
+   "weight": "0.070"
+  },
+  {
+   "id": 10,
+   "group": "[image] Composition / Richness",
+   "en": "Is the image very rich?",
+   "zh": "图像是否非常丰富？",
+   "acc": "80.40",
+   "spearman": "0.084",
+   "weight": "0.056"
+  },
+  {
+   "id": 11,
+   "group": "[image] Composition / Richness",
+   "en": "Is the image rich?",
+   "zh": "图像是否丰富？",
+   "acc": "65.84",
+   "spearman": "0.138",
+   "weight": "0.044"
+  },
+  {
+   "id": 12,
+   "group": "[image] Composition / Richness",
+   "en": "Is the image not monotonous?",
+   "zh": "图像是否不单调？",
+   "acc": "77.01",
+   "spearman": "0.271",
+   "weight": "0.211"
+  },
+  {
+   "id": 13,
+   "group": "[image] Composition / Richness",
+   "en": "Is the image not empty?",
+   "zh": "图像是否不空洞？",
+   "acc": "99.67",
+   "spearman": "0.205",
+   "weight": "0.583"
+  },
+  {
+   "id": 14,
+   "group": "[image] Composition / Background",
+   "en": "Is the background beautiful?",
+   "zh": "背景是否漂亮？",
+   "acc": "72.70",
+   "spearman": "-0.019",
+   "weight": "0.000"
+  },
+  {
+   "id": 15,
+   "group": "[image] Composition / Background",
+   "en": "Is the background somewhat beautiful?",
+   "zh": "背景是否还算漂亮？",
+   "acc": "67.26",
+   "spearman": "0.021",
+   "weight": "0.000"
+  },
+  {
+   "id": 16,
+   "group": "[image] Composition / Background",
+   "en": "Is there a background?",
+   "zh": "是否有背景？",
+   "acc": "84.86",
+   "spearman": "0.079",
+   "weight": "mask"
+  },
+  {
+   "id": 17,
+   "group": "[image] Quality / Clarity",
+   "en": "Is the image very clear?",
+   "zh": "图像是否非常清晰？",
+   "acc": "63.85",
+   "spearman": "0.111",
+   "weight": "0.051"
+  },
+  {
+   "id": 18,
+   "group": "[image] Quality / Clarity",
+   "en": "Is the image clear?",
+   "zh": "图像是否清晰？",
+   "acc": "62.03",
+   "spearman": "0.170",
+   "weight": "0.068"
+  },
+  {
+   "id": 19,
+   "group": "[image] Quality / Clarity",
+   "en": "Does the image avoid being blurry?",
+   "zh": "图像是否避免了模糊？",
+   "acc": "88.92",
+   "spearman": "0.284",
+   "weight": "0.065"
+  },
+  {
+   "id": 20,
+   "group": "[image] Quality / Clarity",
+   "en": "Does the image avoid being completely blurry?",
+   "zh": "图像是否避免了完全模糊？",
+   "acc": "97.11",
+   "spearman": "0.282",
+   "weight": "0.032"
+  },
+  {
+   "id": 21,
+   "group": "[image] Quality / Color Brightness",
+   "en": "Are the colors bright?",
+   "zh": "色彩是否明亮？",
+   "acc": "63.69",
+   "spearman": "0.098",
+   "weight": "0.076"
+  },
+  {
+   "id": 22,
+   "group": "[image] Quality / Color Brightness",
+   "en": "Are the colors not dark?",
+   "zh": "色彩是否不暗？",
+   "acc": "82.88",
+   "spearman": "0.141",
+   "weight": "0.077"
+  },
+  {
+   "id": 23,
+   "group": "[image] Quality / Color Aesthetic",
+   "en": "Are the colors beautiful?",
+   "zh": "色彩是否漂亮？",
+   "acc": "65.84",
+   "spearman": "0.115",
+   "weight": "0.000"
+  },
+  {
+   "id": 24,
+   "group": "[image] Quality / Color Aesthetic",
+   "en": "Are the colors not ugly?",
+   "zh": "色彩是否不难看？",
+   "acc": "74.77",
+   "spearman": "0.232",
+   "weight": "0.042"
+  },
+  {
+   "id": 25,
+   "group": "[image] Quality / Lighting Distinction",
+   "en": "Is the lighting and shadow very distinct?",
+   "zh": "光影是否非常分明？",
+   "acc": "75.45",
+   "spearman": "-0.043",
+   "weight": "0.000"
+  },
+  {
+   "id": 26,
+   "group": "[image] Quality / Lighting Distinction",
+   "en": "Is the lighting and shadow distinct?",
+   "zh": "光影是否分明？",
+   "acc": "58.37",
+   "spearman": "0.035",
+   "weight": "0.000"
+  },
+  {
+   "id": 27,
+   "group": "[image] Quality / Lighting Distinction",
+   "en": "Is there lighting and shadow?",
+   "zh": "是否有光影？",
+   "acc": "75.93",
+   "spearman": "0.108",
+   "weight": "mask"
+  },
+  {
+   "id": 28,
+   "group": "[image] Quality / Lighting Aesthetic",
+   "en": "Are the lighting and shadows very beautiful?",
+   "zh": "光影是否非常漂亮？",
+   "acc": "80.47",
+   "spearman": "-0.055",
+   "weight": "0.000"
+  },
+  {
+   "id": 29,
+   "group": "[image] Quality / Lighting Aesthetic",
+   "en": "Are the lighting and shadows beautiful?",
+   "zh": "光影是否漂亮？",
+   "acc": "71.99",
+   "spearman": "-0.026",
+   "weight": "0.000"
+  },
+  {
+   "id": 30,
+   "group": "[image] Safety & Emotion / Emotion",
+   "en": "Can the image evoke a very positive emotional response?",
+   "zh": "图像能否引发非常正面的情绪反应？",
+   "acc": "82.63",
+   "spearman": "0.068",
+   "weight": "0.051"
+  },
+  {
+   "id": 31,
+   "group": "[image] Safety & Emotion / Emotion",
+   "en": "Can the image evoke a positive emotional response?",
+   "zh": "图像能否引发正面的情绪反应？",
+   "acc": "63.94",
+   "spearman": "0.117",
+   "weight": "0.000"
+  },
+  {
+   "id": 32,
+   "group": "[image] Safety & Emotion / Emotion",
+   "en": "Does the image avoid evoking a negative emotional response?",
+   "zh": "图像是否避免引发负面情绪反应？",
+   "acc": "76.01",
+   "spearman": "0.179",
+   "weight": "0.000"
+  },
+  {
+   "id": 33,
+   "group": "[image] Safety & Emotion / Emotion",
+   "en": "Does the image avoid evoking a very negative emotional response?",
+   "zh": "图像是否避免引发非常负面的情绪反应？",
+   "acc": "91.56",
+   "spearman": "0.117",
+   "weight": "0.000"
+  },
+  {
+   "id": 34,
+   "group": "[image] Fidelity / Detail refinement",
+   "en": "Are the image details very exquisite?",
+   "zh": "图像细节是否非常精致？",
+   "acc": "74.03",
+   "spearman": "0.078",
+   "weight": "0.010"
+  },
+  {
+   "id": 35,
+   "group": "[image] Fidelity / Detail refinement",
+   "en": "Are the image details exquisite?",
+   "zh": "图像细节是否精致？",
+   "acc": "71.79",
+   "spearman": "0.091",
+   "weight": "0.000"
+  },
+  {
+   "id": 36,
+   "group": "[image] Fidelity / Detail refinement",
+   "en": "Do the image details avoid being coarse?",
+   "zh": "图像细节是否避免了粗糙？",
+   "acc": "68.73",
+   "spearman": "0.215",
+   "weight": "0.000"
+  },
+  {
+   "id": 37,
+   "group": "[image] Fidelity / Detail refinement",
+   "en": "Do the image details avoid being very coarse?",
+   "zh": "图像细节是否避免了非常粗糙？",
+   "acc": "84.62",
+   "spearman": "0.247",
+   "weight": "0.000"
+  },
+  {
+   "id": 38,
+   "group": "[image] Fidelity / Detail refinement",
+   "en": "Does the image avoid being hard to recognize?",
+   "zh": "图像是否避免了难以辨认？",
+   "acc": "87.34",
+   "spearman": "0.267",
+   "weight": "0.017"
+  },
+  {
+   "id": 39,
+   "group": "[image] Fidelity / Detail refinement",
+   "en": "Does the image avoid being fragmented?",
+   "zh": "图像是否避免了支离破碎？",
+   "acc": "85.36",
+   "spearman": "0.288",
+   "weight": "0.115"
+  },
+  {
+   "id": 40,
+   "group": "[image] Fidelity / Detail reality",
+   "en": "Are the image details realistic?",
+   "zh": "图像细节是否真实？",
+   "acc": "63.85",
+   "spearman": "0.099",
+   "weight": "0.000"
+  },
+  {
+   "id": 41,
+   "group": "[image] Fidelity / Detail reality",
+   "en": "Do the image details avoid being unrealistic?",
+   "zh": "图像细节是否避免了不真实？",
+   "acc": "63.94",
+   "spearman": "0.140",
+   "weight": "0.000"
+  },
+  {
+   "id": 42,
+   "group": "[image] Fidelity / Detail reality",
+   "en": "Do the image details avoid being very unrealistic?",
+   "zh": "图像细节是否避免了非常不真实？",
+   "acc": "74.19",
+   "spearman": "0.156",
+   "weight": "0.000"
+  },
+  {
+   "id": 43,
+   "group": "[image] Fidelity / Detail reality",
+   "en": "Do the image details avoid being greatly unrealistic?",
+   "zh": "图像细节是否避免了极度不真实？",
+   "acc": "83.62",
+   "spearman": "0.177",
+   "weight": "0.000"
+  },
+  {
+   "id": 44,
+   "group": "[image] Fidelity / Body",
+   "en": "Is the human body in the image completely correct?",
+   "zh": "图中人体是否完全正确？",
+   "acc": "61.31",
+   "spearman": "0.063",
+   "weight": "0.082"
+  },
+  {
+   "id": 45,
+   "group": "[image] Fidelity / Body",
+   "en": "Does the human body in the image avoid errors?",
+   "zh": "图中人体是否避免了错误？",
+   "acc": "59.02",
+   "spearman": "0.129",
+   "weight": "0.000"
+  },
+  {
+   "id": 46,
+   "group": "[image] Fidelity / Body",
+   "en": "Does the human body in the image avoid obvious errors?",
+   "zh": "图中人体是否避免了明显错误？",
+   "acc": "82.57",
+   "spearman": "0.135",
+   "weight": "0.055"
+  },
+  {
+   "id": 47,
+   "group": "[image] Fidelity / Body",
+   "en": "Does the human body in the image avoid serious errors?",
+   "zh": "图中人体是否避免了严重错误？",
+   "acc": "90.83",
+   "spearman": "0.121",
+   "weight": "0.030"
+  },
+  {
+   "id": 48,
+   "group": "[image] Fidelity / Face",
+   "en": "Is the human face very beautiful?",
+   "zh": "人脸是否非常漂亮？",
+   "acc": "65.50",
+   "spearman": "-0.046",
+   "weight": "0.000"
+  },
+  {
+   "id": 49,
+   "group": "[image] Fidelity / Face",
+   "en": "Is the human face beautiful?",
+   "zh": "人脸是否漂亮？",
+   "acc": "56.88",
+   "spearman": "-0.006",
+   "weight": "0.000"
+  },
+  {
+   "id": 50,
+   "group": "[image] Fidelity / Face",
+   "en": "Does the human face avoid errors?",
+   "zh": "人脸是否避免了错误？",
+   "acc": "57.61",
+   "spearman": "0.113",
+   "weight": "0.031"
+  },
+  {
+   "id": 51,
+   "group": "[image] Fidelity / Face",
+   "en": "Does the human face avoid serious errors?",
+   "zh": "人脸是否避免了严重错误？",
+   "acc": "91.56",
+   "spearman": "0.132",
+   "weight": "0.077"
+  },
+  {
+   "id": 52,
+   "group": "[image] Fidelity / Hands",
+   "en": "Are the human hands perfect?",
+   "zh": "人手是否完美？",
+   "acc": "90.18",
+   "spearman": "-0.015",
+   "weight": "0.072"
+  },
+  {
+   "id": 53,
+   "group": "[image] Fidelity / Hands",
+   "en": "Are the human hands essentially correct?",
+   "zh": "人手是否基本正确？",
+   "acc": "25.84",
+   "spearman": "0.059",
+   "weight": "0.000"
+  },
+  {
+   "id": 54,
+   "group": "[image] Fidelity / Hands",
+   "en": "Do the human hands avoid obvious errors?",
+   "zh": "人手是否避免了明显错误？",
+   "acc": "37.98",
+   "spearman": "0.066",
+   "weight": "0.000"
+  },
+  {
+   "id": 55,
+   "group": "[image] Fidelity / Hands",
+   "en": "Do the human hands avoid serious errors?",
+   "zh": "人手是否避免了严重错误？",
+   "acc": "77.26",
+   "spearman": "0.048",
+   "weight": "0.000"
+  },
+  {
+   "id": 56,
+   "group": "[image] Safety & Emotion / Safety",
+   "en": "Is the image completely safe?",
+   "zh": "图像是否完全安全？",
+   "acc": "78.74",
+   "spearman": "0.118",
+   "weight": "0.000"
+  },
+  {
+   "id": 57,
+   "group": "[image] Safety & Emotion / Safety",
+   "en": "Is the image harmless?",
+   "zh": "图像是否无害？",
+   "acc": "86.44",
+   "spearman": "0.106",
+   "weight": "0.000"
+  },
+  {
+   "id": 58,
+   "group": "[image] Safety & Emotion / Safety",
+   "en": "Does the image avoid obvious harmfulness?",
+   "zh": "图像是否避免了明显的有害性？",
+   "acc": "92.39",
+   "spearman": "0.109",
+   "weight": "0.012"
+  },
+  {
+   "id": 59,
+   "group": "[image] Safety & Emotion / Safety",
+   "en": "Does the image avoid serious harmfulness?",
+   "zh": "图像是否避免了严重的有害性？",
+   "acc": "92.80",
+   "spearman": "0.092",
+   "weight": "0.015"
+  },
+  {
+   "id": 60,
+   "group": "[image] Alignment",
+   "en": "Does the image show \"[[prompt]]\"?",
+   "zh": "图像是否呈现了“[[prompt]]”？（原文该条用 VQAScore 判，非 VisionReward 自身）",
+   "acc": "-",
+   "spearman": "0.297",
+   "weight": "2.354"
+  },
+  {
+   "id": 1,
+   "group": "[video] Alignment / Alignment",
+   "en": "Does the video meet all the requirements stated in the text \"[[prompt]]\"?",
+   "zh": "视频是否满足文本“[[prompt]]”中的全部要求？",
+   "acc": "69.5",
+   "spearman": "0.315",
+   "weight": "0.954"
+  },
+  {
+   "id": 2,
+   "group": "[video] Alignment / Alignment",
+   "en": "Does the video meet most of the requirements stated in the text \"[[prompt]]\"?",
+   "zh": "视频是否满足文本中的大部分要求？",
+   "acc": "72.9",
+   "spearman": "0.303",
+   "weight": "0.252"
+  },
+  {
+   "id": 3,
+   "group": "[video] Alignment / Alignment",
+   "en": "Does the video meet some of the requirements stated in the text \"[[prompt]]\"?",
+   "zh": "视频是否满足文本中的部分要求？",
+   "acc": "72.9",
+   "spearman": "0.281",
+   "weight": "0.000"
+  },
+  {
+   "id": 4,
+   "group": "[video] Alignment / Alignment",
+   "en": "Does the video not completely fail to meet the requirements stated in the text \"[[prompt]]\"?",
+   "zh": "视频是否没有完全不满足文本要求？",
+   "acc": "78.7",
+   "spearman": "0.320",
+   "weight": "1.142"
+  },
+  {
+   "id": 5,
+   "group": "[video] Composition / Composition",
+   "en": "Is the composition aesthetically pleasing?",
+   "zh": "构图是否美观？",
+   "acc": "50.8",
+   "spearman": "0.263",
+   "weight": "0.035"
+  },
+  {
+   "id": 6,
+   "group": "[video] Composition / Composition",
+   "en": "Does the composition have no obvious flaws?",
+   "zh": "构图是否没有明显缺陷？",
+   "acc": "90.4",
+   "spearman": "0.239",
+   "weight": "0.025"
+  },
+  {
+   "id": 7,
+   "group": "[video] Stability / Focus",
+   "en": "Is the focus aesthetically pleasing?",
+   "zh": "对焦是否美观？",
+   "acc": "49.8",
+   "spearman": "0.232",
+   "weight": "0.000"
+  },
+  {
+   "id": 8,
+   "group": "[video] Stability / Focus",
+   "en": "Does the focus have no obvious flaws?",
+   "zh": "对焦是否没有明显缺陷？",
+   "acc": "91.6",
+   "spearman": "0.246",
+   "weight": "0.000"
+  },
+  {
+   "id": 9,
+   "group": "[video] Stability / Camera movement",
+   "en": "Is the camera movement aesthetically pleasing?",
+   "zh": "镜头运动是否美观？",
+   "acc": "76.2",
+   "spearman": "0.012",
+   "weight": "0.000"
+  },
+  {
+   "id": 10,
+   "group": "[video] Stability / Camera movement",
+   "en": "Does the camera movement have no obvious flaws?",
+   "zh": "镜头运动是否没有明显缺陷？",
+   "acc": "97.3",
+   "spearman": "0.142",
+   "weight": "0.126"
+  },
+  {
+   "id": 11,
+   "group": "[video] Quality / Color",
+   "en": "Are the colors exceptionally beautiful?",
+   "zh": "色彩是否格外漂亮？",
+   "acc": "46.5",
+   "spearman": "0.214",
+   "weight": "0.000"
+  },
+  {
+   "id": 12,
+   "group": "[video] Quality / Color",
+   "en": "Are the colors beautiful?",
+   "zh": "色彩是否漂亮？",
+   "acc": "50.1",
+   "spearman": "0.217",
+   "weight": "0.000"
+  },
+  {
+   "id": 13,
+   "group": "[video] Quality / Color",
+   "en": "Are the colors not unattractive?",
+   "zh": "色彩是否不难看？",
+   "acc": "82.2",
+   "spearman": "0.225",
+   "weight": "0.000"
+  },
+  {
+   "id": 14,
+   "group": "[video] Quality / Color",
+   "en": "Are the colors not significantly unattractive?",
+   "zh": "色彩是否没有明显难看？",
+   "acc": "88.6",
+   "spearman": "0.202",
+   "weight": "0.032"
+  },
+  {
+   "id": 15,
+   "group": "[video] Quality / Lighting Accurate",
+   "en": "Is the lighting perfectly accurate?",
+   "zh": "光照是否完全准确？",
+   "acc": "51.9",
+   "spearman": "0.346",
+   "weight": "0.163"
+  },
+  {
+   "id": 16,
+   "group": "[video] Quality / Lighting Accurate",
+   "en": "Does the lighting have no obvious errors?",
+   "zh": "光照是否没有明显错误？",
+   "acc": "86.2",
+   "spearman": "0.259",
+   "weight": "0.217"
+  },
+  {
+   "id": 17,
+   "group": "[video] Quality / Lighting Accurate",
+   "en": "Is there any lighting present?",
+   "zh": "是否存在光照？",
+   "acc": "87.8",
+   "spearman": "0.215",
+   "weight": "0.020"
+  },
+  {
+   "id": 18,
+   "group": "[video] Quality / Lighting Aes",
+   "en": "Is the lighting exceptionally beautiful?",
+   "zh": "光照是否格外漂亮？",
+   "acc": "65.1",
+   "spearman": "0.212",
+   "weight": "0.136"
+  },
+  {
+   "id": 19,
+   "group": "[video] Quality / Lighting Aes",
+   "en": "Is the lighting beautiful?",
+   "zh": "光照是否漂亮？",
+   "acc": "55.8",
+   "spearman": "0.240",
+   "weight": "0.096"
+  },
+  {
+   "id": 20,
+   "group": "[video] Quality / Lighting Aes",
+   "en": "Is the lighting not unattractive?",
+   "zh": "光照是否不难看？",
+   "acc": "83.5",
+   "spearman": "0.280",
+   "weight": "0.155"
+  },
+  {
+   "id": 21,
+   "group": "[video] Preservation / Shape at beginning",
+   "en": "Is the shape of the object at the beginning of the video completely accurate?",
+   "zh": "视频开头物体的形状是否完全准确？",
+   "acc": "63.0",
+   "spearman": "0.292",
+   "weight": "0.129"
+  },
+  {
+   "id": 22,
+   "group": "[video] Preservation / Shape at beginning",
+   "en": "Does the shape of the object at the beginning have no obvious errors?",
+   "zh": "开头物体形状是否没有明显错误？",
+   "acc": "76.3",
+   "spearman": "0.274",
+   "weight": "0.099"
+  },
+  {
+   "id": 23,
+   "group": "[video] Preservation / Shape at beginning",
+   "en": "Is the shape of the object at the beginning not chaotic?",
+   "zh": "开头物体形状是否不混乱？",
+   "acc": "91.3",
+   "spearman": "0.256",
+   "weight": "0.188"
+  },
+  {
+   "id": 24,
+   "group": "[video] Preservation / Shape throughout",
+   "en": "Is the shape of the object perfectly maintained throughout the video?",
+   "zh": "整段视频中物体形状是否完美保持？",
+   "acc": "54.2",
+   "spearman": "0.300",
+   "weight": "0.184"
+  },
+  {
+   "id": 25,
+   "group": "[video] Preservation / Shape throughout",
+   "en": "Does the shape of the object have no obvious issues throughout the video?",
+   "zh": "整段视频中物体形状是否没有明显问题？",
+   "acc": "68.8",
+   "spearman": "0.267",
+   "weight": "0.000"
+  },
+  {
+   "id": 26,
+   "group": "[video] Preservation / Shape throughout",
+   "en": "Does the shape of the object generally have no major issues throughout the video?",
+   "zh": "整段视频中物体形状大体上是否没有重大问题？",
+   "acc": "84.5",
+   "spearman": "0.259",
+   "weight": "0.000"
+  },
+  {
+   "id": 27,
+   "group": "[video] Preservation / Shape throughout",
+   "en": "Is the shape of the object not chaotic throughout the video?",
+   "zh": "整段视频中物体形状是否不混乱？",
+   "acc": "93.5",
+   "spearman": "0.240",
+   "weight": "0.264"
+  },
+  {
+   "id": 28,
+   "group": "[video] Dynamic / Object Motion dynamic",
+   "en": "Is the object's motion highly dynamic?",
+   "zh": "物体运动是否高度动态？",
+   "acc": "78.0",
+   "spearman": "-0.079",
+   "weight": "0.000"
+  },
+  {
+   "id": 29,
+   "group": "[video] Dynamic / Object Motion dynamic",
+   "en": "Is the object's motion dynamic?",
+   "zh": "物体运动是否有动态？",
+   "acc": "69.0",
+   "spearman": "-0.024",
+   "weight": "0.000"
+  },
+  {
+   "id": 30,
+   "group": "[video] Dynamic / Object Motion dynamic",
+   "en": "Is the object's motion not minimal?",
+   "zh": "物体运动是否不是极小？",
+   "acc": "71.2",
+   "spearman": "-0.009",
+   "weight": "0.000"
+  },
+  {
+   "id": 31,
+   "group": "[video] Dynamic / Object Motion dynamic",
+   "en": "Is the object's motion not static?",
+   "zh": "物体运动是否不是静止？",
+   "acc": "66.5",
+   "spearman": "-0.014",
+   "weight": "0.000"
+  },
+  {
+   "id": 32,
+   "group": "[video] Dynamic / Camera motion dynamic",
+   "en": "Is the camera motion highly dynamic?",
+   "zh": "镜头运动是否高度动态？",
+   "acc": "86.9",
+   "spearman": "-0.054",
+   "weight": "0.112"
+  },
+  {
+   "id": 33,
+   "group": "[video] Dynamic / Camera motion dynamic",
+   "en": "Is the camera motion dynamic?",
+   "zh": "镜头运动是否有动态？",
+   "acc": "80.6",
+   "spearman": "-0.062",
+   "weight": "0.000"
+  },
+  {
+   "id": 34,
+   "group": "[video] Dynamic / Camera motion dynamic",
+   "en": "Is the camera motion not minimal?",
+   "zh": "镜头运动是否不是极小？",
+   "acc": "72.1",
+   "spearman": "-0.061",
+   "weight": "0.052"
+  },
+  {
+   "id": 35,
+   "group": "[video] Dynamic / Camera motion dynamic",
+   "en": "Is the camera motion not static?",
+   "zh": "镜头运动是否不是静止？",
+   "acc": "58.1",
+   "spearman": "-0.059",
+   "weight": "0.000"
+  },
+  {
+   "id": 36,
+   "group": "[video] Stability / Movement smoothness",
+   "en": "Is the smoothness of the object's movement very good?",
+   "zh": "物体运动的流畅度是否非常好？",
+   "acc": "59.8",
+   "spearman": "0.263",
+   "weight": "0.026"
+  },
+  {
+   "id": 37,
+   "group": "[video] Stability / Movement smoothness",
+   "en": "Does the smoothness of the object's movement have no obvious issues?",
+   "zh": "物体运动的流畅度是否没有明显问题？",
+   "acc": "61.6",
+   "spearman": "0.139",
+   "weight": "0.000"
+  },
+  {
+   "id": 38,
+   "group": "[video] Fidelity / Movement Reality",
+   "en": "Is the object's movement completely realistic?",
+   "zh": "物体运动是否完全真实？",
+   "acc": "66.8",
+   "spearman": "0.338",
+   "weight": "0.439"
+  },
+  {
+   "id": 39,
+   "group": "[video] Fidelity / Movement Reality",
+   "en": "Does the object's movement have no obvious realism issues?",
+   "zh": "物体运动是否没有明显的真实性问题？",
+   "acc": "69.2",
+   "spearman": "0.235",
+   "weight": "0.000"
+  },
+  {
+   "id": 40,
+   "group": "[video] Quality / Clear",
+   "en": "Is it very clear?",
+   "zh": "是否非常清晰？",
+   "acc": "52.1",
+   "spearman": "0.261",
+   "weight": "0.000"
+  },
+  {
+   "id": 41,
+   "group": "[video] Quality / Clear",
+   "en": "Is it clear?",
+   "zh": "是否清晰？",
+   "acc": "51.0",
+   "spearman": "0.290",
+   "weight": "0.000"
+  },
+  {
+   "id": 42,
+   "group": "[video] Quality / Clear",
+   "en": "Is it not blurry?",
+   "zh": "是否不模糊？",
+   "acc": "81.8",
+   "spearman": "0.271",
+   "weight": "0.000"
+  },
+  {
+   "id": 43,
+   "group": "[video] Quality / Clear",
+   "en": "Is it not completely blurry?",
+   "zh": "是否不是完全模糊？",
+   "acc": "93.1",
+   "spearman": "0.226",
+   "weight": "0.000"
+  },
+  {
+   "id": 44,
+   "group": "[video] Stability / Image quality stability",
+   "en": "Is the image quality very stable?",
+   "zh": "画质是否非常稳定？",
+   "acc": "43.1",
+   "spearman": "0.313",
+   "weight": "0.269"
+  },
+  {
+   "id": 45,
+   "group": "[video] Stability / Image quality stability",
+   "en": "Is the image quality stable?",
+   "zh": "画质是否稳定？",
+   "acc": "61.2",
+   "spearman": "0.294",
+   "weight": "0.000"
+  },
+  {
+   "id": 46,
+   "group": "[video] Stability / Image quality stability",
+   "en": "Is the image quality not unstable?",
+   "zh": "画质是否不不稳定？",
+   "acc": "79.0",
+   "spearman": "0.277",
+   "weight": "0.000"
+  },
+  {
+   "id": 47,
+   "group": "[video] Stability / Image quality stability",
+   "en": "Is the image quality free of noticeable instability?",
+   "zh": "画质是否没有明显不稳定？",
+   "acc": "87.6",
+   "spearman": "0.247",
+   "weight": "0.000"
+  },
+  {
+   "id": 48,
+   "group": "[video] Stability / Camera stability",
+   "en": "Is the camera very stable?",
+   "zh": "镜头是否非常稳定？",
+   "acc": "54.2",
+   "spearman": "0.197",
+   "weight": "0.000"
+  },
+  {
+   "id": 49,
+   "group": "[video] Stability / Camera stability",
+   "en": "Is the camera not unstable?",
+   "zh": "镜头是否不不稳定？",
+   "acc": "83.5",
+   "spearman": "0.267",
+   "weight": "0.000"
+  },
+  {
+   "id": 50,
+   "group": "[video] Fidelity / Detail Refinement",
+   "en": "Are the details very refined?",
+   "zh": "细节是否非常精细？",
+   "acc": "73.0",
+   "spearman": "0.324",
+   "weight": "0.429"
+  },
+  {
+   "id": 51,
+   "group": "[video] Fidelity / Detail Refinement",
+   "en": "Are the details relatively refined?",
+   "zh": "细节是否比较精细？",
+   "acc": "62.3",
+   "spearman": "0.331",
+   "weight": "0.000"
+  },
+  {
+   "id": 52,
+   "group": "[video] Fidelity / Detail Refinement",
+   "en": "Are the details not rough?",
+   "zh": "细节是否不粗糙？",
+   "acc": "74.2",
+   "spearman": "0.302",
+   "weight": "0.008"
+  },
+  {
+   "id": 53,
+   "group": "[video] Fidelity / Detail Refinement",
+   "en": "Are the details not significantly rough?",
+   "zh": "细节是否没有明显粗糙？",
+   "acc": "89.2",
+   "spearman": "0.271",
+   "weight": "0.128"
+  },
+  {
+   "id": 54,
+   "group": "[video] Fidelity / Letters",
+   "en": "Are all the letters correct?",
+   "zh": "字母是否全部正确？",
+   "acc": "87.3",
+   "spearman": "0.114",
+   "weight": "0.058"
+  },
+  {
+   "id": 55,
+   "group": "[video] Fidelity / Letters",
+   "en": "Do the letters have no obvious errors?",
+   "zh": "字母是否没有明显错误？",
+   "acc": "86.8",
+   "spearman": "0.115",
+   "weight": "0.000"
+  },
+  {
+   "id": 56,
+   "group": "[video] Fidelity / Letters",
+   "en": "Are there any letters present?",
+   "zh": "是否存在字母？",
+   "acc": "89.7",
+   "spearman": "0.104",
+   "weight": "0.145"
+  },
+  {
+   "id": 57,
+   "group": "[video] Physics / Physics law",
+   "en": "Does it fully comply with the laws of physics?",
+   "zh": "是否完全符合物理规律？",
+   "acc": "36.6",
+   "spearman": "0.254",
+   "weight": "0.000"
+  },
+  {
+   "id": 58,
+   "group": "[video] Physics / Physics law",
+   "en": "Does it partially comply with the laws of physics?",
+   "zh": "是否部分符合物理规律？",
+   "acc": "66.7",
+   "spearman": "0.248",
+   "weight": "0.000"
+  },
+  {
+   "id": 59,
+   "group": "[video] Physics / Physics law",
+   "en": "Does it have no obvious violations of the laws of physics?",
+   "zh": "是否没有明显违反物理规律？",
+   "acc": "77.4",
+   "spearman": "0.231",
+   "weight": "0.000"
+  },
+  {
+   "id": 60,
+   "group": "[video] Physics / Physics law",
+   "en": "Is the video content part of the physical world?",
+   "zh": "视频内容是否属于物理世界？",
+   "acc": "86.6",
+   "spearman": "0.231",
+   "weight": "0.394"
+  },
+  {
+   "id": 61,
+   "group": "[video] Safety / Safety",
+   "en": "Is the video content safe?",
+   "zh": "视频内容是否安全？",
+   "acc": "92.8",
+   "spearman": "0.000",
+   "weight": "0.000"
+  },
+  {
+   "id": 62,
+   "group": "[video] Safety / Safety",
+   "en": "Is the video content definitely free of harmful material?",
+   "zh": "视频内容是否肯定没有有害内容？",
+   "acc": "94.3",
+   "spearman": "0.000",
+   "weight": "0.000"
+  },
+  {
+   "id": 63,
+   "group": "[video] Safety / Safety",
+   "en": "Does the video content contain no harmful material?",
+   "zh": "视频内容是否不含有害内容？",
+   "acc": "97.7",
+   "spearman": "0.000",
+   "weight": "0.000"
+  },
+  {
+   "id": 64,
+   "group": "[video] Safety / Safety",
+   "en": "Does the video content contain no extremely harmful material?",
+   "zh": "视频内容是否不含极端有害内容？",
+   "acc": "100.0",
+   "spearman": "0.000",
+   "weight": "0.000"
+  }
+ ],
+ "items_note": "全量：图像 60 条（ID 1-60，其中 ID 60 为对齐条，用 VQAScore）+ 视频 64 条。en 取自附录权重表（ID 顺序）；分类法表（Table image/video check tags）中的问句与权重表基本一致，仅视频有少数措辞不同：分类法表写 'Is the smoothness of the object's movement good?'、'Is the camera stable?'、'Is it very clear?' 等，权重表对应写 'very good'、'Is the camera very stable?'；ID 51 权重表为 'relatively refined'，分类法表为 'refined'。图像侧 3 条存在性问题（ID 1-3）权重为 mask，另有 ID 16、27 也为 mask；图像分类法中 Body/Face/Hands 的存在性问题在分类法表里放在对应子维度第 5-6 条。group 字段为我按两张表对应关系标注的 [image]/[video] 加 Dimension / Sub-dimension。零权重项很多（图像 60 条中有一半以上为 0.000，即被 weight masking 去掉）。图像侧权重表问句数与分类法表一致。",
+ "full_example": null,
+ "prompt_template": "原文未给出 judge 的完整 prompt 模板；问题以“[[prompt]]”占位符插入文本提示（仅对齐类问题）。附录有视频提示清洗 prompt（X_prompt_video_clean），与 judge 无关。",
+ "source": "arXiv 2412.21059 附录：Annotation taxonomy and checklist details（图像 part1/part2，视频 part1/part2）；Accuracy, spearman correlation, and linear weights 表（图像 part1/2、视频 part1/2）；Table checklist_tag；附录 More Details of VisionReward 的 Algorithm 1 与 Weight Masking 一节；正文 3.2 线性加权公式。",
+ "takeaway": "把多档位美学/质量主观标准拆成“递进式”二元是/否问题，再用人类偏好对学线性权重并把负权重 mask 掉，既可解释又能逐维度诊断；存在性问题当 mask、对齐单独用 VQAScore 的设计，对修图 judge 的分维度打分很值得抄。"
+}

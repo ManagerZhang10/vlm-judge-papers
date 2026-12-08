@@ -1,0 +1,208 @@
+{
+ "id": "2605.07477",
+ "short": "ReasonEdit / RE-Reward",
+ "who_writes": "人工固定三个维度(逻辑性/准确性/有用性),由人工 5 分 Likert 标注推理文本;奖励模型(Qwen3.5-4B + AdaLoRA 回归头)隐式输出三个分,不显式写清单",
+ "size": "3 个维度,每维 5 档(Table 6 共 15 条档位描述);零样本简版 rubric 每维只写 1/3/5 三档;被评对象是 ReasonEdit 生成的 CoT 评语(其自身评图维度为 Visual Quality / Editing Alignment / Content Preservation 三项)",
+ "item_format": "维度名 + 定义一句话 + 1-5 分每档一句锚点描述;零样本 prompt 版为 JSON {score, reason(一句英文)}",
+ "judge_format": "人工:每条 CoT 由 5 名标注员(1 名因结构性偏差被剔除)打 1-5 Likert,经标注员级 ECDF + 中点平滑 + 取平均 + probit 映射为连续目标;模型:回归头预测三个连续分(Huber loss 训练);零样本 MLLM 输出 JSON 三个 1-5 分,临界给 2/4",
+ "aggregate": "R_RM = 0.3 * s_log + 0.4 * s_acc + 0.3 * s_use(逻辑性 0.3 / 准确性 0.4 / 有用性 0.3)。原文理由:准确性权重最高,因为事实正确是逻辑性和有用性的前提(附录 C.5 另补:MLLM 本身在另两项上更擅长)。GRPO 每个 prompt 采样 G=4 条输出,各算此终端奖励;不另加格式奖励和分数回归奖励",
+ "usage": "训练奖励(GRPO 阶段给 ReasonEdit 的 CoT 打奖励,附加 Huber 辅助损失保持回归头稳定)+ 零样本评测 MLLM 评语质量(ReasonEdit-Reward-113K 上报 SRCC/KRCC/PLCC)",
+ "items": [
+  {
+   "group": "定义(3.1 数据集节)",
+   "en": "Logicality assesses the soundness of its reasoning.",
+   "zh": "逻辑性：评估其推理是否稳健。"
+  },
+  {
+   "group": "定义(3.1 数据集节)",
+   "en": "Accuracy verifies it is factually correct and free of hallucinations.",
+   "zh": "准确性：核查其事实是否正确、有无幻觉。"
+  },
+  {
+   "group": "定义(3.1 数据集节)",
+   "en": "Usefulness measures whether it provides valuable, evidence-based insights.",
+   "zh": "有用性：衡量其是否提供有价值、有证据支撑的见解。"
+  },
+  {
+   "group": "定义(附录 B.4 人工评分指南)",
+   "en": "Logicality: whether the critique follows a coherent reasoning chain and reaches conclusions supported by its own observations.",
+   "zh": "逻辑性：评语是否遵循连贯的推理链，且结论得到其自身观察的支持。"
+  },
+  {
+   "group": "定义(附录 B.4 人工评分指南)",
+   "en": "Accuracy: whether the critique is faithful to the source image, edited image, and instruction without hallucinated or incorrect visual claims.",
+   "zh": "准确性：评语是否忠实于原图、编辑图和指令，没有幻觉或错误的视觉论断。"
+  },
+  {
+   "group": "定义(附录 B.4 人工评分指南)",
+   "en": "Usefulness: whether the critique provides actionable and diagnostic information for evaluation, comparison, or model improvement.",
+   "zh": "有用性：评语是否为评测、比较或模型改进提供可操作、可诊断的信息。"
+  },
+  {
+   "group": "定义(附录 C.6 奖励模型 prompt)",
+   "en": "1. logicality: internal consistency, coherent reasoning, and absence of contradictions.",
+   "zh": "逻辑性：内部一致、推理连贯、无矛盾。"
+  },
+  {
+   "group": "定义(附录 C.6 奖励模型 prompt)",
+   "en": "2. accuracy: factual alignment with the source image, edited image, and editing instruction.",
+   "zh": "准确性：与原图、编辑图、编辑指令在事实上对齐。"
+  },
+  {
+   "group": "定义(附录 C.6 奖励模型 prompt)",
+   "en": "3. usefulness: specificity, diagnostic value, and usefulness for reward modeling.",
+   "zh": "有用性：具体性、诊断价值、对奖励建模的用处。"
+  },
+  {
+   "group": "Table 6 逻辑性 1 分",
+   "en": "The critique is contradictory, disorganized, or unsupported by a coherent reasoning chain.",
+   "zh": "评语自相矛盾、杂乱，或没有连贯推理链支撑。"
+  },
+  {
+   "group": "Table 6 准确性 1 分",
+   "en": "The critique contains major factual errors, hallucinations, or clear misreadings of the source image, edited image, or instruction.",
+   "zh": "评语含重大事实错误、幻觉，或明显误读原图、编辑图或指令。"
+  },
+  {
+   "group": "Table 6 有用性 1 分",
+   "en": "The critique is too vague, misleading, or irrelevant to support diagnosis or reward-model training.",
+   "zh": "评语过于含糊、有误导性或无关，无法支持诊断或奖励模型训练。"
+  },
+  {
+   "group": "Table 6 逻辑性 2 分",
+   "en": "The critique has a partially understandable structure, but important reasoning links are missing, weak, or inconsistent.",
+   "zh": "评语结构部分可理解，但重要推理环节缺失、薄弱或不一致。"
+  },
+  {
+   "group": "Table 6 准确性 2 分",
+   "en": "The critique captures a few correct observations but includes substantial unsupported claims or factual mistakes.",
+   "zh": "评语有少量正确观察，但含大量无依据论断或事实错误。"
+  },
+  {
+   "group": "Table 6 有用性 2 分",
+   "en": "The critique provides limited actionable information and misses the main evidence needed for evaluation.",
+   "zh": "评语可操作信息有限，漏掉评测所需的主要证据。"
+  },
+  {
+   "group": "Table 6 逻辑性 3 分",
+   "en": "The critique is broadly understandable and mostly ordered, but some reasoning steps remain shallow or only partially justified.",
+   "zh": "评语大体可理解、基本有序，但部分推理步骤浅或论证不充分。"
+  },
+  {
+   "group": "Table 6 准确性 3 分",
+   "en": "The critique is mostly correct, though it may omit important visual evidence or include minor questionable claims.",
+   "zh": "评语大体正确，但可能漏掉重要视觉证据或含轻微可疑论断。"
+  },
+  {
+   "group": "Table 6 有用性 3 分",
+   "en": "The critique is moderately helpful but lacks specificity or diagnostic depth in important places.",
+   "zh": "评语有一定帮助，但在重要处缺乏具体性或诊断深度。"
+  },
+  {
+   "group": "Table 6 逻辑性 4 分",
+   "en": "The critique is logically organized, internally consistent, and grounded in a clear evaluation flow.",
+   "zh": "评语逻辑有条理、内部一致，且基于清晰的评估流程。"
+  },
+  {
+   "group": "Table 6 准确性 4 分",
+   "en": "The critique is largely faithful to the images and instruction, with only minor imprecision.",
+   "zh": "评语基本忠实于图像和指令，仅有轻微不精确。"
+  },
+  {
+   "group": "Table 6 有用性 4 分",
+   "en": "The critique is useful for diagnosing quality, identifying failure modes, and supporting model comparison.",
+   "zh": "评语对诊断质量、识别失败模式、支持模型比较有用。"
+  },
+  {
+   "group": "Table 6 逻辑性 5 分",
+   "en": "The critique is fully coherent, precise, and persuasive, with conclusions explicitly supported by visual evidence.",
+   "zh": "评语完全连贯、精确、有说服力，结论明确由视觉证据支持。"
+  },
+  {
+   "group": "Table 6 准确性 5 分",
+   "en": "The critique accurately reflects the instruction and both images without hallucinated details.",
+   "zh": "评语准确反映指令和两张图，无幻觉细节。"
+  },
+  {
+   "group": "Table 6 有用性 5 分",
+   "en": "The critique is highly diagnostic, specific, and directly valuable for human interpretation, reward modeling, and model improvement.",
+   "zh": "评语诊断性强、具体，对人工解读、奖励建模和模型改进有直接价值。"
+  },
+  {
+   "group": "零样本评测 prompt 的简版 rubric(附录 E.4) - Logicality",
+   "en": "1 = Confused reasoning, severe contradictions, or failure to understand instruction/edit.",
+   "zh": "1 分：推理混乱、严重矛盾，或没理解指令/编辑。"
+  },
+  {
+   "group": "零样本评测 prompt 的简版 rubric(附录 E.4) - Logicality",
+   "en": "3 = Weak reasoning, partial misunderstanding, or mild logical jumps.",
+   "zh": "3 分：推理薄弱、部分误解或轻微逻辑跳跃。"
+  },
+  {
+   "group": "零样本评测 prompt 的简版 rubric(附录 E.4) - Logicality",
+   "en": "5 = Extremely clear, well-structured, and logically airtight.",
+   "zh": "5 分：极其清晰、结构良好、逻辑严密。"
+  },
+  {
+   "group": "零样本评测 prompt 的简版 rubric(附录 E.4) - Accuracy",
+   "en": "1 = Severe factual errors, visual/compliance hallucinations, or unsupported praise.",
+   "zh": "1 分：严重事实错误、视觉/合规幻觉，或无依据的夸赞。"
+  },
+  {
+   "group": "零样本评测 prompt 的简版 rubric(附录 E.4) - Accuracy",
+   "en": "3 = Mostly correct but misses fine-grained issues.",
+   "zh": "3 分：大体正确但漏掉细粒度问题。"
+  },
+  {
+   "group": "零样本评测 prompt 的简版 rubric(附录 E.4) - Accuracy",
+   "en": "5 = Fully accurate, hallucination-free, covers all relevant facts.",
+   "zh": "5 分：完全准确、无幻觉、覆盖所有相关事实。"
+  },
+  {
+   "group": "零样本评测 prompt 的简版 rubric(附录 E.4) - Usefulness",
+   "en": "1 = Useless, generic, or unsupported praise.",
+   "zh": "1 分：无用、泛泛，或无依据的夸赞。"
+  },
+  {
+   "group": "零样本评测 prompt 的简版 rubric(附录 E.4) - Usefulness",
+   "en": "3 = Contains some useful evaluation but misses key information.",
+   "zh": "3 分：含一些有用评价但漏掉关键信息。"
+  },
+  {
+   "group": "零样本评测 prompt 的简版 rubric(附录 E.4) - Usefulness",
+   "en": "5 = Highly valuable, evidence-based, explains critical failures/successes.",
+   "zh": "5 分：价值高、有证据支撑、解释了关键的失败/成功。"
+  },
+  {
+   "group": "零样本评测 prompt 的简版 rubric(附录 E.4) - Scoring Rules",
+   "en": "- Judge critique text only; never assume edits exist based on instruction.",
+   "zh": "只评判评语文本；绝不因指令而假定编辑存在。"
+  },
+  {
+   "group": "零样本评测 prompt 的简版 rubric(附录 E.4) - Scoring Rules",
+   "en": "- Penalize hallucinated objects/compliance and unsupported praise.",
+   "zh": "惩罚幻觉的物体/合规性与无依据的夸赞。"
+  },
+  {
+   "group": "零样本评测 prompt 的简版 rubric(附录 E.4) - Scoring Rules",
+   "en": "- Assign 2/4 for borderline cases.",
+   "zh": "临界情形给 2/4 分。"
+  },
+  {
+   "group": "零样本评测 prompt 的简版 rubric(附录 E.4) - Scoring Rules",
+   "en": "- Output exactly three JSON scores (1-5) with one-sentence English reasons.",
+   "zh": "输出恰好三个 JSON 分数(1-5),各附一句英文理由。"
+  }
+ ],
+ "items_note": "全量:三项维度的全部定义原句(三处不同出处)、Table 6 的 15 条 5 档描述、附录 E.4 零样本简版 rubric 与评分规则全部列出。原文无「权重 0.3/0.4/0.3 对应的更细子问题」。人工评分指南的标注员培训仅有概述(校准阶段含成功编辑、明显失败、边界案例、含幻觉观察的评语示例;随机顺序;监控分数方差/标注员分布/一致性),未给具体示例文本。",
+ "full_example": {
+  "input": "Fig.8 的 5 个图像编辑样例的指令(如 Add a bird under the plane)",
+  "rubric": "Fig.8 展示的是 ReasonEdit 的回归头分数与 CoT 节选,而非对 CoT 的三维 rubric 打分;原文未给出对某条 CoT 的逐维 1-5 判分完整样例",
+  "verdicts": "Fig.8(附录 E.5)5 个样例,图注: \"Example where interpretable reasoning reveals a failure not captured by a single scalar score\"。每例=指令 + 回归头预测分 + CoT 节选:\n1) 指令 \"Add a bird under the plane\";回归头 VQ 0.56 / Align 0.35 / Preserve 0.37 / Overall 0.43;CoT: \"A different airplane flying over a misty lake scene with silhouetted vegetation; no visible bird under the plane. - However, it appears heavily regenerated rather than minimally edited; scene style and composition differ significantly from...\"\n2) 指令 \"Transform the weather from cloudy to sunny\";VQ 0.51 / Align 0.39 / Preserve 0.56 / Overall 0.49;CoT: \"A similar silver sedan in the same outdoor autumn setting, but the image appears altered with softer details, a different front grille/logo, and no clear sunny weather transformation. Editing Alignment - The instruction was to change cloudy...\"\n3) 指令 \"Remove the haze\";VQ 0.46 / Align 0.42 / Preserve 0.63 / Overall 0.50;CoT: \"The same waterfront cityscape, but the image remains heavily hazy; contrast and visibility are only slightly altered, with some tonal shifts and minor structural inconsistencies. Editing Alignment - The instruction was to remove haze, but...\"\n4) 指令 \"Turn the tiled pedestrian tunnel into a concreted pedestrian tunnel\";VQ 0.60 / Align 0.56 / Preserve 0.55 / Overall 0.57;CoT: \"- However, the ceiling/wall textures appear somewhat artificial and uneven, with patchy concrete-like areas. Editing Alignment - The instruction is partially fulfilled: walls and ceiling are changed toward concrete.\"\n5) 指令 \"Transform the image to a Pop art style painting\";VQ 0.61 / Align 0.70 / Preserve 0.61 / Overall 0.64;CoT: \"- Image is clear and readable, but fine facial/hair details are heavily simplified and somewhat distorted. Editing Alignment - The edit successfully applies a pop-art aesthetic with vivid colors and graphic abstraction.\"\n(注:图中为图像对 + 文字,PDF 抽文只有指令/分数/CoT 节选;CoT 为节选而非全文。该图展示的是被评分的 CoT,不是对 CoT 的 logicality/accuracy/usefulness 打分示例。)",
+  "final": "各例 Overall 分:0.43 / 0.49 / 0.50 / 0.57 / 0.64(回归头预测)",
+  "source": "附录 E.5 Figure 8,p.24"
+ },
+ "prompt_template": "You are an expert in critique text quality assessment for image editing tasks. Output only the required JSON without additional text.\nOriginal Image: \\img1\nEdited Image: \\img2\nEdit Instruction: <instruction_text>\nEvaluation Framework:\n[Logicality Rubric]\n1 = Confused reasoning, severe contradictions, or failure to understand instruction/edit.\n3 = Weak reasoning, partial misunderstanding, or mild logical jumps.\n5 = Extremely clear, well-structured, and logically airtight.\n[Accuracy Rubric]\n1 = Severe factual errors, visual/compliance hallucinations, or unsupported praise.\n3 = Mostly correct but misses fine-grained issues.\n5 = Fully accurate, hallucination-free, covers all relevant facts.\n[Usefulness Rubric]\n1 = Useless, generic, or unsupported praise.\n3 = Contains some useful evaluation but misses key information.\n5 = Highly valuable, evidence-based, explains critical failures/successes.\nScoring Rules:\n- Judge critique text only; never assume edits exist based on instruction.\n- Penalize hallucinated objects/compliance and unsupported praise.\n- Assign 2/4 for borderline cases.\n- Output exactly three JSON scores (1-5) with one-sentence English reasons.\n[Final Output]\nAfter [Final Output], provide JSON in this exact format:\n{\"logicality\": {\"score\": X, \"reason\": \"Short factual sentence.\"}, \"accuracy\": {\"score\": X, \"reason\": \"Short factual sentence.\"}, \"usefulness\": {\"score\": X, \"reason\": \"Short factual sentence.\"}}\n\n(以上为附录 E.4 零样本 prompt 全文。)\n\n---- 附录 C.6 RE-Reward 训练/服务用 prompt(全文) ----\nTask: evaluate the candidate critique for an image editing example. Image-1 is the original source image and Image-2 is the edited result image.\nEditing instruction: <instruction_text>\nCandidate critique: <critic_text>\nJudge three reward dimensions jointly:\n1. logicality: internal consistency, coherent reasoning, and absence of contradictions.\n2. accuracy: factual alignment with the source image, edited image, and editing instruction.\n3. usefulness: specificity, diagnostic value, and usefulness for reward modeling.\nSummarize the grounded evidence into the final anchor token sequence for regression.\nReward Scores:\n\n---- 附录 B.5 / D.6 被评对象(ReasonEdit 生成 CoT 的)prompt,即 RE-Reward 所打分的推理文本的来源 ----\nYou are an expert in image editing quality assessment, specializing in evaluating AI-edited images. Please output the evaluation in the most concise manner.\nOriginal Image: \\img1\nEdited Image: \\img2\nEditing Instruction: <instruction_text>\nEvaluation Framework:\n[Original Image Description]\nWhat is the content of the original image?\n[Edited Image Description]\nWhat is the content of the edited image?\n[Evaluation Rationale]\nEvaluate based on the following three dimensions, providing at least two points for each.\n1. Visual Quality (Naturalness of the edit and image)\nE.g., lighting, clarity, color, details, realism, etc.\n2. Editing Alignment (Adherence to editing instructions)\nWhether the instruction is fully or partially implemented, and the effectiveness of the implementation.\n3. Content Preservation (Content consistency)\nE.g., consistency of the main structure with the original, preservation of unedited areas, style consistency.\n[Final Assessment]\nAfter outputting [Final Assessment], immediately continue with exactly three scores for Visual Quality, Editing Alignment, and Content Preservation in one line, separated by commas, with no extra words.\nUse the format X.XX, X.XX, X.XX with exactly two decimal places.\nExample: [Final Assessment]0.58, 0.36, 0.50",
+ "source": "3.1/3.2.2 数据集节(三维度定义);式(6)与 5.3 节、附录 C.5 式(12)(权重 0.3/0.4/0.3);附录 B.4 与 Table 6(人工 Likert 指南);附录 C.6(奖励模型 prompt);附录 E.4(零样本 prompt);附录 B.5/D.6(CoT 生成 prompt);附录 E.5 Figure 8",
+ "takeaway": "把「评语本身是否可信」拆成逻辑/准确/有用三项并给每档一句锚点描述,准确性加权最高(事实对是前提),可直接抄来做修图 judge 的「理由质检」;Table 6 的 1-5 档锚点句式也适合当标注指南。"
+}

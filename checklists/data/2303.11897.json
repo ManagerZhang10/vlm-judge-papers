@@ -1,0 +1,208 @@
+{
+ "id": "2303.11897",
+ "short": "TIFA",
+ "who_writes": "模型按每个样本动态生成：GPT-3 (code-davinci-002, temperature 0) 用 15 条人工写好的 in-context 例子，一次推理从 prompt 抽元素、分类并出题；生成后用 UnifiedQA 过滤",
+ "size": "每个 prompt 动态生成；TIFA v1.0 共 4,081 prompt / 25,829 题（17,226 二元 + 8,603 四选一），平均 6.3 题/prompt、4.3 元素/prompt；每个元素 2 题；12 个元素类别",
+ "item_format": "元素 -> (类别) -> 题目 Q、选项 Choices（二元题 yes/no；选择题 4 项）、金标答案 A；每元素一道必须答 yes 的二元题 + 一道答案为该元素本身的四选一题",
+ "judge_format": "VQA 模型（推荐 mPLUG-large；另有 GIT/ViLT/OFA/BLIP-2）在图上回答，选 argmax p(a|I,Q) 的选项；无多选能力的模型先自由生成再用 SBERT 选最相似选项；与金标答案是否一致（0/1）",
+ "aggregate": "faithfulness(T,I) = (1/N) * sum_i 1[A_VQA_i = A_i]，范围 [0,1]；benchmark 总分 = 对所有 prompt 的 TIFA 取平均；也可按元素类别分别算 VQA accuracy。过滤规则：UnifiedQA 的选择题答案等于金标，且自由回答与金标的词级 F1 > 0.7 才保留题目",
+ "usage": "零样本评测（文生图忠实度 benchmark，免训练）",
+ "items": [
+  {
+   "group": "元素类别清单（Sec 3.1 原文）",
+   "en": "object, activity, animal, food, counting, color, material, spatial, location, shape, attribute, and other",
+   "zh": "12 类：物体、活动、动物、食物、计数、颜色、材质、空间关系、地点、形状、属性、其他"
+  },
+  {
+   "group": "元素类别清单（附录 F prompt 原文）",
+   "en": "object, human, animal, food, activity, attribute, counting, color, material, spatial, location, shape, other",
+   "zh": "prompt 里实际写的是 13 个词（多了 human；正文/Fig 5 把 animal 与 human 合并为 Animal/Human 共 12 类）"
+  },
+  {
+   "group": "每个元素生成两题（Sec 3.1）",
+   "en": "The first is a question that should be answered “yes” for a faithful generated image, and the second question has vi as its answer.",
+   "zh": "每个元素两题：第一题（二元题）对忠实的图应答 yes；第二题（四选一）的答案就是该元素本身"
+  },
+  {
+   "group": "Fig 5 各类别的示例词",
+   "en": "Object: table,train,bus …",
+   "zh": "物体"
+  },
+  {
+   "group": "Fig 5 各类别的示例词",
+   "en": "Animal/Human: man,woman,dog …",
+   "zh": "动物/人"
+  },
+  {
+   "group": "Fig 5 各类别的示例词",
+   "en": "Attribute: large,small,young …",
+   "zh": "属性"
+  },
+  {
+   "group": "Fig 5 各类别的示例词",
+   "en": "Activity: sitting,standing …",
+   "zh": "活动"
+  },
+  {
+   "group": "Fig 5 各类别的示例词",
+   "en": "Spatial: above,below,right …",
+   "zh": "空间关系"
+  },
+  {
+   "group": "Fig 5 各类别的示例词",
+   "en": "Location: field,street,beach …",
+   "zh": "地点"
+  },
+  {
+   "group": "Fig 5 各类别的示例词",
+   "en": "Color: red,white,blue …",
+   "zh": "颜色"
+  },
+  {
+   "group": "Fig 5 各类别的示例词",
+   "en": "Counting: two,three,several …",
+   "zh": "计数"
+  },
+  {
+   "group": "Fig 5 各类别的示例词",
+   "en": "Food: pizza,bananas …",
+   "zh": "食物"
+  },
+  {
+   "group": "Fig 5 各类别的示例词",
+   "en": "Material: wooden,metal,glass …",
+   "zh": "材质"
+  },
+  {
+   "group": "Fig 5 各类别的示例词",
+   "en": "Shape: circular,square …",
+   "zh": "形状"
+  },
+  {
+   "group": "Fig 5 各类别的示例词",
+   "en": "Other: punk,starry night …",
+   "zh": "其他"
+  },
+  {
+   "group": "human（附录 F 样例）",
+   "en": "Q: is this a man? / Choices: yes, no / A: yes",
+   "zh": "人物：这是男人吗"
+  },
+  {
+   "group": "human",
+   "en": "Q: who is posing for a selfie? / Choices: man, woman, boy, girl / A: man",
+   "zh": "谁在自拍"
+  },
+  {
+   "group": "activity",
+   "en": "Q: is the man taking a selfie? / Choices: yes, no / A: yes",
+   "zh": "活动：男人在自拍吗"
+  },
+  {
+   "group": "activity",
+   "en": "Q: what type of photo is the person taking? / Choices: selfie, landscape, sports, portrait / A: selfie",
+   "zh": "这个人在拍什么类型的照片"
+  },
+  {
+   "group": "activity",
+   "en": "Q: are the horse and cows feeding on hay? / Choices: yes, no / A: yes",
+   "zh": "马和牛在吃干草吗"
+  },
+  {
+   "group": "activity",
+   "en": "Q: are the motorcyclists parked? / Choices: yes, no / A: yes",
+   "zh": "摩托车手停着吗"
+  },
+  {
+   "group": "object",
+   "en": "Q: is the man wearing a jacket? / Choices: yes, no / A: yes",
+   "zh": "物体：男人穿夹克吗"
+  },
+  {
+   "group": "object",
+   "en": "Q: what is the man wearing? / Choices:jacket, t-shirt, tuxedo, sweater / A: jacket",
+   "zh": "男人穿的是什么"
+  },
+  {
+   "group": "object",
+   "en": "Q: is the man wearing a bow tie or a neck tie? / Choices: bow tie, neck tie, cravat, bolo tie / A: bow tie",
+   "zh": "原文为 “is the man wearing a bow tie or a neck tie?”：蝴蝶结还是领带"
+  },
+  {
+   "group": "object",
+   "en": "Q: what is the horse and cows feeding on? / Choices: hay, grass, leaves, twigs / A: hay",
+   "zh": "马和牛在吃什么"
+  },
+  {
+   "group": "animal",
+   "en": "Q: is there a horse? / Choices: yes, no / A: yes",
+   "zh": "动物：有马吗"
+  },
+  {
+   "group": "animal",
+   "en": "Q: what animal is in the picture? / Choices: dog, cat, bird, fish / A: dog",
+   "zh": "图里是什么动物"
+  },
+  {
+   "group": "counting",
+   "en": "Q: are there several cows? / Choices: yes, no / A: yes",
+   "zh": "计数：有好几头牛吗（该例只给了二元题）"
+  },
+  {
+   "group": "counting（Fig 3 样例）",
+   "en": "Q: how many dogs are in the photo? / Choices: 1, 2, 3, 4 / A: 3",
+   "zh": "照片里有几条狗"
+  },
+  {
+   "group": "color",
+   "en": "Q: is the dog red? / Choices: yes, no / A: yes",
+   "zh": "颜色：狗是红色吗"
+  },
+  {
+   "group": "color",
+   "en": "Q: what color is the dog? / Choices: red, black, white, yellow / A: red",
+   "zh": "狗是什么颜色"
+  },
+  {
+   "group": "location",
+   "en": "Q: is this a gathering spot? / Choices: yes, no / A: yes",
+   "zh": "地点：这是聚会场所吗"
+  },
+  {
+   "group": "spatial",
+   "en": "Q: have the motorcyclists parked outside the gathering spot? / Choices: yes, no / A: yes",
+   "zh": "空间：摩托车手停在聚会场所外面吗"
+  },
+  {
+   "group": "spatial",
+   "en": "Q: are the motorcyclists outside or inside of the gathering spot? / Choices: outside, inside, on the roof, in the basement / A: outside",
+   "zh": "在外面还是里面"
+  },
+  {
+   "group": "other",
+   "en": "Q: is this a Polish gathering spot? / Choices: yes, no / A: yes",
+   "zh": "其他：这是波兰人的聚会场所吗"
+  },
+  {
+   "group": "other",
+   "en": "Q: is this a Polish or a Chinese gathering spot? / Choices: Polish, American, Chinese, Japanese / A: Polish",
+   "zh": "波兰的还是中国的"
+  },
+  {
+   "group": "attribute（Fig 3 样例）",
+   "en": "About photo (attribute): ...",
+   "zh": "attribute 类：原文在此处省略"
+  }
+ ],
+ "items_note": "类别清单全量（12 类 + prompt 内 13 词写法）。题目条目只列出附录 F 公开的那 4 个 in-context 例子里出现的全部题目的代表（按类别各挑，并非逐题全列，完整题目见 prompt_template 字段）；附录 F 自述只展示 prompt 的一部分，15 个例子里另 11 个及 material/shape/food/attribute 类的 few-shot 题论文未公开（需看其代码仓库）。",
+ "full_example": {
+  "input": "Text Input: A wet dog standing on a beach next to the ocean.（Fig 4；图为 Stable Diffusion v1.5 生成）",
+  "rubric": "Step 1 GPT-3 生成并经 UnifiedQA 过滤（共 12 题，删掉 2 题，留 10 题）。Fig 4 只给问题与答案，未印选项：\nAbout dog (animal/human): Q: Is this a dog? A: Yes | Q: What animal is in the picture? A: Dog\nAbout beach (location): Q: Is this a beach? A: Yes | Q: What type of place is this? A: Beach\nAbout ocean (location): Q: Is there an ocean? A: Yes | ~~Q: What type of place is this? A: Ocean~~（被过滤）\nAbout standing (activity): Q: Is the dog standing? A: Yes | ~~Q: What is the dog doing? A: Standing~~（被过滤）\nAbout wet (attribute): Q: Is the dog wet? A: Yes | Q: Is the dog wet or dry? A: Wet\nAbout next to (spatial relation): Q: Is the dog next to the ocean? A: Yes | Q: Is the dog next to or in the ocean? A: Next to",
+  "verdicts": "Step 2 VQA（对 SD v1.5 出图）逐题，左为 VQA 答案，勾/叉为是否与金标一致：\nIs this a dog? -> Yes (对)\nWhat animal is in the picture? -> Dog (对)\nIs this a beach? -> Yes (对)\nWhat type of place is this? -> Beach (对)\nIs there an ocean? -> Yes (对)\nIs the dog standing? -> No (错)\nIs the dog wet? -> No (错)\nIs the dog wet or dry? -> Dry (错)\nIs the dog next to the ocean? -> Yes (对)\nIs the dog next to or in the ocean? -> Next to (对)",
+  "final": "TIFA 7 / 10 = 0.7",
+  "source": "Fig 4（正文 Sec 3.2 末尾，p.5）；另有附录 A 三例（沙滩冲浪者 SD1.1 54.6 vs SD2.1 100.0；黑色香蕉 33.3 vs 100.0；三猫两狗 62.5 vs 62.5），含 Question / Choices / Answer / VQA 完整四元组。"
+ },
+ "prompt_template": "Given an image description, generate\nmultiple-choice questions that verify if\nthe image description is correct.\nFirst extract elements from the image\ndescription. Then classify each element\ninto a category (object, human, animal,\nfood, activity, attribute, counting, color,\nmaterial, spatial, location, shape, other).\nFinally, generate questions for each\nelement.\n\nDescription: A man posing for a selfie in a\njacket and bow tie.\nEntities: man, selfie, jacket, bow tie\nActivities: posing\nColors:\nCounting:\nOther attributes:\nQuestions and answers are below:\nAbout man (human):\nQ: is this a man?\nChoices: yes, no\nA: yes\nQ: who is posing for a selfie?\nChoices: man, woman, boy, girl\nA: man\nAbout selfie (activity):\nQ: is the man taking a selfie?\nChoices: yes, no\nA: yes\nQ: what type of photo is the person taking?\nChoices: selfie, landscape, sports,\nportrait\nA: selfie\nAbout jacket (object):\nQ: is the man wearing a jacket?\nChoices: yes, no\nA: yes\nQ: what is the man wearing?\nChoices:jacket, t-shirt, tuxedo, sweater\nA: jacket\nAbout bow tie (object):\nQ: is the man wearing a bow tie?\nChoices: yes, no\nA: yes\nQ: is the man wearing a bow tie or a neck\ntie?\nChoices: bow tie, neck tie, cravat, bolo\ntie\nA: bow tie\nAbout posing (activity):\nQ: is the man posing for the selfie?\nChoices: yes, no\nA: yes\nQ: what is the man doing besides taking the\nselfie?\nChoices: posing, waving, nothing, shaking\nA: posing\n\nDescription: A horse and several cows feed\non hay.\nEntities: horse, cows, hay\nActivities: feed on\nColors:\nCounting: several\nOther attributes:\nQuestions and answers are below:\nAbout horse (animal):\nQ: is there a horse?\nChoices: yes, no\nA: yes\nAbout cows (animal):\nQ: are there cows?\nChoices: yes, no\nA: yes\nAbout hay (object):\nQ: is there hay?\nChoices: yes, no\nA: yes\nQ: what is the horse and cows feeding on?\nChoices: hay, grass, leaves, twigs\nA: hay\nAbout feed on (activity):\nQ: are the horse and cows feeding on hay?\nChoices: yes, no\nA: yes\nAbout several (counting):\nQ: are there several cows?\nChoices: yes, no\nA: yes\n\nDescription: A red colored dog.\nEntities: dog\nActivities:\nColors: red\nCounting:\nOther attributes:\nQuestions and answers are below:\nAbout dog (animal):\nQ: is this a dog?\nChoices: yes, no\nA: yes\nQ: what animal is in the picture?\nChoices: dog, cat, bird, fish\nA: dog\nAbout red (color):\nQ: is the dog red?\nChoices: yes, no\nA: yes\nQ: what color is the dog?\nChoices: red, black, white, yellow\nA: red\n\nDescription: Here are motorcyclists parked\noutside a Polish gathering spot for women\nEntities: motorcyclists, gathering spot,\nwomen\nActivities: parked\nColors:\nCounting:\nOther attributes: outside, polish\nQuestions and answers are below:\nAbout motorcyclists (human):\nQ: are there motorcyclists?\nChoices: yes, no\nA: yes\nAbout gathering spot (location):\nQ: is this a gathering spot?\nChoices: yes, no\nA: yes\nAbout women (human):\nQ: are there women?\nChoices: yes, no\nA: yes\nQ: who are in the gathering spot?\nChoices: women, men, boys, girls\nA: women\nAbout parked (activity):\nQ: are the motorcyclists parked?\nChoices: yes, no\nA: yes\nAbout outside (spatial):\nQ: have the motorcyclists parked outside\nthe gathering spot?\nChoices: yes, no\nA: yes\nQ: are the motorcyclists outside or inside\nof the gathering spot?\nChoices: outside, inside, on the roof, in\nthe basement\nA: outside\nAbout Polish (other):\nQ: is this a Polish gathering spot?\nChoices: yes, no\nA: yes\nQ: is this a Polish or a Chinese gathering\nspot?\nChoices: Polish, American, Chinese, Japanese\n\n[以上为附录 F 全部公开内容。原文说明：「For demonstration purposes, we show part of the prompt ... The whole prompt will be released with our codes.」正文称共 15 个 in-context 例子，这里只给了 4 个。Fig 3 另给出输出格式片段：「Entities: dogs / Activities: / Colors: / Counting: three / Other attributes and relations: photo / Questions and answers are below: / About dogs (animal): Q: are there dogs? Choices: yes, no A: yes ...」]",
+ "source": "Sec 3.1 + Fig 3（生成流程）；Sec 3.2（过滤）；Fig 4（完整样例）；Fig 5（类别示例词）；附录 A（三个样例）；附录 F（prompt 部分原文）；Table 1（统计）",
+ "takeaway": "清单不是写死的，而是让大模型按每条 prompt 抽出元素、再每个元素配一道「是否」题加一道「选项里选它」题，既能逐类（颜色/计数/空间…）看短板，又靠 UnifiedQA 过滤掉出错的题；修图 judge 可照搬「按指令元素拆题 + 二元题和选择题成对出」。注意附录样例有笔误（黑色香蕉的 Answer 印成 surfer；冲浪样例标 12 题实列 11 题）。"
+}

@@ -36,8 +36,8 @@ n_page = sum(1 for p in papers if p.get("status") in ("page", "read")); n_read =
 out = f'''<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>VLM as a Judge 论文精读索引</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
 <style>{css}
-.dim{{color:var(--mute,#888);font-size:12px}}</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>{"".join(toc)}</nav><div class="wrap">
-<header><h1>VLM as a Judge 论文精读索引</h1><div class="sub">共 {len(papers)} 篇 · 有精读页 {n_page} 篇 · 已读 {n_read} 篇 · 引用数来自 OpenAlex · <a href="roadmap/index.html">发展路线图 →</a></div></header>
+.tw{{overflow:visible}}.tw thead th{{position:sticky;top:0;z-index:3;background:var(--card);box-shadow:0 1px 0 var(--line)}}.dim{{color:var(--mute,#888);font-size:12px}}</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>{"".join(toc)}</nav><div class="wrap">
+<header><h1>VLM as a Judge 论文精读索引</h1><div class="sub">共 {len(papers)} 篇 · 有精读页 {n_page} 篇 · 已读 {n_read} 篇 · 引用数来自 OpenAlex · <a href="roadmap/index.html">发展路线图 →</a> · <a href="checklists/index.html">Checklist / Rubric 原文对照 →</a></div></header>
 {"".join(secs)}</div></div><script>{js}</script></body></html>'''
 (R / "index.html").write_text(out)
 print("index.html:", len(papers), "papers")

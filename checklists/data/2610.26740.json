@@ -1,0 +1,188 @@
+{
+ "id": "2610.26740",
+ "short": "CheckDistill",
+ "who_writes": "模型按每个样本动态生成（Gemini-3.0-Flash 仅看原图+指令、不看候选图生成清单；同一清单共享给该编辑条件下所有候选）；PQ 用人工固定 rubric；推理时学生模型不输出清单（隐式）",
+ "size": "每个编辑条件变长清单 M 条（Fig.2 共 20 条：IF 16 + AP 2 + CP 2；附录仓鼠例 5 条：IF 3 + AP 2）；4 个维度：IF/AP/CP（清单驱动）+ PQ（固定 rubric）",
+ "item_format": "JSON：checklist_id, type(IF|AP|CP), object, location, bbox_2d([x1,y1,x2,y2] 归一化 0-1000 整数，新增物体给预期区域，不确定为 null), content；多参考图时加 ref_image(1-based)",
+ "judge_format": "SC judge 逐条给 ckl reason（对每条清单项写判定理由），再给 IF/AP/CP 各 0-9 整数分和理由，及总分 score（0-9 一位小数；IF<=3 时总分不超过 4）；PQ judge 单独给 0-9 整数分+reason，只看出图。学生模型直接输出 [IF, AP, CP, PQ] 四个分数",
+ "aggregate": "R_SC = sum over {IF,AP,CP} of w_d * S_d (w 之和为 1)；R = R_SC^lambda * S_PQ^(1-lambda)（加权几何平均，lambda in [0,1]）；推理用四个分数分布的期望值聚合",
+ "usage": "训练奖励模型（构造 CheckDistill-40K，清单+逐条判决+维度理由只作训练期特权信息做 on-policy 自蒸馏 CR-OPSD），再作 DiffusionNFT 的奖励；用人类偏好一致性过滤标签",
+ "items": [
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#1 Likes: “1.286M likes” | 判定观察(Observation Match): “556K likes”, not “1.286M likes” | 判定: Fail",
+   "zh": "IF#1 点赞数：“1.286M likes”；判定 Fail"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#2 Rank: “Tech ranking #1” | 判定观察(Observation Match): Rank: “Tech ranking #1” | 判定: Pass",
+   "zh": "IF#2 排名：“Tech ranking #1”；判定 Pass"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#3 Add “MARS BASE · LIVE” and concise mission data | 判定观察(Observation Match): Live title and mission data appear | 判定: Pass",
+   "zh": "IF#3 添加“MARS BASE · LIVE”及简明任务数据；判定 Pass"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#4 White Starship cutaway following black T-shirt folds | 判定观察(Observation Match): White Starship cutaway follows folds | 判定: Pass",
+   "zh": "IF#4 沿黑T恤褶皱的白色星舰剖面图；判定 Pass"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#5 Delete “Mars: First time catching you live!” | 判定观察(Observation Match): Mars comment remains visible | 判定: Fail",
+   "zh": "IF#5 删除“Mars: First time catching you live!”；判定 Fail"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#6 Gift Gallery: “18/24” | 判定观察(Observation Match): Gift Gallery: “18/24” | 判定: Pass",
+   "zh": "IF#6 礼物墙：“18/24”；判定 Pass"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#7 Right background: Mars base garage | 判定观察(Observation Match): Right background: Mars base garage | 判定: Pass",
+   "zh": "IF#7 右侧背景：火星基地车库；判定 Pass"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#8 Window: Martian desert and distant Starship | 判定观察(Observation Match): Window: Martian desert and Starship | 判定: Pass",
+   "zh": "IF#8 窗外：火星沙漠与远处星舰；判定 Pass"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#9 Replace black car with a silver Cybertruck | 判定观察(Observation Match): Silver Cybertruck replaces black car | 判定: Pass",
+   "zh": "IF#9 把黑色汽车换成银色 Cybertruck；判定 Pass"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#10 Viewers: “1.024M” | 判定观察(Observation Match): Viewers: “1.024M” | 判定: Pass",
+   "zh": "IF#10 观众数：“1.024M”；判定 Pass"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#11 Stand centered, front- facing, knees-up | 判定观察(Observation Match): Centered, front-facing, knees-up pose | 判定: Pass",
+   "zh": "IF#11 站姿居中、正面、膝上构图；判定 Pass"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#12 Raise right hand palm-up | 判定观察(Observation Match): Right hand raised palm-up | 判定: Pass",
+   "zh": "IF#12 右手掌心向上抬起；判定 Pass"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#13 Left arm rests at his side | 判定观察(Observation Match): Left arm rests naturally at his side | 判定: Pass",
+   "zh": "IF#13 左臂自然垂在身侧；判定 Pass"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#14 “Cybertruck Mars Exploration Concept” | 判定观察(Observation Match): “Cybertruck Mars Exploration Concept” | 判定: Pass",
+   "zh": "IF#14 “Cybertruck Mars Exploration Concept”；判定 Pass"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#15 “Concept only · Not for sale” | 判定观察(Observation Match): “Concept only · Not for sale” appears | 判定: Pass",
+   "zh": "IF#15 “Concept only · Not for sale”；判定 Pass"
+  },
+  {
+   "group": "Fig.2 IF",
+   "en": "IF#16 “Reserve” button | 判定观察(Observation Match): Button: “Reserve” | 判定: Pass",
+   "zh": "IF#16 “Reserve”按钮；判定 Pass"
+  },
+  {
+   "group": "Fig.2 AP",
+   "en": "AP#1 Preserve Musk’s identity and facial features | 判定观察: Musk’s identity and facial features kept | 判定: Pass",
+   "zh": "AP#1 保持马斯克身份与面部特征；判定 Pass"
+  },
+  {
+   "group": "Fig.2 AP",
+   "en": "AP#2 Keep six other comments and their order | 判定观察: Six comments: usernames, text, order kept | 判定: Pass",
+   "zh": "AP#2 保持其余六条评论及顺序；判定 Pass"
+  },
+  {
+   "group": "Fig.2 CP",
+   "en": "CP#1 Preserve hearts’ colors and visual style | 判定观察: Hearts keep their colors and style | 判定: Pass",
+   "zh": "CP#1 保持爱心的颜色与视觉风格；判定 Pass"
+  },
+  {
+   "group": "Fig.2 CP",
+   "en": "CP#2 Preserve input and all six action icons | 判定观察: Input and all action icons retained | 判定: Pass",
+   "zh": "CP#2 保持输入框与六个操作图标；判定 Pass"
+  },
+  {
+   "group": "附录 H Fig.6 仓鼠样例",
+   "en": "1. [IF] overall style | Location: entire image | Bbox_2d: [0, 0, 1000, 1000] | Content: Apply a watercolor painting style to the entire image.",
+   "zh": "整图应用水彩画风格"
+  },
+  {
+   "group": "附录 H Fig.6 仓鼠样例",
+   "en": "2. [IF] knitted sock | Location: around the hamster | Bbox_2d: 原文未给出 | Content: Add a cozy, knitted sock into the scene.",
+   "zh": "场景中加入一只舒适的针织袜"
+  },
+  {
+   "group": "附录 H Fig.6 仓鼠样例",
+   "en": "3. [IF] hamster | Location: center of the image | Bbox_2d: [210, 170, 740, 850] | Content: Change the hamster's pose to be curled up inside the knitted sock.",
+   "zh": "把仓鼠姿势改为蜷缩在针织袜里"
+  },
+  {
+   "group": "附录 H Fig.6 仓鼠样例",
+   "en": "4. [AP] hamster's fur | Location: body of the hamster | Bbox_2d: [210, 170, 740, 850] | Content: Maintain the golden and light brown fur color as seen in the reference image.",
+   "zh": "保持参考图中的金色与浅棕色毛色"
+  },
+  {
+   "group": "附录 H Fig.6 仓鼠样例",
+   "en": "5. [AP] hamster's facial features | Location: head of the hamster | Bbox_2d: [370, 350, 600, 600] | Content: Preserve the hamster's key facial features, specifically the small black eyes and the pink nose.",
+   "zh": "保留仓鼠关键面部特征，即小黑眼睛与粉鼻子"
+  },
+  {
+   "group": "维度定义 (Sec 3.1)",
+   "en": "Instruction Following (IF), which measures whether the requested edits are correctly executed",
+   "zh": "IF：请求的编辑是否被正确执行"
+  },
+  {
+   "group": "维度定义 (Sec 3.1)",
+   "en": "Attribute Preservation (AP), which measures whether unspecified attributes of edited objects are preserved",
+   "zh": "AP：被编辑物体上未指定要改的属性是否保持"
+  },
+  {
+   "group": "维度定义 (Sec 3.1)",
+   "en": "Context Preservation (CP), which measures whether non-edited content remains unchanged",
+   "zh": "CP：未被编辑的内容是否保持不变"
+  },
+  {
+   "group": "维度定义 (Sec 3.1)",
+   "en": "PQ measures the overall visual quality of the edited image.",
+   "zh": "PQ：编辑后图像整体视觉质量"
+  },
+  {
+   "group": "维度定义 (F.1 训练 prompt)",
+   "en": "**Instruction Following (IF)**: Evaluates whether the editing result fulfills the Prompt requirements. Focus on whether the edited object is correct, whether the edited content meets the requirements, whether the target attribute modifications are accurate, whether the degree of editing is sufficient, and whether there are missed edits, wrong edits, or clearly unreasonable results.",
+   "zh": "IF：编辑对象是否正确、内容是否满足要求、目标属性修改是否准确、编辑程度是否足够、有无漏改/错改/明显不合理"
+  },
+  {
+   "group": "维度定义 (F.1 训练 prompt)",
+   "en": "**Attribute Preservation (AP)**: Evaluates whether the attributes of the edited object that the Prompt does not require to change remain consistent. Focus on whether non-target attributes such as object identity, appearance, color, structure, position, pose, quantity, proportion, material, and texture are preserved.",
+   "zh": "AP：被编辑物体上指令未要求改变的属性是否一致（身份、外观、颜色、结构、位置、姿态、数量、比例、材质、纹理）"
+  },
+  {
+   "group": "维度定义 (F.1 训练 prompt)",
+   "en": "**Context Preservation (CP)**: Evaluates whether objects not involved in the Prompt, the background, and the overall image properties such as color tone, lighting, and composition remain consistent with the reference image(s).",
+   "zh": "CP：未涉及的物体、背景及整体色调/光照/构图是否与参考图一致"
+  },
+  {
+   "group": "维度定义 (F.1 训练 prompt)",
+   "en": "**Perceptual Quality (PQ)**: Evaluates the result image's own visual quality and overall impression. Focus on whether the fundamental image quality (sharpness, blurriness, noise) is good; whether there are generation artifacts (unnatural textures, stitching misalignment, etc.), deformations, or physics-violating phenomena; whether human or object structures are plausible; whether lighting, shadows, perspective, reflections, and colors are harmonious and consistent; whether the background blends naturally with the subject; whether textures and edges look natural; and the overall realism, aesthetics, and detail quality.",
+   "zh": "PQ：出图自身画质与整体观感（清晰/模糊/噪点、生成伪影、变形、违反物理、结构合理性、光影透视反射色彩、融合、纹理边缘、真实感/美感/细节）"
+  }
+ ],
+ "items_note": "Fig.2 的 20 条全量（IF16/AP2/CP2，含逐条 Observation 与 Pass/Fail 判定；Fail 由 Observation 文字与图注推断，PDF 文字层无颜色）；附录仓鼠样例 5 条全量（Fig.6，仅此例清单；Fig.7 的 Minion 7 条、Fig.8 未抽取）；4 维度定义含 Sec 3.1 一句话定义与 F.1 训练 prompt 展开版。清单生成规则与 prompt 全文见 prompt_template。Fig.2 的 IF/AP/CP 清单项原图文字已缩写，非 E.1 的完整五字段形式。",
+ "full_example": {
+  "input": "原文 Fig.2：参考图（马斯克直播画面）+ 编辑指令（Transform the reference into a futuristic “Mars Base Open Day” tech livestream. Keep Elon Musk’s identity and facial features unchanged. ... 共 8 段：人物姿态、T恤 Starship 剖面图、左屏文字、右侧背景改火星基地车库并把黑车换成银色 Cybertruck、左上/右上 UI 文字、删除左下一条评论并保持其余六条、右下商品卡、保留爱心颜色与底部输入栏图标）",
+  "rubric": "Fig.2 清单共 20 条：IF#1-IF#16、AP#1-AP#2、CP#1-CP#2，逐条见 items（group=Fig.2 *）",
+  "verdicts": "IF Instruction Following Score: 7 / 9；AP Attribute Preservation Score: 9 / 9；CP Context Preservation Score: 9 / 9。IF 逐条（图中 Pass/Fail 用颜色表示，文字抽取不含颜色；以下据 Observation 文字判定）：#1 “556K likes”, not “1.286M likes” (Fail)；#5 Mars comment remains visible (Fail)；其余 14 条 Pass。图注：item-level judgments identify an unchanged like count and an un-deleted comment。注意：图标 7/9 与 14/16 条通过不是同一换算，分数由 judge 按严重度给出。",
+  "final": "IF 7/9, AP 9/9, CP 9/9（PQ 另用固定 rubric 单独评，该图未给）",
+  "source": "Fig.2（正文第 3 页）；Sec.1 对应文字描述"
+ },
+ "prompt_template": "=== E.1 Checklist Construction Template（全文）===\nYou are a strict and meticulous expert in designing image-editing checklists. Given one or more reference images and an\nediting instruction, generate checklists that can guide subsequent evaluation.\n**## Input**\nPrompt: {request}\nImage input: one or more reference images <image>\n**## Generation Procedure**\n1. Inspect the reference image(s): describe key elements that are actually visible in the reference image(s), including\ntheir location, count, color, shape, pose, and other observable attributes. Do not infer or imagine any invisible\ncontent.\n2. Parse the instruction: decompose the editing request into concrete add/remove/modify operations.\n3. Generate checklists: decompose each operation into independently verifiable checklist items.\n**## Checklist Types**\n- Instruction Following (IF): the specific editing action that must be performed on an object involved in the edit.\n- Attribute Preservation (AP): the key attributes of an edited object that should remain unchanged during editing.\n- Context Preservation (CP): for each object not involved in the edit, set the content to \"Keep this object unchanged.\"\n**## Generation Rules (Must Be Followed)**\n1. **Groundedness**: The object, location, and content in every checklist item must be directly grounded in either the\nvisible content of the reference image(s) or the explicit editing instruction.\nDo not introduce objects, attributes, or locations that are unsupported by either the reference image(s) or the editing\ninstruction.\n2. **Atomicity**: Each checklist item must describe only one independently verifiable target. Do not combine multiple\noperations, objects, or attributes into a single item.\n3. **Removal Operations**: Specify only the object to be removed and its location. Do not describe how the background should\nbe filled after removal.\n4. **BBox Localization**: Each checklist item must include `bbox_2d`, indicating the bounding box of the object in the\nreference image in the format [x1, y1, x2, y2], where the coordinates correspond to the top-left and bottom-right\ncorners and are normalized to integer values in [0, 1000]. The `bbox_2d` must tightly cover the actually visible extent\nof the object. When multiple reference images are provided, additionally use `ref_image` to indicate the 1-based index\nof the reference image containing the object. For an IF item involving a newly added object that does not exist in the\nreference image, set `bbox_2d` to the expected generation region; if the expected region cannot be determined, set it\nto null.\n5. **Self-Check**: Before output, verify that every checklist item is directly supported by either the reference image(s) or\nthe editing instruction, and that each `bbox_2d` is consistent with the actual object location.\n**## Output**\nWrite all checklist items into a single JSON list. The output language must be consistent with the editing instruction:\n[\n{\n\"checklist_id\": IntType,\n\"type\": \"IF | AP | CP\",\n\"object\": \"object name\",\n\"location\": \"position in reference image\",\n\"bbox_2d\": [x1, y1, x2, y2],\n\"content\": \"editing instruction or preservation constraint\"\n},\n...\n]\n\n=== E.2 SC Judge Template（全文）===\nYou are a strict and consistent expert in image-editing quality evaluation. Your task is to assign absolute quality scores\nfor instruction following and context preservation of an edited result.\n**## Input**\nPrompt: {request}\nChecklists: {checklists_json}\nImage input order: one or more reference images (from the first image to the second-to-last image) -> edited result image\n(the last image)\n**## Evaluation Rules (Must Be Followed)**\n1. **Checklist Evaluation**: Evaluate every provided checklist item one by one. Do not introduce additional evaluation\ncriteria, and do not speculate about details that are not visible in the images.\n2. **Visible Evidence Only**: Every judgment must be based only on differences that can be directly observed between the\nreference image(s) and the edited result. You may use the checklist `bbox_2d` ([x1, y1, x2, y2], normalized to [0,\n1000]) to localize the corresponding object in the reference image before comparing it with the relevant region in the\nedited result.\n3. **Independent Scoring**: Score Instruction Following (IF), Attribute Preservation (AP), and Context Preservation (CP)\nindependently. Performance in one dimension must not compensate for errors in another.\n4. **Stronger Penalty for Incorrect Edits**: Editing the wrong object, introducing malformed structures, causing structural\ncollapse, or violating physical plausibility should be penalized more heavily than simply failing to perform an\nintended edit.\n5. **Full Satisfaction Criterion**: A checklist item is considered fully satisfied only when both conditions hold: the\nrequested edit or preservation constraint is correctly satisfied, and the corresponding region is visually free of\ndefects.\n**## Scoring Scale (Shared by IF, AP, and CP; Integer Scores from 0 to 9)**\nFirst estimate the fraction of checklist items satisfied within the dimension, then determine the score by considering the\nseverity of the observed defects:\n- 9: All requirements are fully satisfied, with no visible defects.\n- 8: All requirements are satisfied, with only minor imperfections in a small number of non-critical aspects.\n- 7: All critical requirements are completed, while a few non-critical aspects are not fully satisfied.\n- 6: Most requirements are satisfied, with noticeable but non-severe defects.\n- 5: Roughly two-thirds of the requirements are satisfied, or there is one clear defect.\n- 4: Roughly half of the requirements are satisfied, or there are multiple clear defects.\n- 3: Only a small portion is satisfied, or there is one severe defect, such as editing the wrong object, deformation, or\nstructural collapse.\n- 2: Very few requirements are satisfied, or there are multiple severe defects.\n- 1: Almost none of the requirements are satisfied, with severe incorrect edits.\n- 0: The requested edit or preservation constraint is entirely unfulfilled or completely incorrect.\n**Discriminability Requirement**: Use the full 0-9 score range. Do not cluster scores around 5-7 without sufficient\nevidence. Scores must clearly distinguish among perfect results (9), minor imperfections (7-8), noticeable defects\n(4-6), and severe failures (0-3).\nFinal `score`: compute an overall score with IF as the primary factor and AP/CP as secondary factors. The score may be a\nfloating-point value with one decimal place. If IF <= 3, the final score must not exceed 4.\n**## Output (Strict JSON Only; Use the Same Language as the Editing Instruction)**\n- `ckl reason`: provide a judgment rationale for every checklist item without omission.\n- `IF reason`, `AP reason`, `CP reason`, and the overall `reason`: summarize all relevant observations within the\ncorresponding dimension, using the object as the grammatical subject whenever possible.\n- Order observations by their impact on the score, from largest to smallest. Keep the explanations concise and non-redundant.\n{\n\"ckl reason\": \"string\",\n\"IF score\": <0-9 int>,\n\"IF reason\": \"string\",\n\"AP score\": <0-9 int>,\n\"AP reason\": \"string\",\n\"CP score\": <0-9 int>,\n\"CP reason\": \"string\",\n\"score\": <0-9 float>,\n\"reason\": \"string\"\n}\n\n=== E.2 PQ Judge Template（全文）===\nPQ Judge Template\nYou are a strict and consistent expert in image quality evaluation. Your task is to assign an absolute score based solely on\nthe visual quality of the edited result itself, independent of whether the editing instruction has been successfully\nfulfilled.\n**## Input**\nPrompt: {request}\nImage input: edited result image\n**## Evaluation Rules (Must Be Followed)**\n1. Base all judgments only on directly observable evidence in the image. Do not speculate about nonexistent content, and do\nnot over-penalize negligible imperfections.\n2. Inspect the image in the following order:\n① sharpness / noise / blur\n② artifacts / compositing misalignment / unnatural textures\n③ deformation or structural errors in humans and objects\n④ consistency of lighting / perspective / color\n⑤ edge blending and overall realism\n3. First identify the defects that are actually present, then assign a score according to the scale below.\n**## Scoring Scale (Integer Scores from 0 to 9)**\n- 9: Highly realistic and natural, with sharp image quality, no visible defects, and rich details.\n- 8: Excellent quality, with only one minor imperfection that does not affect the overall viewing experience.\n- 7: Good quality, with a small number of minor imperfections that do not materially affect the overall appearance.\n- 6: Acceptable quality, with noticeable imperfections that slightly affect the viewing experience.\n- 5: Average quality, with multiple imperfections or one clear defect.\n- 4: Poor quality, with multiple clear defects, such as local artifacts or mild deformation.\n- 3: Bad quality, with severe defects such as obvious deformation, structural errors, or large-scale artifacts.\n- 2: Very poor quality, with multiple severe defects that substantially degrade the visual result.\n- 1: Severely distorted, with major structural collapse and little practical usability.\n- 0: Completely unusable, corrupted, or visually unrecognizable.\n**Discriminability Requirement**: Use the full 0-9 score range. Do not cluster scores around 5-7 without sufficient\nevidence. Assign high scores (8-9) when no meaningful defects are present, and confidently assign low scores (0-3) when\nsevere defects are observed.\n**## Output (Strict JSON Only; Use the Same Language as the Editing Instruction)**\nThe `reason` field should briefly summarize the main defects or strengths that determine the score:\n{\n\"score\": <0-9 int>,\n\"reason\": \"string\"\n}",
+ "source": "Sec 3.1 / 3.2；附录 E.1 清单生成模板、E.2 SC/PQ judge 模板、F.1 训练打分 prompt、F.2 特权信息格式；Fig.2；附录 H Fig.6 仓鼠样例",
+ "takeaway": "清单只看原图+指令生成、同一指令下所有候选共用；条目强制原子化并带 bbox，分 IF/AP/CP 三类，且「对未涉及物体一律写 Keep this object unchanged」；错改比漏改罚得重，IF<=3 总分封顶 4，画质单独不看原图评。"
+}

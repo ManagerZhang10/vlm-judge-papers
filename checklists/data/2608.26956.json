@@ -1,0 +1,90 @@
+{
+ "id": "2608.26956",
+ "short": "RubricRM",
+ "who_writes": "模型按每个样本动态生成（推理时同一次输出里先写 rubric 再打分；训练监督来自 Gemini 3.1 Pro 在已知人类偏好标签下合成的 rubric 轨迹）",
+ "size": "每个样本动态 3-5 个原子维度，权重和 100%；分档标准固定 0-4（Failed/Poor/Fair/Good/Excellent）",
+ "item_format": "R = {(d_i, w_i, L_i)}：维度描述 d_i、权重 w_i（和为 1）、该维度分档标准 L_i；每张图每维给 s_i in [0,4] 加一句简短分析",
+ "judge_format": "成对：同一次输出里对 Image A / Image B 逐维打 0-4 分（X/4）并附简短分析，最后必须 \\boxed{A} 或 \\boxed{B}，平分也要选",
+ "aggregate": "S(I_k) = sum_i w_i * s_i^k，比较 S(I_A) 与 S(I_B)，高者胜",
+ "usage": "训练出的生成式奖励模型（Qwen3.5-4B/9B，SFT + 维度级 GRPO），用于文生图和图像编辑的成对偏好评测/奖励",
+ "items": [
+  {
+   "group": "评分档（C.1/C.2 固定）",
+   "en": "0: Failed: Does not satisfy the dimension; severe errors or breakdowns are present.",
+   "zh": "0 分 失败：不满足该维度，存在严重错误或崩坏。"
+  },
+  {
+   "group": "评分档（C.1/C.2 固定）",
+   "en": "1: Poor: Satisfies the dimension only weakly; major deviations, omissions, or artifacts are present.",
+   "zh": "1 分 差：仅微弱满足该维度，存在重大偏差、遗漏或瑕疵。"
+  },
+  {
+   "group": "评分档（C.1/C.2 固定）",
+   "en": "2: Fair: Partially satisfies the dimension; the intended quality is present, but notable issues remain.",
+   "zh": "2 分 一般：部分满足，具备预期品质但仍有明显问题。"
+  },
+  {
+   "group": "评分档（C.1/C.2 固定）",
+   "en": "3: Good: Satisfies the dimension well; only minor flaws are present.",
+   "zh": "3 分 好：较好满足，仅有小瑕疵。"
+  },
+  {
+   "group": "评分档（C.1/C.2 固定）",
+   "en": "4: Excellent: Fully satisfies the dimension; highly consistent and essentially free of noticeable flaws.",
+   "zh": "4 分 优秀：完全满足，高度一致，基本没有明显瑕疵。"
+  },
+  {
+   "group": "D.2 编辑样例生成的维度",
+   "en": "Text Accuracy & Placement (40%)",
+   "zh": "文字准确与位置（40%）"
+  },
+  {
+   "group": "D.2 编辑样例生成的维度",
+   "en": "Thematic Style & Aesthetics (30%)",
+   "zh": "主题风格与美观（30%）"
+  },
+  {
+   "group": "D.2 编辑样例生成的维度",
+   "en": "Content Preservation (30%)",
+   "zh": "内容保持（30%）"
+  },
+  {
+   "group": "D.1 文生图样例生成的维度",
+   "en": "Prompt Adherence (Content) (30%)",
+   "zh": "提示词遵循（内容）（30%）"
+  },
+  {
+   "group": "D.1 文生图样例生成的维度",
+   "en": "Visual Realism & Detail (30%)",
+   "zh": "视觉真实感与细节（30%）"
+  },
+  {
+   "group": "D.1 文生图样例生成的维度",
+   "en": "Composition & Aesthetics (20%)",
+   "zh": "构图与美观（20%）"
+  },
+  {
+   "group": "D.1 文生图样例生成的维度",
+   "en": "Logical Consistency (20%)",
+   "zh": "逻辑一致性（20%）"
+  }
+ ],
+ "items_note": "论文没有固定条目清单，维度由模型逐样本生成；这里列的是固定的 0-4 分档原文 + 附录 D.1/D.2 两个样例实际生成的维度名。D.2 的原文 PDF 抽文在 Preference 行后截断，末行 \\boxed{A} 已核对存在。注意：论文里没有单独的“生成 rubric 的 prompt”，推理 prompt（C.1/C.2）本身就是先生成 rubric 再打分；教师合成 prompt 全文论文未给出（仅在 3.2 节描述要生成四个字段：task intent analysis, scoring dimensions with weight assignments, graded scoring descriptors for each dimension, dimension-level assessments with scores for both candidate images）。",
+ "full_example": {
+  "input": "Editing Instruction（D.2，另附 Original Image、Image A、Image B 三张图，图不在文字中）：\nCreate a colorful educational poster for a kindergarten classroom using the toy airplane image as the centerpiece.\nAdd the title: \"Let's Learn About Airplanes!\" at the top. On the left side, include a fun fact: \"Airplanes\ntravel high in the sky and can go really fast!\" On the right side, add a safety message: \"Always fasten your\nseatbelt when flying!\" At the bottom, write: \"Can you name the colors of this plane?\" in bold letters.",
+  "rubric": "## [Thinking Process]\n− **Task Analysis**: The user wants to transform a simple image of a toy airplane into a colorful educational\nposter for a kindergarten classroom. The instruction includes several strict requirements:\n1. **Style**: Colorful, educational poster for a kindergarten classroom.\n2. **Centerpiece**: The original toy airplane image.\n3. **Text & Placement**:\n* Top: \"Let's Learn About Airplanes!\"\n* Left side: \"Airplanes travel high in the sky and can go really fast!\"\n* Right side: \"Always fasten your seatbelt when flying!\"\n* Bottom: \"Can you name the colors of this plane?\" in bold letters.\n− **Selected Dimensions & Weights**:\n1. **Text Accuracy & Placement (40%)**: This is the most complex and specific part of the prompt. It evaluates\nwhether all four text elements are present, spelled correctly, and placed in the exact requested locations.\n2. **Thematic Style & Aesthetics (30%)**: Evaluates whether the overall design successfully captures the \"\ncolorful educational poster for a kindergarten classroom\" vibe.\n3. **Content Preservation (30%)**: Evaluates how well the original toy airplane is preserved as the\ncenterpiece, without introducing unwanted artifacts or altering its core identity.",
+  "verdicts": "## [Detailed Evaluation]\n− **Text Accuracy & Placement (40%)**\n− Image A: All four text elements are present, spelled correctly, and placed exactly where requested (top, left\n, right, bottom). The bottom text is also bold, as requested. → Score: 4/4\n− Image B: All four text elements are present and spelled correctly. The text is placed in the correct\nlocations. The bottom text is bold. → Score: 4/4\n− **Thematic Style & Aesthetics (30%)**\n− Image A: The image features a bright, colorful, and playful design with clouds, a sunburst background, and\nkid−friendly graphics. It perfectly captures the requested kindergarten classroom poster aesthetic. → Score: 4/4\n− Image B: The image is colorful and features a sky background, but the overall aesthetic feels a bit more\ngeneric and less cohesive as a kindergarten poster compared to Image A. → Score: 3/4\n− **Content Preservation (30%)**\n− Image A: The original toy airplane is perfectly preserved in the center. The image also includes some nice,\nnon−distracting background elements (like a small cartoon plane and city skyline) that fit the theme. → Score:\n4/4\n− Image B: The original toy airplane is preserved, but the model added strange, incorrect text labels (\"Black\")\npointing to the propeller and wings, which detracts from the original image's integrity. → Score: 2/4",
+  "final": "## [Final Conclusion]\n− **Weighted Total Score**:\n− Image A: (4 * 0.40) + (4 * 0.30) + (4 * 0.30) = 1.60 + 1.20 + 1.20 = 4.00\n− Image B: (4 * 0.40) + (3 * 0.30) + (2 * 0.30) = 1.60 + 0.90 + 0.60 = 3.10\n− **Summary**: Both images successfully followed the strict text and placement instructions. However, Image A is\nvastly superior in its overall aesthetic, creating a much more engaging and appropriate kindergarten poster.\nFurthermore, Image A perfectly preserves the original toy airplane, whereas Image B introduces unwanted and\nincorrect text labels pointing to the plane.\n− **Preference**: \\boxed{A}",
+  "source": "附录 D.2 Image Editing（Running Cases）；原文在 Preference 行后 PDF 截断，末行 \\boxed{A}",
+  "generation_example": {
+   "input": "Input Prompt（D.1，另附 Image A、Image B）：\nA cranberry bog flooded for harvest with visible red berries, featuring geese flying in V−shaped flocks during\nautumn.",
+   "rubric_and_thinking": "## [Thinking Process]\n− **Task Analysis**: The prompt requires a specific agricultural scene: a flooded cranberry bog during harvest.\nKey elements include visible red berries, geese flying in a V−shape, and an autumn setting. The goal is to\ncapture the unique \"harvest\" look of cranberries (which float when flooded) while maintaining naturalistic\ndetails and seasonal atmosphere.\n− **Selected Dimensions & Weights**:\n1. **Prompt Adherence (Content)** (30%): Evaluates the presence of all required elements: flooded bog, red\nberries, and geese in a V−shape.\n2. **Visual Realism & Detail** (30%): Assesses the quality of the rendering, specifically the texture of the\nberries and the anatomical correctness of the geese.\n3. **Composition & Aesthetics** (20%): Evaluates the layout, lighting, and how well the \"autumn\" atmosphere\nis conveyed.\n4. **Logical Consistency** (20%): Checks for AI artifacts, such as impossible geometry or illogical placement\nof objects (e.g., berries in the water vs. on the ground).",
+   "verdicts": "## [Detailed Evaluation]\n− **Prompt Adherence (Content)** (30%)\n− Image A: Includes a flooded bog, visible red berries, and geese in a V−shape. The autumn setting is clear. →\nScore: 4/4\n− Image B: Includes a flooded bog, red berries, and geese. However, the geese are not in a clear V−shape, and\nthe \"flooded\" aspect is rendered as strange horizontal stripes. → Score: 2/4\n− **Visual Realism & Detail** (30%)\n− Image A: The berries have a realistic texture and scale. The geese are silhouetted but clearly defined. The\nlighting is natural. → Score: 4/4\n− Image B: The berries look like a repetitive, low−resolution texture. The geese are poorly rendered, with\ndistorted wings and unnatural poses. → Score: 1/4\n− **Composition & Aesthetics** (20%)\n− Image A: Excellent use of perspective and lighting. The sunset/autumn colors in the trees provide a beautiful\ncontrast to the red berries. → Score: 4/4\n− Image B: The composition is very flat and repetitive. The horizontal banding of the bog is visually jarring\nand lacks depth. → Score: 1/4\n− **Logical Consistency** (20%)\n− Image A: The scene is logically consistent. The berries are floating on the surface as they would during a\nharvest. → Score: 4/4\n− Image B: The image contains significant logical errors. The horizontal stripes of berries and water are\nillogical for a flooded bog. Some geese appear to be floating or walking on the water surface in a physically\nimpossible way. → Score: 0/4",
+   "final": "## [Final Conclusion]\n− **Weighted Total Score**:\n− Image A: (4 * 0.30) + (4 * 0.30) + (4 * 0.20) + (4 * 0.20) = **4.00**\n− Image B: (2 * 0.30) + (1 * 0.30) + (1 * 0.20) + (0 * 0.20) = **1.10**\n− **Summary**: Image A is a closer realization of the prompt. It captures the specific agricultural look of a\ncranberry harvest with realistic details, autumn lighting, and logical composition. Image B is weaker in realism\nand logic, featuring repetitive textures, distorted birds, and an illogical \"striped\" interpretation of a flooded\nbog.\n− **Preference**: \\boxed{A}",
+   "source": "附录 D.1 Text-to-Image Generation"
+  }
+ },
+ "prompt_template": "【C.2 Image Editing 模板全文】\nImage Editing\n# Role\nYou are an expert evaluator for image editing, specializing in multi−dimensional assessment of edited images. You\nare skilled at identifying the most relevant evaluation dimensions, assigning appropriate weights, and\ndelivering precise, logically grounded comparisons.\n# Workflow\n1. Intent Mining: Analyze the editing instruction and original image to identify its core objective, including\nrequired edits, key attributes, stylistic constraints, content preservation requirements, and any other critical\nconditions, while also taking into account general image evaluation principles.\n2. Dimension Selection & Weighting: Select 3−5 evaluation dimensions that are most relevant to the task. All\ndimensions must be atomic: each dimension should assess exactly one distinct aspect and must not combine multiple\ncriteria into a single dimension. Assign weights dynamically based on their importance. The total weight must\nsum to 100%.\n3. Dimension−based Scoring: Evaluate each image on every selected dimension using the following 0−4 rubric.\nScores must be assigned relative to the specific dimension being evaluated.\n0: Failed: Does not satisfy the dimension; severe errors or breakdowns are present.\n1: Poor: Satisfies the dimension only weakly; major deviations, omissions, or artifacts are present.\n2: Fair: Partially satisfies the dimension; the intended quality is present, but notable issues remain.\n3: Good: Satisfies the dimension well; only minor flaws are present.\n4: Excellent: Fully satisfies the dimension; highly consistent and essentially free of noticeable flaws.\n# Output Format\n## [Thinking Process]\n− Task Analysis: Systematically analyze the editing instruction.\n− Selected Dimensions & Weights: List the chosen dimensions and explain why each one is important, including the\nrationale for its assigned weight.\n## [Detailed Evaluation]\n− [Dimension Name] ([Weight]%)\n− Image A: [brief analysis] → Score: X/4\n− Image B: [brief analysis] → Score: X/4\n## [Final Conclusion]\n− Weighted Total Score: For each image, show the weighted score calculation and provide the final result rounded\nto 2 decimal places.\n− Summary: Briefly summarize the key reasons behind the evaluation.\n− Preference: You **must** output exactly one answer −− \\boxed{{A}} or \\boxed{{B}}. A definitive choice is\nrequired even when scores are tied.\n# Editing Instruction\n{prompt}\n# Images\n− Image A: <image>\n− Image B: <image>\n\n【C.1 Text-to-Image 模板全文】\nText-to-Image Generation\n# Role\nYou are an expert evaluator for text−to−image (T2I) generation, specializing in multi−dimensional image\nassessment. You are skilled at identifying the most relevant evaluation dimensions, assigning appropriate weights\n, and delivering precise, logically grounded comparisons.\n# Workflow\n1. Intent Mining: Analyze the prompt to identify its core objective, including required content, key attributes,\nstylistic constraints, compositional requirements, and any other critical conditions, while also taking into\naccount general image evaluation principles.\n2. Dimension Selection & Weighting: Select 3−5 evaluation dimensions that are most relevant to the task. All\ndimensions must be atomic: each dimension should assess exactly one distinct aspect and must not combine multiple\ncriteria into a single dimension. Assign weights dynamically based on their importance. The total weight must\nsum to 100%.\n3. Dimension−based Scoring: Evaluate each image on every selected dimension using the following 0−4 rubric.\nScores must be assigned relative to the specific dimension being evaluated.\n0: Failed: Does not satisfy the dimension; severe errors or breakdowns are present.\n1: Poor: Satisfies the dimension only weakly; major deviations, omissions, or artifacts are present.\n2: Fair: Partially satisfies the dimension; the intended quality is present, but notable issues remain.\n3: Good: Satisfies the dimension well; only minor flaws are present.\n4: Excellent: Fully satisfies the dimension; highly consistent and essentially free of noticeable flaws.\n# Output Format\n## [Thinking Process]\n− Task Analysis: Systematically analyze the prompt.\n− Selected Dimensions & Weights: List the chosen dimensions and explain why each one is important, including the\nrationale for its assigned weight.\n## [Detailed Evaluation]\n− [Dimension Name] ([Weight]%)\n− Image A: [brief analysis] → Score: X/4\n− Image B: [brief analysis] → Score: X/4\n## [Final Conclusion]\n− Weighted Total Score: For each image, show the weighted score calculation and provide the final result rounded\nto 2 decimal places.\n− Summary: Briefly summarize the key reasons behind the evaluation.\n− Preference: You **must** output exactly one answer −− \\boxed{{A}} or \\boxed{{B}}. A definitive choice is\nrequired even when scores are tied.\n# Prompt\n{prompt}\n# Images\n− Image A: <image>\n− Image B: <image>",
+ "source": "Sec. 3.1 公式(1)(2)；附录 C.1/C.2 prompt 模板；附录 D.1/D.2 运行样例",
+ "takeaway": "先让 judge 从指令+原图里挖意图、只选 3-5 个原子维度并配权重（编辑里天然带“内容保持”），再逐维 0-4 打分加权求和；比单一总分可解释，也便于逐维核对。"
+}

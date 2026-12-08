@@ -1,0 +1,103 @@
+{
+ "id": "2605.09269",
+ "short": "DeltaRubric",
+ "who_writes": "模型按每个样本动态生成：同一个 MLLM 先当 Disagreement Planner 读两条回答、写中立验证清单，再当 Checklist Verifier 逐条执行；两个角色用多角色 RL 联合训练（Qwen3-VL 4B/8B）",
+ "size": "每题动态 2-4 条（Planner prompt 规定 'Write a numbered list of 2-4 checks'）；每条只验一个具体事实/关系/约束，聚焦两个回答真正分歧处",
+ "item_format": "纯编号问句列表（是/否式可验证问题，常带 'not X' 对照），无权重、无评分标准字段；输出里不得点名 Response A/B、不得表态偏向",
+ "judge_format": "Verifier 逐条输出 'Analysis'（每条写证据 + 'Favors: A/B/Neither'），再 'Justification'（一句话汇总），最后 'Winner: [[A]] 或 [[B]]'；成对强制二选一。检查项若无关、太模糊或与图矛盾则忽略",
+ "aggregate": "无数值公式，由 Verifier 在 Justification 里汇总各条 Favors 得出 Winner。训练奖励：Planner R_plan(ci) = I(zi=z*) - I(z0=z*)（清单把错的无清单判决翻对 +1，误导成错 -1，否则 0）；Verifier R_verify = I(zj=z*) + lambda * max(0, I(zj=z*) - I(z0=z*))；组内标准化优势，联合 GRPO 损失",
+ "usage": "训练一个生成式多模态奖励模型（成对偏好判官），在 VL-RewardBench / Multimodal RewardBench 上评测；清单同时是推理时的结构化判断步骤与 RL 中间信号",
+ "items": [
+  {
+   "group": "Fig3 生成清单（街景伞）",
+   "en": "Is the woman holding a checkered umbrella, not just any umbrella?",
+   "zh": "女人拿的是格子伞，而不是随便一把伞吗？"
+  },
+  {
+   "group": "Fig3 生成清单（街景伞）",
+   "en": "Is there no visible car traffic on the street, only pedestrians and a bus?",
+   "zh": "街上是否没有可见的车流，只有行人和一辆公交？"
+  },
+  {
+   "group": "Fig4 生成清单（黑鞋）",
+   "en": "Are the shoes black with white soles and black laces, not white shoes?",
+   "zh": "鞋是黑色白底黑鞋带，而不是白鞋吗？"
+  },
+  {
+   "group": "Fig4 生成清单（黑鞋）",
+   "en": "Is the person standing on stone steps?",
+   "zh": "人是否站在石阶上？"
+  },
+  {
+   "group": "Fig5 生成清单（长颈鹿喂食）",
+   "en": "Is the food being offered small, granular, not a large piece of tree or branch?",
+   "zh": "喂的食物是细小颗粒状，而不是一大块树或树枝吗？"
+  },
+  {
+   "group": "Fig5 生成清单（长颈鹿喂食）",
+   "en": "Is the food held in the person’s open palm, not attached to a branch or tree limb?",
+   "zh": "食物是在人张开的手掌上，而不是连在树枝上吗？"
+  },
+  {
+   "group": "Fig5 生成清单（长颈鹿喂食）",
+   "en": "Is the giraffe taking the food from the palm, not from a branch or tree trunk?",
+   "zh": "长颈鹿是从手掌上取食，而不是从树枝或树干上吗？"
+  },
+  {
+   "group": "Fig5 生成清单（长颈鹿喂食）",
+   "en": "Is there no visible tree branch or foliage being offered; the food is in the person’s hand?",
+   "zh": "没有可见的树枝或枝叶被递出，食物在人手里吗？"
+  },
+  {
+   "group": "Fig6 生成清单（纸巾盒）",
+   "en": "Is there a tissue box visible on the countertop in the lower-left corner of the image?",
+   "zh": "台面左下角是否可见一个纸巾盒？"
+  },
+  {
+   "group": "Fig6 生成清单（纸巾盒）",
+   "en": "Does the tissue box have a green exterior or cover?",
+   "zh": "纸巾盒外壳是否是绿色？"
+  },
+  {
+   "group": "Fig6 生成清单（纸巾盒）",
+   "en": "Does the tissue box appear to be white or off-white?",
+   "zh": "纸巾盒看起来是否是白色或米白色？"
+  },
+  {
+   "group": "Static Rubrics（固定5条，基线用）",
+   "en": "Directly answers the question using the information relevant to the image.",
+   "zh": "直接用与图像相关的信息回答问题。"
+  },
+  {
+   "group": "Static Rubrics（固定5条，基线用）",
+   "en": "Makes factual claims that are consistent with the image and avoids unsupported details.",
+   "zh": "事实性陈述与图像一致，避免无依据的细节。"
+  },
+  {
+   "group": "Static Rubrics（固定5条，基线用）",
+   "en": "Correctly identifies important visual information when it matters for the question.",
+   "zh": "当与问题相关时，正确识别重要视觉信息。"
+  },
+  {
+   "group": "Static Rubrics（固定5条，基线用）",
+   "en": "Uses sound reasoning and logical inference where needed.",
+   "zh": "需要时使用合理的推理和逻辑推断。"
+  },
+  {
+   "group": "Static Rubrics（固定5条，基线用）",
+   "en": "Gives a clear and complete answer.",
+   "zh": "回答清晰完整。"
+  }
+ ],
+ "items_note": "论文无固定全量清单（清单每样本动态生成）。此处列全文中给出的全部 4 个生成清单样例（Fig3/4/5/6，共 11 条，逐字抄录）+ 基线用的固定 Static Rubrics 5 条。附录 A.5 另有的样例即 Fig4-6，无省略。",
+ "full_example": {
+  "input": "Fig3: Question: Describe this image in detail.（图为雨天街景，女人拿格子伞，无车辆，有公交）。Response B (Chosen): 'The image presents a busy street scene with multiple people walking about. A woman is prominently standing toward the center, holding a shopping bag and an umbrella to protect her from the rain. She appears to be coming out of a shopping session and walking down the street. Several other people are also walking, some holding umbrellas... There are instances of handbags and a cell phone being carried. In the background, a bus can be seen, possibly providing public transportation....' Response A (Rejected): 'The image captures the hustle and bustle of a busy street, with people walking about and cars driving on the road. A woman stands out in the center, holding a shopping bag and an umbrella to protect her from the rain or sun. Storefronts and shop signs indicate a thriving commercial area. In the background, a bus can be seen, possibly providing public transportation. The group of people adds to the lively atmosphere...'",
+  "rubric": "Generated Checklist: 1. Is the woman holding a checkered umbrella, not just any umbrella? 2. Is there no visible car traffic on the street, only pedestrians and a bus?",
+  "verdicts": "Analysis: 1. The umbrella has a clear checkered pattern. Response A says “an umbrella to protect her from the rain or sun”, correct, but doesn’t specify checkered. Response B says “an umbrella to protect her from rain or the sun”, correct, but doesn’t specify checkered. Favors: Neither. 2. No cars are visible; only pedestrians and a bus. Response A says “cars driving on the road”, contradicted. Response B says “a bus can be seen”, correct. Favors: B.\nJustification: Response B is more accurate in describing the absence of cars, Response A incorrectly claims cars are present, which contradicts the image. Therefore, B is better.\nWinner: [[B]]\n\n对照 No Rubric 输出（判错）: Analysis: Response A claims the image shows a busy street with people walking and cars driving, and that the woman is holding an umbrella to protect from rain or sun. It also mentions storefronts and a bus in the background. Response B implies the woman is “coming out of a shopping session,” which is speculative.\nJustification: Response A avoids adding unsupported details and correctly describes the scene without fabricating elements like cars, or multiple umbrella-holding pedestrians.\nWinner: [[A]]",
+  "final": "Winner: [[B]]（正确；No Rubric 基线选 [[A]]，漏掉 A 幻觉出的 'cars'）。另有 Fig4（黑鞋，Winner [[A]]）、Fig5（长颈鹿，4 条清单，Winner [[B]]）、Fig6（纸巾盒，3 条清单，Winner [[A]]）三个同格式样例，其清单已逐条列在 items，判决如下。Fig4: Analysis: 1. The shoes are black with white soles and black laces. Response A describes the shoes as \"shoes\" without specifying color, but the context implies black with white soles. Response B incorrectly states \"white shoes with black laces,\" which contradicts the image. Favors: A. 2. The person is standing on stone steps, and their shadow is cast to the right. Response A correctly notes \"stairs in the background.\" Response B correctly notes \"stairs,\". Favors: A. Justification: Response A accurately describes the main subjects (person, leggings, shoes, backpack, stairs) without including incorrect details (e.g., \"white shoes\" in B). It is concise, accurate, and avoids contradictions. Winner: [[A]]。Fig5: Analysis: 1. The food is granular and light-brown, consistent with pellets or dried leaves, not a branch. Favors: B. 2. Food is in open palm, not attached to a branch. Favors: B. 3. Giraffe is taking from palm, not from trunk. Favors: B. 4. No branch or foliage offered, food is in hand. Favors: B. Justification: All checklist items confirm the food is in the person’s hand, granular, and not a branch or foliage. Winner: [[B]]。Fig6: Analysis: 1. Yes, a tissue box is visible in the lower-left corner. Favors: Neither. 2. The tissue box has a green exterior (partially visible). Favors: A. 3. Not applicable, the tissue box is not white. Favors: A. Justification: The tissue box has a green exterior. Winner: [[A]]",
+  "source": "Fig 3（正文）；Fig 4/5/6（附录 A.5）。Fig4 Question: What are the main objects or subjects in the image? Please describe them in detail.；Fig5 Question: What type of food are the people offering the giraffe?；Fig6 Question: What color is the tissue box on the counter?"
+ },
+ "prompt_template": "== Planner Prompt ==\nYou are preparing an executable verification checklist for judging which of two responses better answers a visual question. Read both responses, identify the decisive disagreements, and write a short checklist that can be executed item by item.\nQuestion: {question}\nResponse A: {response_a}\nResponse B: {response_b}\nWrite a numbered list of 2-4 checks. Rules:\n- Each check must describe exactly one concrete fact, relation, or constraint to verify from the image.\n- Focus strictly on decisive disagreements or contradictory claims in the responses, not generic advice.\n- Keep each check neutral and evidence-seeking.\n- Do NOT mention Response A or Response B by name.\n- Do NOT say which response is better or correct.\n- No preamble, no explanation, only the numbered checks.\nVerification Checklist:\n\n== DeltaRubric Evaluation Prompt（Verifier）==\nYou are a fair judge. Decide which response better answers the question below based on the image.\nUse the verification checklist as a sequence of checks to execute, not as evidence. If a checklist item is irrelevant, too vague, or contradicted by the image/question, ignore that item.\nQuestion: {question}\nVerification Checklist:{checklist}\nResponse A: {response_a}\nResponse B: {response_b}\nExecute the checklist item by item. For each item, state the evidence and which response it favors. Keep the full answer concise.\nAnalysis:<work through each checklist item with evidence>\nJustification: <one short sentence aggregating the checklist results>\nWinner: [[A]] or [[B]]\n\n[Checklist Cheap Verdict Prompt（planner 训练时快速打分用）]\nYou are a fair judge. Decide which response better answers the question below based on the image.\nQuestion: {question}\nVerification Checklist: {checklist}\nResponse A: {response_a}\nResponse B: {response_b}\nUse the verification checklist only as a shortlist of checks. Answer ONLY with [[A]] or [[B]].\n[No Rubric Cheap Verdict Prompt: 同上去掉 Verification Checklist 行与 shortlist 句，只保留 Answer ONLY with [[A]] or [[B]].]\n[No-Rubric Evaluation Prompt（基线）]\nYou are a fair judge. Decide which response better answers the question below based on the image.\nQuestion: {question}\nResponse A: {response_a}\nResponse B: {response_b}\nCompare the two responses and assess which one is better. Then give your overall judgment.\nAnalysis: <compare both responses>\nJustification: <overall reasoning>\nWinner: [[A]] or [[B]]\n[Static-Rubric Evaluation Prompt（基线）]\nYou are a fair judge. Decide which response better answers the question below based on the image.\nQuestion: {question}\nEvaluation Criteria: {rubric}\nResponse A: {response_a}\nResponse B: {response_b}\nUse the rubric as guidance, not as evidence. If any criterion is irrelevant, too vague, or contradicted by the image/question, ignore that criterion.\nFor each evaluation criterion, compare the two responses and assess which one is better. Then give your overall judgment.\nAnalysis:<evaluate criterion by criterion>\nJustification: <overall reasoning>\nWinner: [[A]] or [[B]]",
+ "source": "附录 A.6 Prompt Templates（Planner / DeltaRubric Evaluation / Cheap Verdict / No-Rubric / Static-Rubric 全部 prompt 与 Static Rubrics）；样例见 Fig 3-6；方法见 3.2-3.3 节",
+ "takeaway": "清单不预设维度，而是让模型先读两条候选、只抽出『真正分歧点』写成 2-4 条中立的单事实可验证问句（带 'not X' 对照，禁点名 A/B、禁表态），再逐条查图写证据和 Favors；对修图 judge 可抄：先对比出差异再逐点核图、清单可被 verifier 无视以防幻觉、用『清单是否把错判翻对』当清单质量的奖励。"
+}

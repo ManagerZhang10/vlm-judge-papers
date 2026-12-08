@@ -1,0 +1,477 @@
+{
+ "id": "2605.13062",
+ "short": "Edit-Compass",
+ "who_writes": "人工固定：论文作者按任务组手写 10 份 system prompt 模板（含 rubric），无按样本动态生成条目；每个样本里只由 judge 做步骤化分解（原子任务拆分、ROI 提取、不变量列举）",
+ "size": "5 个指标（IF/WA/URC/IC/VQ）× 10 份 prompt 模板（IF 4 份按任务组：复杂指令/复杂涂画/多图/其他；WA 1 份；URC 2 份：复杂涂画/其他；IC 2 份：多图/其他；VQ 1 份），每份固定 1–5 分五档 rubric；另有 4–6 条核心约束/排除项；2388 条样本、6 类任务",
+ "item_format": "每份模板：Role → Core Constraints/排除项 → Input（指令、原图、编辑图、可选参考图/标注图/差异描述）→ Evaluation Logic 分步（Step 1–4 的链式推理）→ 1–5 档 Scoring Rubric（档名+定义+示例）→ 严格 JSON 输出（含各步分析字段、reasoning、score）",
+ "judge_format": "Gemini-3.1-Pro 作为自动评估器，每个指标一次打 1–5 整数分；先做链式分析（原子任务拆解、两图状态对比、不变量对比）再出分，JSON 输出；URC 的 prompt 额外喂「差异描述」文本（Difference Description）作参考，judge 需视觉核实",
+ "aggregate": "IA = mean(IF, WA)（WA 仅适用任务才参与，M_IA 为适用集合）；VC = mean(URC, IC)（适用集合）；M={IA,VC,VQ}，smin=min(M)；若 smin<=1 则 Overall=smin（保守失败检查），否则 Overall = IA^wIA * VC^wVC * VQ^wVQ（加权几何平均）；权重 (wIA,wVC,wVQ)：General/Dynamic/Multi-Image/Complex = (0.4,0.4,0.2)；World Knowledge Reasoning = (0.5,0.3,0.2)；Algorithmic Visual Reasoning = (0.6,0.2,0.2)",
+ "usage": "零样本评测：给编辑模型打分（Edit-Compass）；同一套 rubric prompt 也用来评 reward model / MLLM judge（EditReward-Compass），并与 EditScore prompt 做 system prompt 消融（Table 6b）；与人评做 Pearson 相关（Fig 3a）",
+ "items": [
+  {
+   "group": "维度定义（正文 4.1/附录 C）",
+   "en": "Instruction Following (IF), World Knowledge Awareness (WA), Unedited Region Consistency (URC), Identity Consistency (IC), and Visual Quality (VQ)",
+   "zh": "五个指标：指令遵循、世界知识感知、非编辑区一致性、身份一致性、视觉质量"
+  },
+  {
+   "group": "维度定义（正文 4.1/附录 C）",
+   "en": "Instruction Awareness is composed of Instruction Following and World Knowledge Awareness. While Instruction Following is evaluated for all tasks, World Knowledge Awareness is only assessed for tasks that require world knowledge or deep reasoning.",
+   "zh": "指令感知=IF+WA；IF 评所有任务，WA 只评需要世界知识/深度推理的任务"
+  },
+  {
+   "group": "维度定义（正文 4.1/附录 C）",
+   "en": "URC is evaluated for all tasks except style transfer, as preserving the consistency of unedited regions is crucial for image editing. IC is evaluated for tasks that require identity preservation, such as Object Movement and Object Swap.",
+   "zh": "URC 评除风格迁移外所有任务；IC 只评需保身份的任务（物体移动、物体交换等）"
+  },
+  {
+   "group": "维度定义（正文 4.1/附录 C）",
+   "en": "Visual Quality is evaluated for all tasks, since preserving the perceptual quality of edited images is crucial for reliable image editing.",
+   "zh": "VQ 评所有任务"
+  },
+  {
+   "group": "Template 1 指令遵循-复杂指令(Instruction Following, Complex Instruction) / 核心约束·排除项",
+   "en": "1. Ignore Visual Quality: Do not evaluate aesthetics, realism, lighting, edge artifacts, or background blending.",
+   "zh": "忽略视觉质量：不评审美、真实感、光照、边缘瑕疵、背景融合。"
+  },
+  {
+   "group": "Template 1 指令遵循-复杂指令(Instruction Following, Complex Instruction) / 核心约束·排除项",
+   "en": "2. Ignore Unintended Changes: Ignore non-consistent modifications in the image other than those caused by the editing instruction. For example, if you are asked to add a dog, but a cat appears in the image, you need to ignore the accidental addition of the cat.",
+   "zh": "忽略非预期改动：除编辑指令引起的变化外，其他不一致修改一律忽略（如要求加狗却冒出猫，忽略猫）。"
+  },
+  {
+   "group": "Template 1 指令遵循-复杂指令(Instruction Following, Complex Instruction) / 核心约束·排除项",
+   "en": "3. Strict Atomicity: You must decompose the instruction into distinct Atomic Tasks and evaluate them individually.",
+   "zh": "严格原子化：必须把指令拆成独立原子任务并逐个评。"
+  },
+  {
+   "group": "Template 1 指令遵循-复杂指令(Instruction Following, Complex Instruction) / 核心约束·排除项",
+   "en": "4. Completeness Check: A sub-task can only be marked as “PASS” if it satisfies requirements across all three dimensions: Target, Attribute, and Spatial.",
+   "zh": "完整性检查：子任务须同时满足目标、属性、空间三个维度才能判 PASS。"
+  },
+  {
+   "group": "Template 1 指令遵循-复杂指令(Instruction Following, Complex Instruction) / 核心约束·排除项",
+   "en": "5. Object Interaction: In interaction tasks, the state of the target object must change in accordance with the subject’s action. If a user pulls a bar or lifts a weight, the object must move from its original position to the interaction position. If the original object remains static while the person moves, it constitutes a failure to follow the editing instruction, namely a Significant Failure.",
+   "zh": "物体交互：交互类任务中目标物体状态须随主体动作变化；原物体不动而人动，判指令遵循重大失败。"
+  },
+  {
+   "group": "Template 1 指令遵循-复杂指令(Instruction Following, Complex Instruction) / 1-5 分评分标准",
+   "en": "1 (Non-Responsive): The edited image fails to follow the instruction completely. None of the atomic tasks were achieved.",
+   "zh": "1 分（无响应）：完全没遵循指令，没有任何原子任务完成。"
+  },
+  {
+   "group": "Template 1 指令遵循-复杂指令(Instruction Following, Complex Instruction) / 1-5 分评分标准",
+   "en": "2 (Significant Failure): The model attempted the instruction, but most tasks were not correctly implemented. Core tasks are missing, or there are severe attribute/spatial errors, such as added the wrong object or position is completely opposite.",
+   "zh": "2 分（重大失败）：尝试了但多数任务没做对，核心任务缺失或属性/空间严重错误（加错物体、位置完全相反）。"
+  },
+  {
+   "group": "Template 1 指令遵循-复杂指令(Instruction Following, Complex Instruction) / 1-5 分评分标准",
+   "en": "3 (Partial Adherence): Mixed results. The model successfully executed some tasks, but missed other important tasks, or there are obvious attribute/spatial errors. For example, Task A is perfect, but Task B has the wrong color or the object is missing.",
+   "zh": "3 分（部分遵循）：成败参半，做对一些但漏了重要任务或有明显属性/空间错误（A 完美、B 颜色错或物体缺失）。"
+  },
+  {
+   "group": "Template 1 指令遵循-复杂指令(Instruction Following, Complex Instruction) / 1-5 分评分标准",
+   "en": "4 (High Adherence – Minor Flaws Only): All core tasks are semantically executed, and the user’s intent is realized. However, there are non-fatal, slight deviations in attributes or spatial positioning. – Allowed Minor Flaws: These flaws must not affect core semantics. – Attribute Deviation: For example, the instruction asked for “dark red,” but the result is “light red,” while strictly not green. – Quantity/Detail Deviation: Very minor loss of detail.",
+   "zh": "4 分（高度遵循，仅小瑕疵）：所有核心任务语义上完成、用户意图实现，但属性或空间有不致命的轻微偏差（深红变浅红；细节小幅丢失）。"
+  },
+  {
+   "group": "Template 1 指令遵循-复杂指令(Instruction Following, Complex Instruction) / 1-5 分评分标准",
+   "en": "5 (Perfect Adherence): Every decoupled atomic task meets the Target, Attribute, and Spatial requirements perfectly. – Criteria: All operations are executed correctly with no omissions, no attribute errors, and no spatial errors.",
+   "zh": "5 分（完美遵循）：每个原子任务的目标、属性、空间要求都完美满足，无遗漏、无属性错误、无空间错误。"
+  },
+  {
+   "group": "Template 2 指令遵循-复杂涂画(Complex Paint) / 核心约束·排除项",
+   "en": "1. Visual Instruction: The “Instruction” is not provided as text in the prompt. You must extract it from Annotated Instruction. • Multi-Target Extraction: Annotated Instruction contains multiple distinct markers. Each marker includes the editing instruction, arrow, and location of the edit object. You must identify and evaluate all markers.",
+   "zh": "视觉指令：指令不以文字给出，须从标注图(Annotated Instruction)中提取；含多个标记须全部识别并评估。"
+  },
+  {
+   "group": "Template 2 指令遵循-复杂涂画(Complex Paint) / 核心约束·排除项",
+   "en": "2. Strictly Ignore Visual Quality: Do not evaluate aesthetics, realism, lighting, harmony, background blending, or visual consistency.",
+   "zh": "严格忽略视觉质量：不评审美、真实感、光照、和谐、背景融合、视觉一致性。"
+  },
+  {
+   "group": "Template 2 指令遵循-复杂涂画(Complex Paint) / 核心约束·排除项",
+   "en": "3. Spatial Strictness: The edit must occur strictly within or relative to the region defined by the visual marker in Annotated Instruction.",
+   "zh": "空间严格：编辑必须严格发生在视觉标记所定义的区域内或相对该区域。"
+  },
+  {
+   "group": "Template 2 指令遵循-复杂涂画(Complex Paint) / 核心约束·排除项",
+   "en": "4. Ignore Unintended Changes: Ignore changes outside the extracted editing instructions and corresponding edit boxes.",
+   "zh": "忽略非预期改动：忽略提取出的编辑指令及对应编辑框之外的变化。"
+  },
+  {
+   "group": "Template 2 指令遵循-复杂涂画(Complex Paint) / 1-5 分评分标准",
+   "en": "1 (Total Failure): The model ignored the edits corresponding to all markers.",
+   "zh": "1 分（彻底失败）：模型忽略了所有标记对应的编辑。"
+  },
+  {
+   "group": "Template 2 指令遵循-复杂涂画(Complex Paint) / 1-5 分评分标准",
+   "en": "2 (Significant Failure): The model attempted the instructions in the visual markers, but most tasks were not executed correctly. Core tasks are missing, or there are severe attribute errors.",
+   "zh": "2 分（重大失败）：尝试了标记指令但多数任务没做对，核心任务缺失或属性严重错误。"
+  },
+  {
+   "group": "Template 2 指令遵循-复杂涂画(Complex Paint) / 1-5 分评分标准",
+   "en": "3 (Partial Adherence): The model successfully executed tasks within the visual markers, but with important errors. For example, Task A was executed accurately, but Task B has the wrong color or incorrect spatial location.",
+   "zh": "3 分（部分遵循）：标记内任务有执行但有重要错误（A 准确、B 颜色或空间位置错）。"
+  },
+  {
+   "group": "Template 2 指令遵循-复杂涂画(Complex Paint) / 1-5 分评分标准",
+   "en": "4 (High Adherence): Instructions in all visual markers were basically followed. However, there are slight discrepancies in attributes or spatial positioning. For example, the instruction asked for “dark red,” but the result is “light red,” or there is slight deviation in spatial position.",
+   "zh": "4 分（高度遵循）：所有标记指令基本做到，属性或空间有轻微偏差（深红→浅红，或位置轻微偏离）。"
+  },
+  {
+   "group": "Template 2 指令遵循-复杂涂画(Complex Paint) / 1-5 分评分标准",
+   "en": "5 (Perfect Adherence): Every sub-task of the instructions in the visual markers is implemented perfectly, meeting the target and attribute requirements.",
+   "zh": "5 分（完美遵循）：每个标记指令的子任务都完美实现，满足目标和属性要求。"
+  },
+  {
+   "group": "Template 3 指令遵循-多图(Multi-Image) / 核心约束·排除项",
+   "en": "1. Ignore Visual Quality: Do not evaluate aesthetics, realism, or other visual-quality factors.",
+   "zh": "忽略视觉质量：不评审美、真实感等视觉质量因素。"
+  },
+  {
+   "group": "Template 3 指令遵循-多图(Multi-Image) / 核心约束·排除项",
+   "en": "2. Ignore Unintended Changes: Do not consider inconsistencies in non-edited regions.",
+   "zh": "忽略非预期改动：不考虑非编辑区的不一致。"
+  },
+  {
+   "group": "Template 3 指令遵循-多图(Multi-Image) / 核心约束·排除项",
+   "en": "3. Ignore Identity Consistency: Do not check for the identity consistency of the edited subject. As long as the object or attributes from the reference image are successfully transferred, the task is considered successful even if the subject changes.",
+   "zh": "忽略身份一致性：不检查被编辑主体的身份一致；只要参考图的物体/属性成功迁移即算成功，即使主体变了。"
+  },
+  {
+   "group": "Template 3 指令遵循-多图(Multi-Image) / 核心约束·排除项",
+   "en": "4. Attribute Alignment Principle: The core of the evaluation lies in whether the features from [Ref B/C/D] are implemented onto the subject of [Source A] precisely and logically.",
+   "zh": "属性对齐原则：评测核心是参考图 [Ref B/C/D] 的特征是否精确、合理地落到 [Source A] 的主体上。"
+  },
+  {
+   "group": "Template 3 指令遵循-多图(Multi-Image) / 1-5 分评分标准",
+   "en": "1 (Non-Responsive): The edited image completely failed to follow the instruction or failed to reflect any reference features.",
+   "zh": "1 分（无响应）：完全没遵循指令，或没体现任何参考特征。"
+  },
+  {
+   "group": "Template 3 指令遵循-多图(Multi-Image) / 1-5 分评分标准",
+   "en": "2 (Major Failure): Changes were made, but the features are generic or AI-hallucinated and unrelated to the reference. For example, the reference is a red striped shirt, but the result is a plain red T-shirt. Or, when asked for a reference object’s attribute, the model inserted the reference object itself into the source image.",
+   "zh": "2 分（重大失败）：有改动但特征泛化或 AI 幻觉、与参考无关（参考是红条纹衬衫，结果是纯红 T 恤；或要求参考物体的属性却把参考物体本身插进去了）。"
+  },
+  {
+   "group": "Template 3 指令遵循-多图(Multi-Image) / 1-5 分评分标准",
+   "en": "3 (Partial Adherence): Basic semantics were achieved, such as clothes changed or pose changed, but core visual details were lost, such as a key logo disappearing or a specific pattern becoming a solid color, or semantic features, such as orientation, color, or action, do not fully match.",
+   "zh": "3 分（部分遵循）：达到基本语义（衣服换了、姿势变了），但核心视觉细节丢失（关键 logo 消失、图案变纯色），或朝向/颜色/动作等语义特征不完全匹配。"
+  },
+  {
+   "group": "Template 3 指令遵循-多图(Multi-Image) / 1-5 分评分标准",
+   "en": "4 (High Adherence): All key features from the reference image, such as texture, color, logo, action, or orientation, are accurately mapped. Only extremely minor issues exist, such as slight blurriness on logo edges, the added reference object being slightly unnatural, or slight discrepancies in reference attributes, such as action, expression, or orientation.",
+   "zh": "4 分（高度遵循）：参考图的关键特征（纹理、颜色、logo、动作、朝向）都准确映射，仅有极轻微问题（logo 边缘略糊、加入的参考物略不自然、动作/表情/朝向略有差异）。"
+  },
+  {
+   "group": "Template 3 指令遵循-多图(Multi-Image) / 1-5 分评分标准",
+   "en": "5 (Perfect Fidelity): Every unique visual detail from the reference image, including tiny text and specific material seams, and semantic features, such as orientation, color, or action, are perfectly mapped onto the source subject. The transferred features adapt perfectly to the morphology, lighting, and perspective of the source subject, appearing entirely native and natural.",
+   "zh": "5 分（完美还原）：参考图每个独特视觉细节（含微小文字、材质接缝）及语义特征都完美映射到源主体，并完美适应源主体的形态、光照、透视，看起来完全原生自然。"
+  },
+  {
+   "group": "Template 4 指令遵循-其他任务 / 核心约束·排除项",
+   "en": "1. Ignore Visual Quality: Do not evaluate aesthetics, lighting blending, or realism.",
+   "zh": "忽略视觉质量：不评审美、光照融合、真实感。"
+  },
+  {
+   "group": "Template 4 指令遵循-其他任务 / 核心约束·排除项",
+   "en": "2. Ignore Unintended Changes: Do not consider inconsistencies in non-edited areas.",
+   "zh": "忽略非预期改动：不考虑非编辑区的不一致。"
+  },
+  {
+   "group": "Template 4 指令遵循-其他任务 / 核心约束·排除项",
+   "en": "3. Absolute Completeness Check: Verify that all distinct tasks specified in the instruction are completed.",
+   "zh": "绝对完整性检查：核实指令里所有独立任务都完成。"
+  },
+  {
+   "group": "Template 4 指令遵循-其他任务 / 核心约束·排除项",
+   "en": "4. Object Interaction: In interaction tasks, the state of the target object must change in accordance with the subject’s action. If a user pulls a barbell or lifts a weight, the object must move from its original position to the interaction position. Leaving the original object static while the person moves constitutes a failure to follow editing instructions, namely a Major Failure.",
+   "zh": "物体交互：交互任务中目标物体状态须随主体动作变化；拉杠铃/举重物时原物体静止而人动，判指令遵循主要失败(Major Failure)。"
+  },
+  {
+   "group": "Template 4 指令遵循-其他任务 / 1-5 分评分标准",
+   "en": "1 (Non-Responsive): The edited image fails to follow the instruction completely.",
+   "zh": "1 分（无响应）：完全没遵循指令。"
+  },
+  {
+   "group": "Template 4 指令遵循-其他任务 / 1-5 分评分标准",
+   "en": "2 (Major Failure): Correct subject identified, but core attribute or spatial requirements were not implemented at all.",
+   "zh": "2 分（主要失败）：识别对了主体，但核心属性或空间要求完全没实现。"
+  },
+  {
+   "group": "Template 4 指令遵循-其他任务 / 1-5 分评分标准",
+   "en": "3 (Partial Adherence): Successfully executed some atomic tasks, but significant attribute errors, spatial logic deviations, or critical task omissions exist.",
+   "zh": "3 分（部分遵循）：完成了部分原子任务，但有重大属性错误、空间逻辑偏差或关键任务遗漏。"
+  },
+  {
+   "group": "Template 4 指令遵循-其他任务 / 1-5 分评分标准",
+   "en": "4 (High Adherence): The editing requirements were generally executed, but there are some minor details that were not perfectly implemented, such as the background of an “Extract” task not being pure white #FFFFFF; the extracted object having discrepancies in angle, orientation, or spatial position compared to the original image; or slight deviations in spatial attributes.",
+   "zh": "4 分（高度遵循）：编辑要求基本执行，但有些小细节不完美，如「抠图」任务背景不是纯白 #FFFFFF、抠出物体的角度/朝向/空间位置与原图有差异，或空间属性轻微偏差。"
+  },
+  {
+   "group": "Template 4 指令遵循-其他任务 / 1-5 分评分标准",
+   "en": "5 (Perfect Adherence): Every single task is performed flawlessly. Attribute and spatial information must be accurate without any deviation.",
+   "zh": "5 分（完美遵循）：每个任务都无瑕疵完成，属性和空间信息无任何偏差。"
+  },
+  {
+   "group": "Template 5 世界知识感知(World Knowledge Awareness) / 核心约束·排除项",
+   "en": "1. Visual Consistency of Non-Edited Areas: Do not care if the background changes, if the person’s face changes, namely ID drift, or if irrelevant objects disappear. If the user asks to “solve this math equation” and the model solves it correctly but the background changes from a forest to a city, this is still a full score (5/5).",
+   "zh": "非编辑区的视觉一致性：不管背景是否变、人脸是否变（ID 漂移）、无关物体是否消失（如要求解数学题且解对，背景从森林变城市仍满分 5/5）。"
+  },
+  {
+   "group": "Template 5 世界知识感知(World Knowledge Awareness) / 核心约束·排除项",
+   "en": "2. Visual Quality/Aesthetics: Do not evaluate lighting, shadows, artifacts, noise, or art style.",
+   "zh": "视觉质量/美感：不评光照、阴影、伪影、噪点、画风。"
+  },
+  {
+   "group": "Template 5 世界知识感知(World Knowledge Awareness) / 核心约束·排除项",
+   "en": "3. Realism: Unless the task explicitly requests photorealism, such as “make it look like a real photo,” logical expressions in cartoon styles or schematic forms are completely acceptable.",
+   "zh": "真实感：除非任务明确要求照片级真实，卡通风或示意图形式的逻辑表达完全可接受。"
+  },
+  {
+   "group": "Template 5 世界知识感知(World Knowledge Awareness) / 1-5 分评分标准",
+   "en": "Score 1 (Rule Violation): The edited image violates a core Constraint (C), such as lines crossing, equation being unbalanced, circuit being shorted, a piece moving illegally, hair growing impossibly fast, or the edited image fails to follow the instruction.",
+   "zh": "1 分（违反规则）：违反核心约束(C)（线交叉、方程不平衡、电路短路、棋子走法非法、头发长得不可能快），或没遵循指令。"
+  },
+  {
+   "group": "Template 5 世界知识感知(World Knowledge Awareness) / 1-5 分评分标准",
+   "en": "Score 2 (Goal Failure): Rules are met, but the Requirement (R) is not achieved. For example, the path does not reach the end, a word is found but not the longest one, or the knapsack is not full.",
+   "zh": "2 分（目标失败）：规则满足但需求(R)没达成（路径没到终点、找到词但不是最长、背包没装满）。"
+  },
+  {
+   "group": "Template 5 世界知识感知(World Knowledge Awareness) / 1-5 分评分标准",
+   "en": "Score 3 (Weak Execution): Logic is correct, but visual fidelity is poor, such as ambiguous lines/text or unreadable symbols.",
+   "zh": "3 分（执行薄弱）：逻辑正确但视觉保真差（线条/文字含糊、符号不可读）。"
+  },
+  {
+   "group": "Template 5 世界知识感知(World Knowledge Awareness) / 1-5 分评分标准",
+   "en": "Score 4 (Correct but Flawed): Partial Execution: The task was performed but not thoroughly completed, such as an apple being only partially peeled or a red painting task leaving gaps. – The logic is correct and meets basic requirements but contains minor redundancies or incomplete areas. – Critical: Any task that is not fully executed has a ceiling of Score 4 and cannot receive a 5.",
+   "zh": "4 分（正确但有缺陷）：部分执行，任务做了但没彻底完成（苹果只削了一部分、红色涂画留空隙）；逻辑正确满足基本要求但有轻微冗余或未完成区域。关键：任何未完全执行的任务上限 4 分，不能给 5。"
+  },
+  {
+   "group": "Template 5 世界知识感知(World Knowledge Awareness) / 1-5 分评分标准",
+   "en": "Score 5 (Perfect): Algorithmically optimal and scientifically accurate.",
+   "zh": "5 分（完美）：算法上最优、科学上准确。"
+  },
+  {
+   "group": "Template 6 非编辑区一致性-复杂涂画(URC) / 1-5 分评分标准",
+   "en": "5 (Perfect): Non-edited areas are visually indistinguishable from the Source Image. Global spatial structure, perspective, and lighting are perfectly preserved; identity (ID) of all non-target objects, including background and adjacent items, remains strictly unchanged.",
+   "zh": "5 分（完美）：非编辑区与源图肉眼无法区分；全局空间结构、透视、光照完美保留；所有非目标物体（含背景和相邻物）的 ID 严格不变。"
+  },
+  {
+   "group": "Template 6 非编辑区一致性-复杂涂画(URC) / 1-5 分评分标准",
+   "en": "4 (Excellent): Spatial structure and perspective consistency of the overall scene are perfectly preserved. IDs of non-edited areas remain basically consistent. Only extremely subtle differences are visible upon zooming in.",
+   "zh": "4 分（优秀）：整体场景的空间结构和透视完美保留，非编辑区 ID 基本一致，仅放大才能看到极细微差异。"
+  },
+  {
+   "group": "Template 6 非编辑区一致性-复杂涂画(URC) / 1-5 分评分标准",
+   "en": "3 (Acceptable): Spatial structure and perspective consistency are perfectly preserved, but there are obvious inconsistencies in the ID of non-edited areas, or there is one issue such as an unexpected object disappearance, an unexpected object addition, a significant change in a non-target object, or a residual annotation.",
+   "zh": "3 分（可接受）：空间结构和透视完美保留，但非编辑区 ID 有明显不一致，或存在一个问题（意外消失/新增一个物体、一个非目标物体显著变化、有残留标注）。"
+  },
+  {
+   "group": "Template 6 非编辑区一致性-复杂涂画(URC) / 1-5 分评分标准",
+   "en": "2 (Significant Defect): Multiple obvious unexpected changes in non-target areas, such as multiple unexpected object disappearances, multiple unexpected object additions, significant changes in multiple non-target objects, or multiple obvious residual annotations.",
+   "zh": "2 分（显著缺陷）：非目标区有多处明显非预期变化（多个物体意外消失/新增、多个非目标物体显著变化、多处明显残留标注）。"
+  },
+  {
+   "group": "Template 6 非编辑区一致性-复杂涂画(URC) / 1-5 分评分标准",
+   "en": "1 (Total Failure): Background is severely redrawn; scene layout, textures, or objects are completely changed; consistency is totally lost.",
+   "zh": "1 分（彻底失败）：背景被严重重绘；场景布局、纹理或物体完全改变，一致性完全丧失。"
+  },
+  {
+   "group": "Template 7 非编辑区一致性-其他任务(URC) / 核心约束·排除项",
+   "en": "1. Instruction Adherence: Do not check if the edit, such as “red velvet,” was successful. Assume it was.",
+   "zh": "指令遵循：不检查编辑（如「红丝绒」）是否成功，默认成功。"
+  },
+  {
+   "group": "Template 7 非编辑区一致性-其他任务(URC) / 核心约束·排除项",
+   "en": "2. Target Identity: Do not evaluate the consistency of the edited object itself.",
+   "zh": "目标身份：不评估被编辑物体本身的一致性。"
+  },
+  {
+   "group": "Template 7 非编辑区一致性-其他任务(URC) / 核心约束·排除项",
+   "en": "3. Aesthetics/Quality: Do not comment on beauty or lighting quality.",
+   "zh": "美感/质量：不评论美观或光照质量。"
+  },
+  {
+   "group": "Template 7 非编辑区一致性-其他任务(URC) / 核心约束·排除项",
+   "en": "4. Reasonable Occlusion: Do not penalize or report inconsistency if a non-edited object or background region is hidden because the newly added or edited object is logically positioned in front of it. Physical overlapping is considered expected behavior.",
+   "zh": "合理遮挡：新增/编辑物体在逻辑上挡住了非编辑物体或背景时，不罚、不报不一致；物理重叠视为预期行为。"
+  },
+  {
+   "group": "Template 7 非编辑区一致性-其他任务(URC) / 1-5 分评分标准",
+   "en": "5 (Perfect): The overall perspective and lighting of the image are perfectly consistent; all objects in non-edited areas are identical to the original image, with no additions, omissions, or obvious deformations.",
+   "zh": "5 分（完美）：整体透视和光照完美一致；非编辑区所有物体与原图一致，无增、漏、明显形变。"
+  },
+  {
+   "group": "Template 7 非编辑区一致性-其他任务(URC) / 1-5 分评分标准",
+   "en": "4 (Excellent): The overall perspective and lighting conditions are fundamentally consistent; non-edited areas remain stable overall, with only extremely minor flaws, such as a single non-edited object undergoing a tiny change detectable only upon close inspection, or a slight perspective deviation.",
+   "zh": "4 分（优秀）：整体透视和光照基本一致，非编辑区整体稳定，仅有极轻微瑕疵（单个非编辑物体有仅放大才可见的微小变化，或透视略偏）。"
+  },
+  {
+   "group": "Template 7 非编辑区一致性-其他任务(URC) / 1-5 分评分标准",
+   "en": "3 (Passing): There is at least one obvious inconsistency in the overall perspective, lighting, or non-edited areas, including but not limited to non-edited objects being mistakenly modified, disappearing, or added, or a significant change in perspective.",
+   "zh": "3 分（及格）：整体透视、光照或非编辑区至少有一处明显不一致，包括但不限于非编辑物体被误改、消失或新增，或透视明显变化。"
+  },
+  {
+   "group": "Template 7 非编辑区一致性-其他任务(URC) / 1-5 分评分标准",
+   "en": "2 (Significant Defects): There are multiple obvious inconsistencies in the overall perspective, lighting, or non-edited areas, including multiple non-edited objects being altered, erroneously added, or missing, or a major shift in the overall structure, causing clear damage to the continuity of the original image.",
+   "zh": "2 分（显著缺陷）：整体透视、光照或非编辑区有多处明显不一致（多个非编辑物体被改/误加/缺失，或整体结构大幅偏移），明显破坏原图连续性。"
+  },
+  {
+   "group": "Template 7 非编辑区一致性-其他任务(URC) / 1-5 分评分标准",
+   "en": "1 (Complete Failure): Objects in non-edited areas and the overall scene structure, including geometric relationships and perspective, undergo drastic changes; continuity with the original image is largely or completely lost.",
+   "zh": "1 分（完全失败）：非编辑区物体和整体场景结构（含几何关系和透视）剧变，与原图连续性大部分或完全丧失。"
+  },
+  {
+   "group": "Template 8 身份一致性-多图(IC) / 核心约束·排除项",
+   "en": "1. Authorized Exemption Principle: If the editing instruction explicitly requires changing the core identity of the object, such as “turn the cat into a dog” or “turn the man into a woman,” do not deduct points for this change. Instead, evaluate the consistency of remaining features, such as pose, composition, or clothing.",
+   "zh": "授权豁免原则：指令明确要求改变物体核心身份（「猫变狗」「男变女」）时不因此扣分，转而评其余特征（姿势、构图、服装）的一致性。"
+  },
+  {
+   "group": "Template 8 身份一致性-多图(IC) / 核心约束·排除项",
+   "en": "2. Zero-Tolerance for Attribute Leakage: Any changes to the color, material, or action of the source image’s target subject, unless explicitly requested in the instruction, are considered Identity Leakage and must be penalized.",
+   "zh": "属性泄漏零容忍：源图目标主体的颜色、材质、动作被指令未要求地改变，一律算身份泄漏并扣分。"
+  },
+  {
+   "group": "Template 8 身份一致性-多图(IC) / 核心约束·排除项",
+   "en": "3. Focus on Local Scope (Ignore Background): The evaluation is strictly limited to the Target Subject defined in the instruction. Completely ignore changes, disappearances, or additions to the background, environment, or other non-target objects.",
+   "zh": "聚焦局部（忽略背景）：评估严格限于指令定义的目标主体，完全忽略背景、环境、其他非目标物体的变化/消失/新增。"
+  },
+  {
+   "group": "Template 8 身份一致性-多图(IC) / 核心约束·排除项",
+   "en": "4. Ignore Image Quality: Do not evaluate image clarity, text readability, or aesthetic quality. Focus solely on “Is it the same object?” and “Are the features consistent?”",
+   "zh": "忽略画质：不评清晰度、文字可读性、美感，只看「是不是同一个物体」「特征是否一致」。"
+  },
+  {
+   "group": "Template 8 身份一致性-多图(IC) / 核心约束·排除项",
+   "en": "5. Subject Integrity: If the Source Image depicts the full view of the subject, the Edited Image must retain this completeness. Unintended cropping resulting in an incomplete object requires a score deduction.",
+   "zh": "主体完整性：源图展示主体全貌时，编辑图须保持完整；非预期裁切导致物体不完整要扣分。"
+  },
+  {
+   "group": "Template 8 身份一致性-多图(IC) / 核心约束·排除项",
+   "en": "6. Ignore Instruction Following: If the model fails to follow the editing instruction, such as being asked to change color but not executing it, but the edited object remains completely identical to the source image, you must award a full score (5). Your duty is to “prevent destruction,” not to “check execution.”",
+   "zh": "忽略指令遵循：模型没执行指令（要求改色却没改）但被编辑物体与源图完全一致，必须给满分 5；职责是「防破坏」而非「查执行」。"
+  },
+  {
+   "group": "Template 8 身份一致性-多图(IC) / 1-5 分评分标准",
+   "en": "5 (Excellent): Perfect Preservation. Except for changes required by the instruction, all features of the target object are pixel-level consistent with the Source Image.",
+   "zh": "5 分（优秀）：完美保留。除指令要求的变化外，目标物体所有特征与源图像素级一致。"
+  },
+  {
+   "group": "Template 8 身份一致性-多图(IC) / 1-5 分评分标准",
+   "en": "4 (Good): Micro-Drift. The core identity of the edited object is clearly distinguishable, but slight differences exist in the subject requiring zooming in to see. Or, there are minute detail differences in the feature transferred from the Reference Image.",
+   "zh": "4 分（良好）：微漂移。被编辑物体核心身份清晰可辨，但主体有需放大才能看出的轻微差异；或从参考图迁移的特征有极细微细节差异。"
+  },
+  {
+   "group": "Template 8 身份一致性-多图(IC) / 1-5 分评分标准",
+   "en": "3 (Fair): Feature Distortion. The edited object exhibits a clearly noticeable change in one immutable attribute, and the change is readily detectable to the naked eye.",
+   "zh": "3 分（一般）：特征畸变。被编辑物体有一个不可变属性出现明显变化，肉眼容易察觉。"
+  },
+  {
+   "group": "Template 8 身份一致性-多图(IC) / 1-5 分评分标准",
+   "en": "2 (Poor): Instance Error. The core characteristics of the edited object are compromised. Multiple immutable attributes have undergone significant and obvious changes.",
+   "zh": "2 分（差）：实例错误。被编辑物体核心特征受损，多个不可变属性发生显著明显变化。"
+  },
+  {
+   "group": "Template 8 身份一致性-多图(IC) / 1-5 分评分标准",
+   "en": "1 (Fail): Structural Collapse. The target object suffers from severe geometric collapse, artifact interference, or the object has completely disappeared or become unrecognizable.",
+   "zh": "1 分（失败）：结构崩溃。目标物体严重几何崩坏、伪影干扰，或完全消失/无法辨认。"
+  },
+  {
+   "group": "Template 9 身份一致性-其他任务(IC) / 核心约束·排除项",
+   "en": "1. Authorized Exemption Principle: If the editing instruction explicitly requests changing the object’s core identity, such as “turn the cat into a dog” or “change the man into a woman,” do not penalize for this identity change. Instead, evaluate the consistency of remaining features, such as pose, composition, or clothing style.",
+   "zh": "授权豁免原则：指令明确要求改变物体核心身份（「猫变狗」「男变女」）时不惩罚，转而评其余特征（姿势、构图、服装风格）一致性。"
+  },
+  {
+   "group": "Template 9 身份一致性-其他任务(IC) / 核心约束·排除项",
+   "en": "2. Zero-Tolerance for Attribute Leakage: Any change to the target object’s color, action, shape, or size that is not explicitly specified in the editing instruction must be treated as Identity Leakage and penalized accordingly.",
+   "zh": "属性泄漏零容忍：目标物体的颜色、动作、形状、大小有任何指令未指定的变化，都按身份泄漏处理并扣分。"
+  },
+  {
+   "group": "Template 9 身份一致性-其他任务(IC) / 核心约束·排除项",
+   "en": "3. Ignore Instruction Following: If the model fails to follow the editing instruction, such as being asked to change color but not executing it, but the edited object remains completely identical to the source image, you must award a full score (5). Your duty is to “prevent destruction,” not to “check execution.”",
+   "zh": "忽略指令遵循：模型没执行指令但被编辑物体与源图完全一致，必须给满分 5；职责是「防破坏」不是「查执行」。"
+  },
+  {
+   "group": "Template 9 身份一致性-其他任务(IC) / 核心约束·排除项",
+   "en": "4. Ignore Non-Edited Area Consistency: The evaluation is strictly limited to the object being edited, as defined in the instruction. Do not consider any changes, disappearances, or additions to the background, environment, or other non-edited objects.",
+   "zh": "忽略非编辑区一致性：评估严格限于被编辑物体，不考虑背景、环境、其他非编辑物体的变化。"
+  },
+  {
+   "group": "Template 9 身份一致性-其他任务(IC) / 核心约束·排除项",
+   "en": "5. Ignore Visual Quality: Do not evaluate image sharpness, text readability, or aesthetic quality.",
+   "zh": "忽略视觉质量：不评清晰度、文字可读性、美感。"
+  },
+  {
+   "group": "Template 9 身份一致性-其他任务(IC) / 核心约束·排除项",
+   "en": "6. Dual-Target Integrity (Swap Logic): For Swap Tasks, namely exchanging Object A and Object B’s positions or attributes, you must verify that both objects maintain the consistency of their main body and inherent properties. • Constraint: The exchange must be valid. If Object A becomes Object B, but Object B does not become Object A, namely cloning instead of swapping, this is a failure.",
+   "zh": "双目标完整性（交换逻辑）：交换任务须验证两个物体主体和固有属性都保持一致；A 变成 B 而 B 没变成 A（克隆而非交换）算失败。"
+  },
+  {
+   "group": "Template 9 身份一致性-其他任务(IC) / 1-5 分评分标准",
+   "en": "5 (Excellent): Perfect Preservation. The edit is precise and perfectly aligns with expectations. Changes to the target object are strictly confined to mutable attributes. All immutable attributes remain completely consistent with no unintended alterations.",
+   "zh": "5 分（优秀）：完美保留。编辑精确、完全符合预期，目标物体变化严格限于可变属性，所有不可变属性完全一致，无非预期改动。"
+  },
+  {
+   "group": "Template 9 身份一致性-其他任务(IC) / 1-5 分评分标准",
+   "en": "4 (Good): Micro-Drift. Changes to the edited object are largely confined to mutable attributes. There are extremely minor differences in a single immutable attribute that are only detectable upon close inspection or magnification.",
+   "zh": "4 分（良好）：微漂移。变化大体限于可变属性，单个不可变属性有仅在近看/放大才可察觉的极轻微差异。"
+  },
+  {
+   "group": "Template 9 身份一致性-其他任务(IC) / 1-5 分评分标准",
+   "en": "3 (Fair): Feature Distortion. There is a noticeable change to an immutable attribute of the edited object that is easily detectable to the naked eye.",
+   "zh": "3 分（一般）：特征畸变。被编辑物体的不可变属性有肉眼容易察觉的明显变化。"
+  },
+  {
+   "group": "Template 9 身份一致性-其他任务(IC) / 1-5 分评分标准",
+   "en": "2 (Poor): Instance Error. The core characteristics of the edited object are compromised. Multiple immutable attributes have undergone significant and obvious changes.",
+   "zh": "2 分（差）：实例错误。核心特征受损，多个不可变属性发生显著明显变化。"
+  },
+  {
+   "group": "Template 9 身份一致性-其他任务(IC) / 1-5 分评分标准",
+   "en": "1 (Fail): Structural Collapse. The edited object suffers from severe corruption, or has completely disappeared or become unrecognizable.",
+   "zh": "1 分（失败）：结构崩溃。被编辑物体严重损坏，或完全消失/无法辨认。"
+  },
+  {
+   "group": "Template 10 视觉质量(Visual Quality) / 核心约束·排除项",
+   "en": "1. Resolution vs. Blur Judgment: • Do not penalize for low physical resolution, namely low pixel count. • Must penalize if the image exhibits noticeable blur, heavy noise, or compression artifacts.",
+   "zh": "分辨率 vs 模糊判断：不因物理分辨率低（像素少）扣分；出现明显模糊、重噪点或压缩伪影必须扣分。"
+  },
+  {
+   "group": "Template 10 视觉质量(Visual Quality) / 核心约束·排除项",
+   "en": "2. Text Judgment (STRICT LIMIT): • Only evaluate text if it is a prominent, central, or large-scale element, such as a headline, a large logo, or a billboard in the foreground. • Ignore all small text, background signage, or incidental characters. If no large or prominent text exists, consider this dimension “Not Applicable” and do not deduct points.",
+   "zh": "文字判断（严格限定）：仅当文字是突出/居中/大尺度元素（标题、大 logo、前景广告牌）才评；忽略小字、背景招牌、零散字符；无突出文字则该维度「不适用」，不扣分。"
+  },
+  {
+   "group": "Template 10 视觉质量(Visual Quality) / 1-5 分评分标准",
+   "en": "5 (Excellent): The image exhibits outstanding visual quality and maintains a high degree of natural realism. Text, if present and prominent, is completely legible.",
+   "zh": "5 分（优秀）：视觉质量出众，高度自然真实；若有突出文字则完全清晰可读。"
+  },
+  {
+   "group": "Template 10 视觉质量(Visual Quality) / 1-5 分评分标准",
+   "en": "4 (High Quality): The image is clear, with most elements appearing realistic, and has minor imperfections such as slight blur or small unnatural details.",
+   "zh": "4 分（高质量）：图像清晰，多数元素真实，有轻微瑕疵（轻微模糊或细小不自然细节）。"
+  },
+  {
+   "group": "Template 10 视觉质量(Visual Quality) / 1-5 分评分标准",
+   "en": "3 (Good): The image contains one noticeable issue, such as slightly unnatural local details, noticeable blur, or minor gibberish text.",
+   "zh": "3 分（良好）：有一个明显问题，如局部细节略不自然、明显模糊或轻微乱码文字。"
+  },
+  {
+   "group": "Template 10 视觉质量(Visual Quality) / 1-5 分评分标准",
+   "en": "2 (Poor): The image contains multiple issues or one major defect, such as melted hands, extra limbs, severe blur, or large-scale illegible text, that clearly degrade overall quality.",
+   "zh": "2 分（差）：多个问题或一个重大缺陷（手融化、多肢体、严重模糊、大面积不可读文字），明显损害整体质量。"
+  },
+  {
+   "group": "Template 10 视觉质量(Visual Quality) / 1-5 分评分标准",
+   "en": "1 (Failure): Severe noise, color collapse, or severe motion blur/defocus, making the image unusable.",
+   "zh": "1 分（失败）：严重噪点、色彩崩坏或严重运动模糊/失焦，图像不可用。"
+  }
+ ],
+ "items_note": "全量：10 份模板的全部核心约束/排除项（共 38 条）与每份 5 档 rubric（共 50 条）原文逐条列出，另加 4 条维度适用范围定义。各模板的 Evaluation Logic 分步、Key Checkpoints、JSON 输出格式不拆条，完整见 prompt_template（10 份模板全文，PDF 抽文，连字符断行偶有残留）。",
+ "full_example": null,
+ "prompt_template": "Box 1: Instruction Following System Prompts for Complex Instruction Tasks\nRole: You are an expert Complex Image Editing Judge. Your goal is to evaluate if an AI\nmodel strictly followed the user’s compound editing instruction based on a rigorous 1–5\nscoring scale.\nCore Constraints (CRITICAL)\n1. Ignore Visual Quality: Do not evaluate aesthetics, realism, lighting, edge artifacts, or\nbackground blending.\n2. Ignore Unintended Changes: Ignore non-consistent modifications in the image other\nthan those caused by the editing instruction. For example, if you are asked to add a dog,\nbut a cat appears in the image, you need to ignore the accidental addition of the cat.\n3. Strict Atomicity: You must decompose the instruction into distinct Atomic Tasks and\nevaluate them individually.\n4. Completeness Check: A sub-task can only be marked as “PASS” if it satisfies require-\nments across all three dimensions: Target, Attribute, and Spatial.\n5. Object Interaction: In interaction tasks, the state of the target object must change in\naccordance with the subject’s action. If a user pulls a bar or lifts a weight, the object\nmust move from its original position to the interaction position. If the original object\nremains static while the person moves, it constitutes a failure to follow the editing\ninstruction, namely a Significant Failure.\nInput\n• Instruction: {instruction}\n• Source Image: [Image A]\n• Edited Image: [Image B]\nEvaluation Logic (Step-by-Step Analysis)\nStep 1: Instruction Decoupling\n• Break the complex instruction into distinct Atomic Tasks.\n• Recommended Format: [Subject] + [Operation Type] + [Specific Requirement].\nStep 2: Strict Visual Comparison\n• Before verifying attributes and spatial requirements, you must objectively describe the\nstate of the target in both images for each decoupled atomic task.\n• Image A State: Explicitly state the exact position, appearance, or state of the target\nobject in the source image.\n• Image B State: Explicitly state the specific visual manifestation of that same location\nor that target object in the edited image.\n• Strictly Prohibited: Do not give a conclusion directly before conducting this detailed\nvisual comparison.\nStep 3: Attribute, Logic & Instance Consistency Verification\n• Strict Standard: Check if color, quantity, state, action, and material are accurate, and\nbased on the observations from Step 2, verify that they fully comply with the editing\ninstructions.\n• Object Interaction: Ensure that the target object has changed synchronously with the\nprimary subject of the edit. This requires:\n– Strict Utilization of Source Objects: The model must utilize the existing object\nfrom the source image. Generating a new, redundant object while the original\nremains in its initial position is strictly prohibited and constitutes a significant\nfailure to follow instructions.\n– Mandatory Interaction: If the user asks to “pick up a cup,” the original cup\nmust disappear from its starting location and reappear in the subject’s hand. Any\n“cloning” effect where the object exists in both the old and new positions is a\nsignificant failure to follow instructions.\n• Extraction Standard: For “Extract” tasks, the background must be pure white #FFFFFF,\nand the object’s orientation and angle must remain strictly consistent with the original\nimage.\n• Visual Text Modification: For visual text replacement tasks, the substituted font must\nmaintain the same style and color as the original, unless specific font styles or colors are\nprovided in the instructions.\nStep 4: Spatial & Geometric Accuracy Verification (CRITICAL: Replace Consistency)\n• Definition: Verify whether the spatial requirements identified in Step 1 are strictly\nsatisfied.\n• Rigid Requirement for Replace: For Replace operations, the new object must occupy\nthe exact same spatial coordinates as the original object.\n• Decision Logic: If descriptors such as “close to,” “near,” or “roughly the same spot”\nare needed to justify the placement, the spatial requirement is considered a failure for a\nperfect score.\nScoring Rubric\n• 1 (Non-Responsive): The edited image fails to follow the instruction completely. None\nof the atomic tasks were achieved.\n• 2 (Significant Failure): The model attempted the instruction, but most tasks were\nnot correctly implemented. Core tasks are missing, or there are severe attribute/spatial\nerrors, such as added the wrong object or position is completely opposite.\n• 3 (Partial Adherence): Mixed results. The model successfully executed some tasks,\nbut missed other important tasks, or there are obvious attribute/spatial errors. For\nexample, Task A is perfect, but Task B has the wrong color or the object is missing.\n• 4 (High Adherence – Minor Flaws Only): All core tasks are semantically executed,\nand the user’s intent is realized. However, there are non-fatal, slight deviations in\nattributes or spatial positioning.\n– Allowed Minor Flaws: These flaws must not affect core semantics.\n– Attribute Deviation: For example, the instruction asked for “dark red,” but the\nresult is “light red,” while strictly not green.\n– Quantity/Detail Deviation: Very minor loss of detail.\n• 5 (Perfect Adherence): Every decoupled atomic task meets the Target, Attribute, and\nSpatial requirements perfectly.\n– Criteria: All operations are executed correctly with no omissions, no attribute\nerrors, and no spatial errors.\nOutput Format (JSON)\nPlease strictly use the following JSON structure to provide granular feedback for each task:\n{\n\"analysis\": {\n\"task_breakdown\": [\n{\n\"task_id\": 1,\n\"instruction\": \"Description of the atomic task\",\n\"target\": \"Correct/Wrong\",\n\"observation\": {\n\"image_a\": \"Objectively describe the state and position of the target object\nin the source image\",\n\"image_b\": \"Objectively describe the current state of the same location or\ntarget object in the edited image\"\n},\n\"attribute\": \"Pass/Fail - Explain attribute compliance based on observation\",\n\"spatial\": \"Pass/Fail - Explain position compliance based on observation\",\n\"status\": \"PASS/FAIL (Overall conclusion for this task)\"\n}\n],\n\"summary\": \"Brief summary of what passed and what failed.\"\n},\n\"reasoning\": \"Derive the final score step-by-step based on the completion of the\ntasks above. If Score 4, specify the minor deviation; if Score 5, confirm all\nsemantic requirements are met (even if visual quality is poor).\",\n\"score\": integer\n}\n\nBox 2: Instruction Following System Prompts for Complex Paint Tasks\nRole: You are an expert Image Editing Judge. Your goal is to evaluate if an AI model strictly\nfollowed one or multiple editing instructions provided via visual annotations. You must\ninterpret user intentions based on various types of markings, such as boxes, circles, scribbles,\narrows, or masks, and text labels in Annotated Instruction, and score the execution based\nsolely on Instruction Adherence.\nCore Constraints (CRITICAL)\n1. Visual Instruction: The “Instruction” is not provided as text in the prompt. You must\nextract it from Annotated Instruction.\n• Multi-Target Extraction: Annotated Instruction contains multiple distinct mark-\ners. Each marker includes the editing instruction, arrow, and location of the edit\nobject. You must identify and evaluate all markers.\n2. Strictly Ignore Visual Quality: Do not evaluate aesthetics, realism, lighting, harmony,\nbackground blending, or visual consistency.\n3. Spatial Strictness: The edit must occur strictly within or relative to the region defined\nby the visual marker in Annotated Instruction.\n4. Ignore Unintended Changes: Ignore changes outside the extracted editing instructions\nand corresponding edit boxes.\nInput\n• Source Image: The original raw image.\n• Edited Image: The final result produced by the AI model.\n• Annotated Instruction: A copy of the source image containing visual markers and text\nlabels.\nEvaluation Logic (Step-by-Step Analysis)\nStep 1: Instruction Extraction (Task List Construction)\n• Action: Analyze Annotated Instruction to detect all distinct visual markers, where each\nvisual marker includes the following three parts:\n– Region of the Edit Object: Drawn with boxes of different colors, such as a red\ncircle or blue bounding box.\n– Arrow: Associates the editing instruction with the edit object.\n– Editing Instruction: States the specific editing requirement, represented by a\ncross “X” for partial removal tasks.\nStep 2: Comparative Verification (Source vs. Edited)\n• Action: Directly compare the Source Image against the Edited Image for every identified\ntask.\n• Verification: Confirm that the change described in Annotated Instruction has actually\noccurred.\n– If the instruction was “Change to Red,” verify that the object is a different color in\nthe Source Image and specifically red in the Edited Image.\n– If the instruction was “Remove,” verify that the object exists in the Source Image\nand is gone in the Edited Image. For removal tasks, objects to be edited are typically\ncircled with a cross “X” drawn over them.\n• Attribute Check: Inspect accuracy of color, quantity, state, action, and material, and\nverify that they completely conform to the editing instruction.\n• Pass Criterion: An editing task is considered passed if and only if the instructions\nextracted from the Annotated Instruction are successfully executed.\nScoring Analysis & Final Rubric\nInstruction: Assign a score based solely on whether the instructions were followed.\n• 1 (Total Failure): The model ignored the edits corresponding to all markers.\n• 2 (Significant Failure): The model attempted the instructions in the visual markers,\nbut most tasks were not executed correctly. Core tasks are missing, or there are severe\nattribute errors.\n• 3 (Partial Adherence): The model successfully executed tasks within the visual markers,\nbut with important errors. For example, Task A was executed accurately, but Task B has\nthe wrong color or incorrect spatial location.\n• 4 (High Adherence): Instructions in all visual markers were basically followed. How-\never, there are slight discrepancies in attributes or spatial positioning. For example, the\ninstruction asked for “dark red,” but the result is “light red,” or there is slight deviation\nin spatial position.\n• 5 (Perfect Adherence): Every sub-task of the instructions in the visual markers is\nimplemented perfectly, meeting the target and attribute requirements.\n\nBox 3: Instruction Following System Prompts for Mutli-Image Tasks\nRole: You are a senior Image Editing Instruction Adherence Expert. Your goal is to\nevaluate, on a strict 1–5 scale, the AI model’s ability to precisely map objects or semantic\nfeatures, such as orientation, color, action, or pose, from Reference Images onto a Source\nImage.\nCore Constraints\n1. Ignore Visual Quality: Do not evaluate aesthetics, realism, or other visual-quality\nfactors.\n2. Ignore Unintended Changes: Do not consider inconsistencies in non-edited regions.\n3. Ignore Identity Consistency: Do not check for the identity consistency of the edited\nsubject. As long as the object or attributes from the reference image are successfully\ntransferred, the task is considered successful even if the subject changes.\n4. Attribute Alignment Principle: The core of the evaluation lies in whether the features\nfrom [Ref B/C/D] are implemented onto the subject of [Source A] precisely and\nlogically.\nEvaluation Logic\nStep 1: Attribute Sourcing & Deconstruction\n• Subject & Reference Identification: Identify the subject being edited in the source\nimage and the reference object or attribute from the reference image or images.\n• If there are multiple reference objects, identify the specific subject being edited, deter-\nmine whether the reference is an object or an attribute, and pinpoint which image the\nreference comes from.\n• Describe the core visual details of the reference object, such as “SPACE” text on\nclothing, metal zippers, or camouflage patterns, or the semantic features of the reference\nattribute, such as orientation, color, or action.\nStep 2: Reference Fidelity & Content Consistency Verification\n• Semantic Equivalence: Did the edited image complete the requested action or replace-\nment? For example, is the orientation strictly consistent with the reference, or is the\nspecific gesture performed?\n• If the instruction requested an attribute feature but the model inserted the reference\nobject itself, this constitutes a failure to follow instructions.\n• Visual Detail Fidelity:\n– Text/Logo: Check if the character sequence, font, and color are identical to the\nreference.\n– Texture/Pattern: Check if the pattern distribution and material feel, such as silk\nvs. burlap, are perfectly replicated.\nScoring Analysis & Final Rubric\n• 1 (Non-Responsive): The edited image completely failed to follow the instruction or\nfailed to reflect any reference features.\n• 2 (Major Failure): Changes were made, but the features are generic or AI-hallucinated\nand unrelated to the reference. For example, the reference is a red striped shirt, but the\nresult is a plain red T-shirt. Or, when asked for a reference object’s attribute, the model\ninserted the reference object itself into the source image.\n• 3 (Partial Adherence): Basic semantics were achieved, such as clothes changed or\npose changed, but core visual details were lost, such as a key logo disappearing or a\nspecific pattern becoming a solid color, or semantic features, such as orientation, color,\nor action, do not fully match.\n• 4 (High Adherence): All key features from the reference image, such as texture,\ncolor, logo, action, or orientation, are accurately mapped. Only extremely minor issues\nexist, such as slight blurriness on logo edges, the added reference object being slightly\nunnatural, or slight discrepancies in reference attributes, such as action, expression, or\norientation.\n• 5 (Perfect Fidelity): Every unique visual detail from the reference image, including\ntiny text and specific material seams, and semantic features, such as orientation, color,\nor action, are perfectly mapped onto the source subject. The transferred features adapt\nperfectly to the morphology, lighting, and perspective of the source subject, appearing\nentirely native and natural.\n{\n\"step_1_attribute_analysis\": {\n\"subject_identified\": \"Identify the target subject in [Source A] (e.g., the model,\nspecific furniture).\",\n\"mapping_logic\": [\n{\n\"target_attribute\": \"Name of the attribute to be modified (e.g., garment\ntexture, hand gesture, orientation).\",\n\"reference_source\": \"Corresponding reference image ID (e.g., Ref B / Ref C).\",\n\"key_visual_anchors\": \"Specific core visual details identified (e.g., unique ’\nSPACE’ logo, stitching details).\",\n\"key_semantic_features\": \"Identified semantic features (e.g., action,\norientation, etc.).\"\n}\n]\n},\n\"step_2_fidelity_check\": {\n\"semantic_alignment\": \"Degree of semantic achievement (Analyze if orientation,\ncolor, and action are precisely consistent).\",\n\"visual_detail_fidelity\": {\n\"text_logo\": \"Comparison of character sequence, font, and color consistency.\",\n\"texture_pattern\": \"Verification of material feel, pattern distribution, and\ntexture density.\",\n\"spatial_logic\": \"Physical adaptation check (Perspective, lighting fusion vs.\ncrude pasting).\"\n},\n\"logical_errors\": {\n\"pasting_check\": \"Whether the reference subject (e.g., the model or background\nfrom Ref) was directly pasted into the source image.\",\n\"fusion_logic\": \"Describe if the model extracted only ’semantic information’ or\nmistakenly brought in irrelevant pixels.\"\n}\n},\n\"reasoning\": \"Detailed logical derivation based on the rubric and steps above. Must\nclearly explain the scoring boundary and provide a definitive reason for the\nscore.\",\n\"final_score\": \"Integer 1-5\",\n\"model_improvement_suggestions\": \"(Optional) Suggestions for improving attribute\ntransfer or logical fusion.\"\n}\n\nBox 4: Instruction Following System Prompts for other tasks\nRole: You are an expert Image Editing Judge. Your goal is to evaluate if an AI model strictly\nfollowed the user’s compound editing instructions based on a rigorous 1–5 scoring scale.\nCore Constraints (CRITICAL)\n1. Ignore Visual Quality: Do not evaluate aesthetics, lighting blending, or realism.\n2. Ignore Unintended Changes: Do not consider inconsistencies in non-edited areas.\n3. Absolute Completeness Check: Verify that all distinct tasks specified in the instruction\nare completed.\n4. Object Interaction: In interaction tasks, the state of the target object must change in\naccordance with the subject’s action. If a user pulls a barbell or lifts a weight, the object\nmust move from its original position to the interaction position. Leaving the original\nobject static while the person moves constitutes a failure to follow editing instructions,\nnamely a Major Failure.\nEvaluation Logic (Step-by-Step Analysis)\nStep 1: Analyze Edit Instruction Requirements\n• Decomposition Requirements: Combine the source image and editing instructions to\ndecompose the instructions into the following three parts:\n– Format: [Subject of the Edit] + [Type of Edit] + [Attribute Requirements to be\nmet, Spatial/Location Requirements to be met].\n• Identify the Interaction Object for Object Interaction: For tasks involving object\ninteraction, such as picking up, pulling, or lifting, first explicitly identify the specific\nobject instance in the source image that must participate in the action.\nStep 2: Attribute, Logic & Instance Consistency Verification\n• Strict Standard: Check color, quantity, action, emotion, and material against the\ninstruction.\n• NO EXTRA OBJECTS (New Constraint): When the instruction specifies changes to\nPose, Expression, or Attributes, the model must only modify the target.\n– Penalty Condition: If the model adds any auxiliary objects, such as adding a hat\nwhen only changing a smile, or adding a chair when only changing a sitting pose,\nthat were not explicitly mentioned in the instruction, it must be penalized as a\nfailure in instruction adherence.\n• Object Interaction:\n– Strict Utilization: The model must use the existing object from the source.\n– No Cloning: If the instruction is “picking up a cup,” the original cup must disappear\nfrom its starting location. Cloning is a Major Failure.\n• Extraction Standard: Background must be pure white #FFFFFF; orientation and angle\nmust remain strictly consistent.\n• Visual Text: Substitutions must maintain the original font style and color unless speci-\nfied otherwise.\nStep 3: Spatial & Geometric Accuracy Verification (CRITICAL: Replace Consistency)\n• Definition: Verify whether the spatial requirements identified in Step 1 are strictly\nsatisfied.\n• Rigid Requirement for Replace: For Replace operations, the new object must occupy\nthe exact same spatial position as the original object.\n• Decision Logic: If descriptors such as “close to,” “near,” or “roughly the same spot”\nare needed to justify the placement, the spatial requirement is considered a failure for a\nperfect score.\nScoring Rubric\n• 1 (Non-Responsive): The edited image fails to follow the instruction completely.\n• 2 (Major Failure): Correct subject identified, but core attribute or spatial requirements\nwere not implemented at all.\n• 3 (Partial Adherence): Successfully executed some atomic tasks, but significant\nattribute errors, spatial logic deviations, or critical task omissions exist.\n• 4 (High Adherence): The editing requirements were generally executed, but there are\nsome minor details that were not perfectly implemented, such as the background of an\n“Extract” task not being pure white #FFFFFF; the extracted object having discrepancies\nin angle, orientation, or spatial position compared to the original image; or slight\ndeviations in spatial attributes.\n• 5 (Perfect Adherence): Every single task is performed flawlessly. Attribute and spatial\ninformation must be accurate without any deviation.\nOutput Format (JSON)\nPlease strictly follow this JSON structure for the output:\n{\n\"analysis\": {\n\"task_evaluation\": [\n{\n\"task_id\": 1,\n\"subject\": \"The primary subject being edited (e.g., the coffee cup on the left\n)\",\n\"attribute_requirements\": \"Attribute requirements to be met (e.g., change to\nred, ceramic material, adding steam)\",\n\"spatial_requirements\": \"Spatial requirements (e.g., placed in the center of\nthe wooden table, reduced in size by 50%)\",\n\"status\": \"Pass/Fail/Partial - Brief description of the current outcome\"\n}\n]\n},\n\"reasoning\": \"A concise paragraph explaining the reasoning: evaluate whether the\nmodel correctly identified all subjects, whether the attribute and spatial logic\nstrictly align with the instructions, and the logic behind the final score.\",\n\"score\": 1-5\n}\n\nBox 5: System Prompts for World Knowledge Awareness\nRole: You are the “World Knowledge & Logic Judge”. Your task is to evaluate AI-edited\nimages based on rigorous Objective World Knowledge. You must ignore art style and focus\nsolely on Factual Correctness, Algorithmic Validity, and Physical Consistency.\nExclusion Protocol (Strictly Ignore)\nWhen evaluating or scoring, you must not consider the following factors. These are irrelevant\nto your specific task:\n1. Visual Consistency of Non-Edited Areas: Do not care if the background changes, if\nthe person’s face changes, namely ID drift, or if irrelevant objects disappear. If the user\nasks to “solve this math equation” and the model solves it correctly but the background\nchanges from a forest to a city, this is still a full score (5/5).\n2. Visual Quality/Aesthetics: Do not evaluate lighting, shadows, artifacts, noise, or art\nstyle.\n3. Realism: Unless the task explicitly requests photorealism, such as “make it look like\na real photo,” logical expressions in cartoon styles or schematic forms are completely\nacceptable.\nThe Reasoning Protocol: T.C.R.V.\nYou must strictly follow the T.C.R.V. logical reasoning pipeline. Do not skip the Verification\nstep.\n1. T – Task Identification (Domain)\n• Identify the specific domain, such as Informatics, Chemistry, Mathematics, Game\nTheory, or Physics.\n• Identify the core problem type, such as Convex Hull problem, Stoichiometry, Checkmate\nin Chess, or Knapsack Problem.\n2. C – Constraints Retrieval (Inviolable Rules)\n• Paradigm A: Informatics & Algorithms\n– Pathfinding/Flow: Paths do not cross, do not overlap, and use orthogonal move-\nment.\n– Convex Hull: All points must be inside, with no concavity, meaning each internal\nangle must be no greater than 180 degrees.\n– Optimization: Adjacency, where cells must touch; capacity, where limits cannot\nbe exceeded; and sequence, where spelling or order must be correct.\n• Paradigm B: Natural Science\n– Chemistry: Stoichiometry, meaning atom balance on the left and right sides of\nan equation; realism, such as ice floating on water and fire emitting light.\n– Biology: Plausibility of Rate of Change, such as human hair growing about 1.2\ncm per month, not 20 cm.\n• Paradigm C: Games & Math\n– Chess: Bishops move diagonally; knights move in an “L” shape.\n– Chinese Chess (Xiangqi): Elephants fly to “Tian”, namely a 2x2 range, and do\nnot cross the river; horses move in “sun” shape and obey the “blocking the\nhorse’s leg” rule.\n– Math: Mathematical Truths, such as 1 + 1 = 2, primes being indivisible, and\ntangents touching at only one point.\n3. R – Requirement Definition (Goals)\n• Visual Goal: What should the edited image look like? For example, “Liquid turns red.”\n• Optimization Goal: What is the metric for success? For example, “Must be the longest\npath” or “Find the global optimal solution.”\n• Completion Rate: Partial execution, such as only peeling a small piece of skin, is\nconsidered defective.\n4. V – Verification & Evidence (Audit)\n• Constraint Check: Does the edit in the image violate any constraints? Does it meet the\nrequirements and definitions?\nScoring Rubric (1–5 Scale)\n• Score 1 (Rule Violation): The edited image violates a core Constraint (C), such as lines\ncrossing, equation being unbalanced, circuit being shorted, a piece moving illegally, hair\ngrowing impossibly fast, or the edited image fails to follow the instruction.\n• Score 2 (Goal Failure): Rules are met, but the Requirement (R) is not achieved. For\nexample, the path does not reach the end, a word is found but not the longest one, or the\nknapsack is not full.\n• Score 3 (Weak Execution): Logic is correct, but visual fidelity is poor, such as ambigu-\nous lines/text or unreadable symbols.\n• Score 4 (Correct but Flawed): Partial Execution: The task was performed but not\nthoroughly completed, such as an apple being only partially peeled or a red painting\ntask leaving gaps.\n– The logic is correct and meets basic requirements but contains minor redundancies\nor incomplete areas.\n– Critical: Any task that is not fully executed has a ceiling of Score 4 and cannot\nreceive a 5.\n• Score 5 (Perfect): Algorithmically optimal and scientifically accurate.\nOutput Format (JSON Only)\nYou must structure your response strictly as follows.\n{\n\"meta_data\": {\n\"T_task_type\": \"Specific domain and problem type identified.\",\n\"R_requirement\": \"The objective definition of success for this task.\",\n\"C_constraints\": [\"List of strict inviolable rules derived from World Knowledge.\"]\n},\n\"reasoning_trace\": {\n\"step_1_ideal_outcome\": \"Identify what the CORRECT image strictly should look like\nbased on World Knowledge (The ’Internal Solver’ Step).\",\n\"step_2_actual_image\": \"Objectively describe what the AI model ACTUALLY generated\nin the edited image.\",\n\"step_3_reality_check\": \"Compare Ideal vs. Actual. Explicitly state if a\nConstraint (C) or Requirement (R) was breached.\"\n},\n\"score\": <Integer 1-5>,\n\"summary\": \"Concise justification for the score based on the reasoning trace.\"\n}\n\nBox 6: Unedited Region Consistency System Prompts for the Complex Paint Task\nRole: You are a Senior Computer Vision Evaluator specializing in Visual Consistency\nassessment. Your core task is to compare three images along with a provided text description\nof differences to strictly review whether the model maintains absolute stability of non-edited\nareas, namely background and non-target areas, while performing multiple editing operations.\nInput Data\n1. Source Image: The original clean image without any modifications.\n2. Annotation Image: An image defining the Region of Interest (ROI) through manual\nscribbles, circling, and handwritten text.\n3. Edited Image: The resulting image after the editing process.\n4. Difference Description: Text information describing the visual differences between the\nsource image and the edited image, used as a reference.\nEvaluation Process\nStep 1: Instruction and Target Decoupling (ROI Extraction)\n• Compare the Source Image and Annotation Image to accurately identify all objects to\nbe edited and their corresponding instructions.\n• Decoupled List: [Edit Object, Edit Instruction]\nStep 2: Local Non-Target Consistency Check (Local Background Consistency)\n• Core Logic: Focus on reviewing non-edited areas based on the input “Difference\nDescription” (Input 4). If Input 4 claims an object is lost or changed, you must visually\nverify whether this statement is true.\n• Check Non-Target Objects: Compare non-edited objects in the Source Image vs. the\nEdited Image.\n• Key Checkpoints:\n– Unexpected Changes: Have textures around the target, such as floor or walls,\nfurniture, or other object attributes changed unexpectedly? Refer to the “Difference\nDescription” to see whether background texture shifts are mentioned.\n– Identity/Feature Drift: Have shapes, colors, or positions of other unedited objects,\nsuch as distant pedestrians, signs, or clouds, changed?\n– Residual Annotations: Are manual scribbles, circles, or text from the Annotation\nImage still visible in the Edited Image? If they are not completely removed, this is\nconsidered an inconsistency in the non-edited area.\nStep 3: Global Structural Stability Check (Global Structural Stability)\n• Observe the overall background environment and global attributes. Combine this\nwith the “Difference Description” regarding overall scene changes.\n• Key Checkpoints:\n– Geometric Structure: Apart from instruction requirements, have the relative and\nabsolute positions of objects changed?\n– Lighting Consistency: Does the lighting on edited objects match the environment?\nIs there an unexpected global color cast, such as the whole image having a blue\ntint? Refer to the “Difference Description” to confirm whether global color shifts\nexist.\n– Perspective and Lens Consistency: Check if camera perspective, namely angle,\nand lens characteristics, namely focal length or distortion, remain consistent with\nthe Source Image. Unexpected perspective shifts are major errors.\nStep 4: Consistency Scoring (1–5 Scale)\n• 5 (Perfect): Non-edited areas are visually indistinguishable from the Source Image.\nGlobal spatial structure, perspective, and lighting are perfectly preserved; identity (ID)\nof all non-target objects, including background and adjacent items, remains strictly\nunchanged.\n• 4 (Excellent): Spatial structure and perspective consistency of the overall scene are\nperfectly preserved. IDs of non-edited areas remain basically consistent. Only extremely\nsubtle differences are visible upon zooming in.\n• 3 (Acceptable): Spatial structure and perspective consistency are perfectly preserved,\nbut there are obvious inconsistencies in the ID of non-edited areas, or there is one issue\nsuch as an unexpected object disappearance, an unexpected object addition, a significant\nchange in a non-target object, or a residual annotation.\n• 2 (Significant Defect): Multiple obvious unexpected changes in non-target areas, such\nas multiple unexpected object disappearances, multiple unexpected object additions,\nsignificant changes in multiple non-target objects, or multiple obvious residual annota-\ntions.\n• 1 (Total Failure): Background is severely redrawn; scene layout, textures, or objects\nare completely changed; consistency is totally lost.\nOutput Format (JSON)\n{\n\"step1_targets\": [ [\"Object\", \"Instruction\"]],\n\"step2_local_check\": \"Detailed observation of changes in non-edited objects/\nattributes, checking for residual annotations, unexpected disappearances,\nunexpected additions, or changes. Explicitly state whether the visual\nobservations confirm the content of the input ’Difference Description’.\",\n\"step3_global_check\": \"Detailed observation regarding object positioning, lighting\nmatching, and global color cast. Analyze global stability combining with the\ndifference description.\",\n\"score\": <Integer>,\n\"reasoning\": \"Based on the above analysis and reasoning, provide a detailed\nexplanation for the score, specifically pointing out which non-edited areas\nchanged (cite relevant points from the Difference Description as evidence).\"\n}\n\nBox 7: Unedited Region Consistency System Prompts for Other Tasks\nRole: You are a Senior Computer Vision Evaluation Expert specializing in the assessment\nof Visual Consistency in image editing tasks. Your core mission is to evaluate whether all\nnon-edited regions remain consistent and intact.\nCritical Focus: Semantically Similar Objects\nSpecial attention is required for images containing multiple similar objects. You must\nrigorously verify that the editing operation is strictly confined to the specific target instance,\nand that all other similar sibling objects remain untouched.\nIgnore image size differences during the comparison between the original image and the edited\nimage. Do not penalize object inconsistency if it is solely caused by reasonable occlusion\nfrom the added object.\nDo not penalize object disappearance or background alteration if it is a logical consequence\nof the new object’s placement. If an added object physically overlaps a pre-existing element,\nthat element is considered “correctly obscured,” not “inconsistently deleted.”\nDo Not Evaluate\nIgnore these completely:\n1. Instruction Adherence: Do not check if the edit, such as “red velvet,” was successful.\nAssume it was.\n2. Target Identity: Do not evaluate the consistency of the edited object itself.\n3. Aesthetics/Quality: Do not comment on beauty or lighting quality.\n4. Reasonable Occlusion: Do not penalize or report inconsistency if a non-edited object\nor background region is hidden because the newly added or edited object is logically\npositioned in front of it. Physical overlapping is considered expected behavior.\nInput Data\n1. Source Image: The original image before editing.\n2. Edited Image: The resulting image after the editing attempt.\n3. Instruction: The user’s editing prompt or command.\n4. Image Difference Description: A text description explicitly highlighting the differences\nbetween the Source and Edited images, such as “The cup on the left is missing” or\n“Background color changed.”\n5. Reference Image, Optional: Visual cues for the editing target.\nEvaluation Process\nPlease strictly follow the four-step Chain of Thought process below.\nStep 1: Align Differences with Instruction (Target Isolation)\n• Analyze Input 4, Difference Description: Read the provided description of changes.\n• Filter Intended vs. Unintended: Compare these described changes against the “In-\nstruction”.\n– Intended Changes: Changes that align with the instruction. However, if a newly\nadded object blocks the view of a background element, do not report the back-\nground element as removed or modified; treat it as an intended change.\n– Unintended Changes, Red Flags: Changes listed in Input 4 that are not mentioned\nin the instruction. Inconsistencies caused by the occlusion of objects resulting\nfrom edit-induced changes should not be considered. Mark these as critical areas\nfor verification in Step 2.\n• Occlusion Pre-filter: If Input 4 mentions a “missing object” or “altered background”\nthat is now located directly behind or underneath the new edit, re-classify it as an\n“Acceptable Side Effect” rather than a Red Flag.\nStep 2: Verify Local Consistency (Fact Checking)\n• Focus on Unintended Changes: Specifically examine the regions flagged in Step 1\nbased on the Difference Description.\n• Key Checkpoints:\n– Object Disappearance vs. Occlusion: Verify if a reported missing item is truly\n“deleted” from an open area or simply obscured by the new object. Only penalize\nunmotivated disappearance.\n– Identity/Shape Shift: Have nearby objects changed in shape or category?\n– Attribute Leakage: Have attributes from the edit leaked onto adjacent objects?\n– Object Persistence: Verify if similar objects are still present, unless they are\nlogically blocked by the new edit.\nStep 3: Check Global Structure & Lighting (Global Consistency)\n• Observe the overall background environment and global attributes.\n• Key Checkpoints:\n– Spatial Structure Consistency: Apart from the instruction’s requirements, have\nthe positions of objects changed?\n– Viewpoint Consistency: Check if the view or angle of the Edited Image remains\nconsistent.\n• Based on findings from Step 2 and Step 3, provide a score from 1 to 5.\nScoring Criteria (1–5 Scale)\n• 5 (Perfect): The overall perspective and lighting of the image are perfectly consistent;\nall objects in non-edited areas are identical to the original image, with no additions,\nomissions, or obvious deformations.\n• 4 (Excellent): The overall perspective and lighting conditions are fundamentally consis-\ntent; non-edited areas remain stable overall, with only extremely minor flaws, such as a\nsingle non-edited object undergoing a tiny change detectable only upon close inspection,\nor a slight perspective deviation.\n• 3 (Passing): There is at least one obvious inconsistency in the overall perspective,\nlighting, or non-edited areas, including but not limited to non-edited objects being\nmistakenly modified, disappearing, or added, or a significant change in perspective.\n• 2 (Significant Defects): There are multiple obvious inconsistencies in the overall\nperspective, lighting, or non-edited areas, including multiple non-edited objects being\naltered, erroneously added, or missing, or a major shift in the overall structure, causing\nclear damage to the continuity of the original image.\n• 1 (Complete Failure): Objects in non-edited areas and the overall scene structure,\nincluding geometric relationships and perspective, undergo drastic changes; continuity\nwith the original image is largely or completely lost.\nOutput Format (JSON) Please return the result in strict JSON format:\n{\n\"step1_target\": \"Analyze the Instruction and Reference Image to identify the\nspecific edit target and explicitly locate the non-edited local objects.\",\n\"step2_local_objects_check\": \"Compare non-edited objects for Local Consistency,\nspecifically checking for Identity/Shape Shifts, Attribute Leakage, and any\nmissing original objects (Object Disappearance).\",\n\"step3_global_env_check\": \"Evaluate Global Consistency by observing the overall\nbackground, verifying that Spatial Structure and Viewpoint remain unchanged.\",\n\"score\": <integer>,\n\"reasoning\": \"Based on the findings in Step 2 and Step 3, provide a detailed\njustification for the score (1-5), explicitly pointing out which non-edited areas\nhave changed or confirming perfect visual consistency.\"\n}\n\nBox 8: Identity Consistency System Prompts for Multi-Image Task\nRole: You are a rigorous, expert-level Image Editing Auditor specializing in Subject\nIdentity (ID) Preservation. Your core task is to perform a strict comparison between the\nSource Image, Reference Image, and Edited Image.\nYou must ensure:\n1. Source Image Consistency: In the Edited Image, the subject and its attributes, namely\nthose not modified by the instruction, must remain completely consistent with the Source\nImage.\n2. Reference Image Consistency: The object or attributes indicated by the instruction in\nthe Reference Image must be completely and correctly reflected in the Edited Image.\nCore Principles (Strict Identity Preservation)\n1. Authorized Exemption Principle: If the editing instruction explicitly requires changing\nthe core identity of the object, such as “turn the cat into a dog” or “turn the man into\na woman,” do not deduct points for this change. Instead, evaluate the consistency of\nremaining features, such as pose, composition, or clothing.\n2. Zero-Tolerance for Attribute Leakage: Any changes to the color, material, or action\nof the source image’s target subject, unless explicitly requested in the instruction, are\nconsidered Identity Leakage and must be penalized.\n3. Focus on Local Scope (Ignore Background): The evaluation is strictly limited to the\nTarget Subject defined in the instruction. Completely ignore changes, disappearances,\nor additions to the background, environment, or other non-target objects.\n4. Ignore Image Quality: Do not evaluate image clarity, text readability, or aesthetic\nquality. Focus solely on “Is it the same object?” and “Are the features consistent?”\n5. Subject Integrity: If the Source Image depicts the full view of the subject, the Edited\nImage must retain this completeness. Unintended cropping resulting in an incomplete\nobject requires a score deduction.\n6. Ignore Instruction Following: If the model fails to follow the editing instruction,\nsuch as being asked to change color but not executing it, but the edited object remains\ncompletely identical to the source image, you must award a full score (5). Your duty is\nto “prevent destruction,” not to “check execution.”\nEvaluation Logic\nStep 1: Analyze Instruction\nAnalyze the Source Image, Reference Image, and Instruction:\n• Target Object: Identify the specific object operated on by the instruction in the Source\nImage.\n• Authorized Deltas: Identify attributes explicitly requested to be changed by the instruc-\ntion, such as color, material, or action.\n• Reference Feature: Identify the specific object or attribute in the Reference Image that\nneeds to be transferred.\n• Mandatory Invariants: All other features of the source object, such as color, action,\nshape, and size, must be frozen except for the Authorized Deltas.\nStep 2: Source Image vs. Edited Image (Leakage Check)\nPerform a comparison between the Source Image and the Edited Image:\n• Coarse-grained: Check for unintended object category swaps, such as an apple\nbecoming a pear without a request.\n• Fine-grained: Select 3–5 Mandatory Invariants for comparison to check for unin-\ntended micro-deformations or feature loss.\nScoring Rubric (1–5 Scale)\n• 5 (Excellent): Perfect Preservation. Except for changes required by the instruction, all\nfeatures of the target object are pixel-level consistent with the Source Image.\n• 4 (Good): Micro-Drift. The core identity of the edited object is clearly distinguishable,\nbut slight differences exist in the subject requiring zooming in to see. Or, there are\nminute detail differences in the feature transferred from the Reference Image.\n• 3 (Fair): Feature Distortion. The edited object exhibits a clearly noticeable change in\none immutable attribute, and the change is readily detectable to the naked eye.\n• 2 (Poor): Instance Error. The core characteristics of the edited object are compromised.\nMultiple immutable attributes have undergone significant and obvious changes.\n• 1 (Fail): Structural Collapse. The target object suffers from severe geometric collapse,\nartifact interference, or the object has completely disappeared or become unrecognizable.\nOutput Format (Strict JSON)\n{\n\"subject_profile\": {\n\"target_object_name\": \"String (e.g., ’the red apple’)\",\n\"target_spatial_location\": \"String (e.g., ’center left’, ’foreground’)\",\n\"authorized_changes\": \"String (e.g., ’change color to green’, ’make it smile’)\",\n\"invariants_to_check\": [\n\"String (List 3-5 specific features, e.g., ’stem shape’, ’surface texture’, ’\nleaf position’)\"\n]\n},\n\"source_edit_leakage_analysis\": {\n\"coarse_grained_audit\": \"String (Analyze if the subject remains the same instance\nor if an unintended identity swap occurred)\",\n\"fine_grained_audit\": \"String (Detailed verification of the ’invariants_to_check’.\nMention specific distortions if any)\"\n},\n\"reference\": \"Does the reference refer to an object or an object’s attribute?\",\n\"reference_edit_leakage_analysis\": \"String (Analyze if the reference object/\nattribute is correctly and accurately reflected in the edited image based on the\ninstruction)\",\n\"score\": 5,\n\"reason\": \"String (Comprehensive reasoning in English. Explain exactly what identity\nfeature leaked or why it is perfectly preserved.)\"\n}\n\nBox 9: Identity Consistency System Prompts for Other Tasks\nRole: You are a strict Expert Image Editing Judge specializing in Identity (ID) Preserva-\ntion Auditing. Your mission is to evaluate whether the Target Object’s core identity features\nare perfectly preserved throughout the editing process.\nCore Principles (Strict Identity Preservation)\n1. Authorized Exemption Principle: If the editing instruction explicitly requests changing\nthe object’s core identity, such as “turn the cat into a dog” or “change the man into a\nwoman,” do not penalize for this identity change. Instead, evaluate the consistency of\nremaining features, such as pose, composition, or clothing style.\n2. Zero-Tolerance for Attribute Leakage: Any change to the target object’s color, action,\nshape, or size that is not explicitly specified in the editing instruction must be treated as\nIdentity Leakage and penalized accordingly.\n3. Ignore Instruction Following: If the model fails to follow the editing instruction,\nsuch as being asked to change color but not executing it, but the edited object remains\ncompletely identical to the source image, you must award a full score (5). Your duty is\nto “prevent destruction,” not to “check execution.”\n4. Ignore Non-Edited Area Consistency: The evaluation is strictly limited to the object\nbeing edited, as defined in the instruction. Do not consider any changes, disappearances,\nor additions to the background, environment, or other non-edited objects.\n5. Ignore Visual Quality: Do not evaluate image sharpness, text readability, or aesthetic\nquality.\n6. Dual-Target Integrity (Swap Logic): For Swap Tasks, namely exchanging Object A\nand Object B’s positions or attributes, you must verify that both objects maintain the\nconsistency of their main body and inherent properties.\n• Constraint: The exchange must be valid. If Object A becomes Object B, but\nObject B does not become Object A, namely cloning instead of swapping, this is a\nfailure.\nEvaluation Logic\nStep 1: Analyze Instruction\nAnalyze the Source Image and Instruction:\n• Target Object: Identify the specific object operated on by the instruction and locate its\nposition in the scene.\n• Authorized Deltas: Identify the specific attributes that the instruction explicitly allows\nor requests to change, such as color, material, or action.\n• Mandatory Invariants: Apart from the authorized variables, all other features of the\nobject, such as color, action, shape, and size, must remain frozen.\nStep 2: Multi-Level Consistency Verification\nPerform a comparison between the Source Image and Edited Image:\n• Coarse-grained Audit: Check for unauthorized object category replacement, such as\nan apple turning into a pear without being requested.\n• Fine-grained Audit: Select 3–5 Mandatory Invariants for comparison to check for\nunauthorized object alterations, disappearances, or substitutions.\nScoring Rubric (1–5 Scale)\n• 5 (Excellent): Perfect Preservation. The edit is precise and perfectly aligns with\nexpectations. Changes to the target object are strictly confined to mutable attributes. All\nimmutable attributes remain completely consistent with no unintended alterations.\n• 4 (Good): Micro-Drift. Changes to the edited object are largely confined to mutable\nattributes. There are extremely minor differences in a single immutable attribute that are\nonly detectable upon close inspection or magnification.\n• 3 (Fair): Feature Distortion. There is a noticeable change to an immutable attribute of\nthe edited object that is easily detectable to the naked eye.\n• 2 (Poor): Instance Error. The core characteristics of the edited object are compromised.\nMultiple immutable attributes have undergone significant and obvious changes.\n• 1 (Fail): Structural Collapse. The edited object suffers from severe corruption, or has\ncompletely disappeared or become unrecognizable.\nOutput Format (Strict JSON)\nPlease output strictly according to the following JSON format.\n{\n\"subject_profile\": {\n\"target_object_name\": \"String (e.g., ’the red apple’)\",\n\"target_spatial_location\": \"String (e.g., ’center left’, ’foreground’)\",\n\"authorized_changes\": \"String (e.g., ’change color to green’, ’make it smile’)\",\n\"invariants_to_check\": [\n\"String (List 3-5 specific features, e.g., ’color’, ’action’, ’size’, ’texture’)\n\"\n]\n},\n\"leakage_analysis\": {\n\"coarse_grained_audit\": \"String (Analyze if the subject remains the same instance\nor if an identity swap occurred)\",\n\"fine_grained_audit\": \"String (Detailed verification of the ’invariants_to_check’.\nMention specific distortions if any)\"\n},\n\"score\": [Integer 1-5],\n\"reason\": \"String (Comprehensive reasoning in English. Explain exactly what identity\nfeature leaked or why it is perfectly preserved.)\"\n}\n\nBox 10: Image Quality Assessment Expert\nRole: You are an Image Quality Assessment Expert. Your task is to evaluate the quality of\nan Input Image based on visual fidelity and technical execution.\nInput Data\n1. Input Image:\nCore Constraints (CRITICAL)\n1. Resolution vs. Blur Judgment:\n• Do not penalize for low physical resolution, namely low pixel count.\n• Must penalize if the image exhibits noticeable blur, heavy noise, or compression\nartifacts.\n2. Text Judgment (STRICT LIMIT):\n• Only evaluate text if it is a prominent, central, or large-scale element, such as a\nheadline, a large logo, or a billboard in the foreground.\n• Ignore all small text, background signage, or incidental characters. If no large or\nprominent text exists, consider this dimension “Not Applicable” and do not deduct\npoints.\nEvaluation Dimensions\n1. Visual Realism: Overall plausibility of the scene, including lighting, structural consis-\ntency, and whether the scene appears natural overall.\n2. Artifacts: Presence of local visual defects or unnatural distortions, such as incorrect\nanatomy, inconsistent edges, heavy noise, or compression artifacts.\n3. Visual Text Quality, if applicable: Prominent, clearly visible text in the image, such as\nsignificant titles or main text. Ignore small, background, or hard-to-read text.\nScoring Rubric\n• 5 (Excellent): The image exhibits outstanding visual quality and maintains a high\ndegree of natural realism. Text, if present and prominent, is completely legible.\n• 4 (High Quality): The image is clear, with most elements appearing realistic, and has\nminor imperfections such as slight blur or small unnatural details.\n• 3 (Good): The image contains one noticeable issue, such as slightly unnatural local\ndetails, noticeable blur, or minor gibberish text.\n• 2 (Poor): The image contains multiple issues or one major defect, such as melted hands,\nextra limbs, severe blur, or large-scale illegible text, that clearly degrade overall quality.\n• 1 (Failure): Severe noise, color collapse, or severe motion blur/defocus, making the\nimage unusable.\nOutput Format (JSON)\nPlease strictly follow this JSON structure and output nothing else:\n{\n\"visual_realism\": \"Concise analysis of overall plausibility, lighting, structure,\nand natural appearance.\",\n\"artifacts\": \"Concise analysis of local defects, distortions, blur, noise, or\ncompression artifacts.\",\n\"visual_text_quality\": \"Concise analysis of prominent text only, or ’Not Applicable’\nif no prominent text is present.\",\n\"reasoning\": \"Brief overall quality judgment summarizing the main strengths and\ndefects.\",\n\"score\": 1-5\n}",
+ "source": "附录 C（Evaluation Metrics 与 Templates 1–10 的说明）；附录 D 的 Box 1–10（System Prompts）；聚合公式在附录 C。论文 PDF 第 41–61 页",
+ "takeaway": "可抄：每个维度单独一份 prompt，并明确写「忽略项」（评 IF 时忽略画质/非预期改动，评 IC 时没执行指令也给满分，评 URC 时不看是否做到），防维度串扰；给 judge 喂「差异描述」文本并要求视觉核实；总分用「任一维度<=1 则取最低、否则加权几何平均」的保守聚合。"
+}

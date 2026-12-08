@@ -1,0 +1,223 @@
+{
+ "id": "2605.08354",
+ "short": "ARR（Auto-Rubric as Reward）",
+ "who_writes": "模型自动生成：VLM 对每个偏好对离线生成 K=5 条候选 rubric，经验证/修订后，由 LLM 归并成一份固定的层级化 rubric（不是每个测试样本现生成；评测时整份作 system prompt 复用）",
+ "size": "归并后编辑 rubric 样例 10 个 Theme × 每个 4 条 Tip = 40 条（Fig.9，Gemini 3.1 Pro 生成）；T2I 样例同为 10 Theme × 4 Tip（Fig.7）",
+ "item_format": "Rubric N / Theme: 主题名 / Tip 1-4: 一句自然语言检查要点；无权重、无分值",
+ "judge_format": "成对比较：输入原图 Image BASE + Image 1 + Image 2 + caption + rubrics，输出 JSON {\"rank\":[r1,r2],\"reason\":...}，rank 严格为 1 和 2（不许平局）；不逐条打分",
+ "aggregate": "无逐条聚合，VLM 整体读 rubric 后给出整体 rank；作奖励时：被偏好者得正常数奖励，另一方负常数奖励（binary）",
+ "usage": "零样本成对评测 + 训练奖励（RPO 微调 FLUX.1-dev、Qwen-Image-Edit-2509）",
+ "items": [
+  {
+   "group": "Rubric 1 / Theme: Fidelity of Built Structures After Editing",
+   "en": "Tip 1: Verify that edited building facades, windows, railings, roofs, and other structural elements preserve precise geometric accuracy, with straight lines, correct proportions, and no visible distortions such as bending, warping, or duplicated edges.",
+   "zh": "【编辑后建筑结构的保真】核实编辑后的建筑立面、窗、栏杆、屋顶等结构元素保持精确几何：直线笔直、比例正确，无弯曲、扭曲、重复边缘等可见畸变。"
+  },
+  {
+   "group": "Rubric 1 / Theme: Fidelity of Built Structures After Editing",
+   "en": "Tip 2: Ensure that architectural details, including columns, arches, balconies, decorative patterns, and surface textures, remain internally consistent and logically constructed after editing, without introducing impossible or unstable structures.",
+   "zh": "【编辑后建筑结构的保真】确保柱、拱、阳台、装饰纹样、表面纹理等建筑细节编辑后内部一致、构造合理，不出现不可能或不稳定的结构。"
+  },
+  {
+   "group": "Rubric 1 / Theme: Fidelity of Built Structures After Editing",
+   "en": "Tip 3: Check that material properties of architectural components, such as wood grain, stone roughness, brick seams, glass transparency, and metallic reflections, are faithfully preserved or enhanced without becoming unnaturally smooth, plastic-like, or visually artificial.",
+   "zh": "【编辑后建筑结构的保真】检查木纹、石材粗糙度、砖缝、玻璃透明度、金属反光等建筑材质被如实保留或增强，没有变得不自然地光滑、塑料感或人造感。"
+  },
+  {
+   "group": "Rubric 1 / Theme: Fidelity of Built Structures After Editing",
+   "en": "Tip 4: Confirm that edits maintain coherent spatial relationships among buildings, pathways, roads, vegetation, and surrounding environmental elements, ensuring perspective consistency and physically plausible scene layout.",
+   "zh": "【编辑后建筑结构的保真】确认编辑保持建筑、小径、道路、植被及周边环境之间连贯的空间关系，透视一致、场景布局物理合理。"
+  },
+  {
+   "group": "Rubric 2 / Theme: Physically Plausible Illumination Adjustments",
+   "en": "Tip 1: Ensure that edited lighting direction, intensity, exposure, and color temperature remain physically plausible and align with the original illumination setup or the newly introduced light source.",
+   "zh": "【物理上合理的光照调整】确保编辑后的光照方向、强度、曝光、色温在物理上合理，并与原光照设置或新引入的光源一致。"
+  },
+  {
+   "group": "Rubric 2 / Theme: Physically Plausible Illumination Adjustments",
+   "en": "Tip 2: Validate that shadows added, removed, or modified remain globally consistent in direction, softness, scale, and occlusion behavior across all scene objects and surfaces.",
+   "zh": "【物理上合理的光照调整】验证新增、移除或修改的阴影在所有物体和表面上，方向、柔和度、大小、遮挡行为全局一致。"
+  },
+  {
+   "group": "Rubric 2 / Theme: Physically Plausible Illumination Adjustments",
+   "en": "Tip 3: Check that reflections and specular highlights on water, glass, polished metal, or glossy surfaces are updated consistently to match the revised lighting conditions and viewing angle.",
+   "zh": "【物理上合理的光照调整】检查水面、玻璃、抛光金属或光亮表面的反射与高光随修改后的光照条件和视角同步更新。"
+  },
+  {
+   "group": "Rubric 2 / Theme: Physically Plausible Illumination Adjustments",
+   "en": "Tip 4: Avoid introducing flat lighting, artificial glow, or inconsistent highlights during editing.",
+   "zh": "【物理上合理的光照调整】避免编辑时引入平光、人造辉光或不一致的高光。"
+  },
+  {
+   "group": "Rubric 3 / Theme: Material Integrity During Editing",
+   "en": "Tip 1: Confirm that fine textures (fabric, wood grain, skin, fur) are preserved and not blurred or over-smoothed.",
+   "zh": "【编辑过程中的材质完整性】确认织物、木纹、皮肤、毛发等细腻纹理被保留，没有模糊或过度平滑。"
+  },
+  {
+   "group": "Rubric 3 / Theme: Material Integrity During Editing",
+   "en": "Tip 2: Ensure that material-specific physical properties, including glossiness, roughness, transparency, translucency, and reflectivity, remain realistic and visually consistent after editing.",
+   "zh": "【编辑过程中的材质完整性】确保光泽、粗糙度、透明、半透明、反射率等材质物理属性编辑后仍真实且视觉一致。"
+  },
+  {
+   "group": "Rubric 3 / Theme: Material Integrity During Editing",
+   "en": "Tip 3: Introduce or maintain natural imperfections (scratches, dust, wear) where appropriate to avoid artificial perfection.",
+   "zh": "【编辑过程中的材质完整性】在合适处引入或保持自然瑕疵（划痕、灰尘、磨损），避免人造的完美感。"
+  },
+  {
+   "group": "Rubric 3 / Theme: Material Integrity During Editing",
+   "en": "Tip 4: Avoid repetitive, tiled, or uniform texture artifacts that may be introduced during the editing process, particularly in large homogeneous regions.",
+   "zh": "【编辑过程中的材质完整性】避免编辑中可能出现的重复、平铺或均匀化纹理伪影，尤其在大片均质区域。"
+  },
+  {
+   "group": "Rubric 4 / Theme: Realism of Subjects and Objects Post-Edit",
+   "en": "Tip 1: Ensure human and animal anatomy remains proportionally accurate after editing (no distorted limbs or features).",
+   "zh": "【编辑后主体与物体的真实感】确保编辑后人和动物的解剖比例准确（无肢体或五官变形）。"
+  },
+  {
+   "group": "Rubric 4 / Theme: Realism of Subjects and Objects Post-Edit",
+   "en": "Tip 2: Validate that edited objects, such as tools, clothing, furniture, vehicles, or accessories, preserve logical structure, correct functionality, and physical plausibility.",
+   "zh": "【编辑后主体与物体的真实感】验证被编辑的工具、衣物、家具、车辆、配饰等保持合理结构、正确功能和物理合理性。"
+  },
+  {
+   "group": "Rubric 4 / Theme: Realism of Subjects and Objects Post-Edit",
+   "en": "Tip 3: Detect and correct warped shapes, broken boundaries, or blending artifacts.",
+   "zh": "【编辑后主体与物体的真实感】发现并纠正扭曲形状、断裂边界或融合伪影。"
+  },
+  {
+   "group": "Rubric 4 / Theme: Realism of Subjects and Objects Post-Edit",
+   "en": "Tip 4: Confirm that subjects interact naturally with their environment (contact, shadows, occlusion).",
+   "zh": "【编辑后主体与物体的真实感】确认主体与环境的互动自然（接触、阴影、遮挡）。"
+  },
+  {
+   "group": "Rubric 5 / Theme: Cohesion and Aesthetic Integrity",
+   "en": "Tip 1: Ensure edits preserve or improve scene balance and visual hierarchy.",
+   "zh": "【整体连贯与美学完整】确保编辑保持或提升画面平衡与视觉层次。"
+  },
+  {
+   "group": "Rubric 5 / Theme: Cohesion and Aesthetic Integrity",
+   "en": "Tip 2: Validate perspective, framing, and depth relationships after modifications.",
+   "zh": "【整体连贯与美学完整】验证修改后的透视、构图框取和景深关系。"
+  },
+  {
+   "group": "Rubric 5 / Theme: Cohesion and Aesthetic Integrity",
+   "en": "Tip 3: Maintain smooth integration between foreground, midground, and background elements, avoiding abrupt transitions, cutout artifacts, or mismatched blur levels.",
+   "zh": "【整体连贯与美学完整】保持前景、中景、背景平滑融合，避免突兀过渡、抠图痕迹或模糊程度不匹配。"
+  },
+  {
+   "group": "Rubric 5 / Theme: Cohesion and Aesthetic Integrity",
+   "en": "Tip 4: Avoid clutter, awkward cropping, or disruption of focal points.",
+   "zh": "【整体连贯与美学完整】避免杂乱、生硬裁切或破坏视觉焦点。"
+  },
+  {
+   "group": "Rubric 6 / Theme: Elimination of AI and Editing Artifacts",
+   "en": "Tip 1: Identify and remove common artifacts such as smearing, halos, pixelation, jagged edges, or unnatural blur introduced during editing or generation.",
+   "zh": "【消除 AI 与编辑伪影】识别并去除编辑或生成中引入的涂抹、光晕、像素化、锯齿边缘、不自然模糊等常见伪影。"
+  },
+  {
+   "group": "Rubric 6 / Theme: Elimination of AI and Editing Artifacts",
+   "en": "Tip 2: Avoid introducing repeated patterns, duplicated elements, or inconsistent geometry.",
+   "zh": "【消除 AI 与编辑伪影】避免引入重复图案、重复元素或不一致的几何。"
+  },
+  {
+   "group": "Rubric 6 / Theme: Elimination of AI and Editing Artifacts",
+   "en": "Tip 3: Ensure seamless blending between edited and original regions, with smooth transitions in texture, lighting, and color.",
+   "zh": "【消除 AI 与编辑伪影】确保编辑区与原始区域无缝融合，纹理、光照、颜色过渡平滑。"
+  },
+  {
+   "group": "Rubric 6 / Theme: Elimination of AI and Editing Artifacts",
+   "en": "Tip 4: Prioritize clean, polished outputs with minimal visible traces of manipulation, ensuring the image appears naturally captured rather than artificially altered.",
+   "zh": "【消除 AI 与编辑伪影】优先干净精致、几乎看不出处理痕迹的结果，让图像像自然拍摄而非人工改动。"
+  },
+  {
+   "group": "Rubric 7 / Theme: Background and Context Integrity",
+   "en": "Tip 1: Ensure environmental elements (e.g., trees, sky, terrain, buildings) remain physically plausible and visually consistent after editing.",
+   "zh": "【背景与上下文完整】确保树、天空、地形、建筑等环境元素编辑后物理合理、视觉一致。"
+  },
+  {
+   "group": "Rubric 7 / Theme: Background and Context Integrity",
+   "en": "Tip 2: Maintain consistent scale, depth, and perspective between foreground and background.",
+   "zh": "【背景与上下文完整】保持前景与背景之间尺度、纵深、透视一致。"
+  },
+  {
+   "group": "Rubric 7 / Theme: Background and Context Integrity",
+   "en": "Tip 3: Avoid repetitive, tiled, or overly uniform patterns in natural elements, which may indicate synthetic generation.",
+   "zh": "【背景与上下文完整】避免自然元素中出现重复、平铺或过度均匀的图案，这些可能暗示合成痕迹。"
+  },
+  {
+   "group": "Rubric 7 / Theme: Background and Context Integrity",
+   "en": "Tip 4: Ensure all background details align contextually with the subject, supporting a coherent scene narrative and avoiding mismatched environments.",
+   "zh": "【背景与上下文完整】确保所有背景细节与主体语境相符，支撑连贯的场景叙事，避免环境错配。"
+  },
+  {
+   "group": "Rubric 8 / Theme: Clarity of Edited Text Elements",
+   "en": "Tip 1: Ensure all text remains clearly legible after editing, with crisp edges and consistent, recognizable font styles.",
+   "zh": "【编辑后文字元素的清晰度】确保所有文字编辑后清晰可读，边缘锐利，字体风格一致可辨认。"
+  },
+  {
+   "group": "Rubric 8 / Theme: Clarity of Edited Text Elements",
+   "en": "Tip 2: Preserve correct spelling, grammar, and semantic meaning, avoiding nonsensical or AI-generated text artifacts.",
+   "zh": "【编辑后文字元素的清晰度】保持拼写、语法和语义正确，避免无意义或 AI 生成的乱码文字。"
+  },
+  {
+   "group": "Rubric 8 / Theme: Clarity of Edited Text Elements",
+   "en": "Tip 3: Maintain proper alignment, spacing, and contrast to ensure readability against varying backgrounds.",
+   "zh": "【编辑后文字元素的清晰度】保持恰当的对齐、间距和对比度，确保在不同背景上可读。"
+  },
+  {
+   "group": "Rubric 8 / Theme: Clarity of Edited Text Elements",
+   "en": "Tip 4: Avoid distortions such as warping, stretching, or irregular baselines that degrade text quality or professionalism.",
+   "zh": "【编辑后文字元素的清晰度】避免扭曲、拉伸、基线不齐等降低文字质量和专业感的畸变。"
+  },
+  {
+   "group": "Rubric 9 / Theme: Harmonized Color Adjustments",
+   "en": "Tip 1: Ensure color palettes remain balanced and contextually appropriate to the scene, avoiding abrupt or unrealistic shifts.",
+   "zh": "【协调的色彩调整】确保色板均衡并与场景语境相符，避免突兀或不真实的色彩偏移。"
+  },
+  {
+   "group": "Rubric 9 / Theme: Harmonized Color Adjustments",
+   "en": "Tip 2: Maintain smooth and natural gradients, preventing banding, clipping, or harsh transitions between tones.",
+   "zh": "【协调的色彩调整】保持平滑自然的渐变，防止色带、截断或色调间生硬过渡。"
+  },
+  {
+   "group": "Rubric 9 / Theme: Harmonized Color Adjustments",
+   "en": "Tip 3: Align color grading with the scene's lighting conditions, time of day, and intended mood or atmosphere.",
+   "zh": "【协调的色彩调整】让调色与场景光照条件、时间段及预期情绪氛围一致。"
+  },
+  {
+   "group": "Rubric 9 / Theme: Harmonized Color Adjustments",
+   "en": "Tip 4: Avoid oversaturation, color mismatches, or unnatural hues that reduce realism or visual comfort.",
+   "zh": "【协调的色彩调整】避免过饱和、颜色错配或降低真实感与视觉舒适度的不自然色相。"
+  },
+  {
+   "group": "Rubric 10 / Theme: Micro-Detail Integrity in Editing",
+   "en": "Tip 1: Preserve sharpness and fidelity in fine details such as hair strands, fabric stitching, surface engravings, or textures.",
+   "zh": "【编辑中的微细节完整性】保持发丝、织物缝线、表面雕刻或纹理等细节的锐度与保真。"
+  },
+  {
+   "group": "Rubric 10 / Theme: Micro-Detail Integrity in Editing",
+   "en": "Tip 2: Ensure micro-textures remain natural and are not overly smoothed or artificially sharpened during processing.",
+   "zh": "【编辑中的微细节完整性】确保微纹理保持自然，处理中不被过度平滑或人为过度锐化。"
+  },
+  {
+   "group": "Rubric 10 / Theme: Micro-Detail Integrity in Editing",
+   "en": "Tip 3: Maintain variation and randomness in small-scale details to avoid repetitive or algorithmically generated patterns.",
+   "zh": "【编辑中的微细节完整性】保持小尺度细节的变化与随机性，避免重复或算法痕迹明显的图案。"
+  },
+  {
+   "group": "Rubric 10 / Theme: Micro-Detail Integrity in Editing",
+   "en": "Tip 4: Prevent loss of high-frequency information, ensuring that intricate regions retain clarity and do not degrade during editing.",
+   "zh": "【编辑中的微细节完整性】防止高频信息丢失，确保复杂区域保持清晰、编辑中不退化。"
+  }
+ ],
+ "items_note": "编辑 rubric 样例 Fig.9 全量 10 Theme × 4 Tip = 40 条，逐条照抄（PDF 换行处已拼回单行，撇号 ' 为原文 ’）。T2I 的 Fig.7 样例（另 10×4）未列入 items，但其 system prompt 已在 prompt_template 给出。论文明确说是'示例'，不保证是最终全部 rubric。",
+ "full_example": {
+  "input": "原文未给出具体 (原图, 两张编辑图, caption) 样例输入；只给了 rubric 与 prompt 模板",
+  "rubric": "Rubric 1:\nTheme: Fidelity of Built Structures After Editing\n- Tip 1: Verify that edited building facades, windows, railings, roofs, and other structural elements preserve precise geometric accuracy, with straight lines, correct proportions, and no visible distortions such as bending, warping, or duplicated edges.\n- Tip 2: Ensure that architectural details, including columns, arches, balconies, decorative patterns, and surface textures, remain internally consistent and logically constructed after editing, without introducing impossible or unstable structures.\n- Tip 3: Check that material properties of architectural components, such as wood grain, stone roughness, brick seams, glass transparency, and metallic reflections, are faithfully preserved or enhanced without becoming unnaturally smooth, plastic-like, or visually artificial.\n- Tip 4: Confirm that edits maintain coherent spatial relationships among buildings, pathways, roads, vegetation, and surrounding environmental elements, ensuring perspective consistency and physically plausible scene layout.\n\nRubric 2:\nTheme: Physically Plausible Illumination Adjustments\n- Tip 1: Ensure that edited lighting direction, intensity, exposure, and color temperature remain physically plausible and align with the original illumination setup or the newly introduced light source.\n- Tip 2: Validate that shadows added, removed, or modified remain globally consistent in direction, softness, scale, and occlusion behavior across all scene objects and surfaces.\n- Tip 3: Check that reflections and specular highlights on water, glass, polished metal, or glossy surfaces are updated consistently to match the revised lighting conditions and viewing angle.\n- Tip 4: Avoid introducing flat lighting, artificial glow, or inconsistent highlights during editing.\n\nRubric 3:\nTheme: Material Integrity During Editing\n- Tip 1: Confirm that fine textures (fabric, wood grain, skin, fur) are preserved and not blurred or over-smoothed.\n- Tip 2: Ensure that material-specific physical properties, including glossiness, roughness, transparency, translucency, and reflectivity, remain realistic and visually consistent after editing.\n- Tip 3: Introduce or maintain natural imperfections (scratches, dust, wear) where appropriate to avoid artificial perfection.\n- Tip 4: Avoid repetitive, tiled, or uniform texture artifacts that may be introduced during the editing process, particularly in large homogeneous regions.\n\nRubric 4:\nTheme: Realism of Subjects and Objects Post-Edit\n- Tip 1: Ensure human and animal anatomy remains proportionally accurate after editing (no distorted limbs or features).\n- Tip 2: Validate that edited objects, such as tools, clothing, furniture, vehicles, or accessories, preserve logical structure, correct functionality, and physical plausibility.\n- Tip 3: Detect and correct warped shapes, broken boundaries, or blending artifacts.\n- Tip 4: Confirm that subjects interact naturally with their environment (contact, shadows, occlusion).\n\nRubric 5:\nTheme: Cohesion and Aesthetic Integrity\n- Tip 1: Ensure edits preserve or improve scene balance and visual hierarchy.\n- Tip 2: Validate perspective, framing, and depth relationships after modifications.\n- Tip 3: Maintain smooth integration between foreground, midground, and background elements, avoiding abrupt transitions, cutout artifacts, or mismatched blur levels.\n- Tip 4: Avoid clutter, awkward cropping, or disruption of focal points.\n\nRubric 6:\nTheme: Elimination of AI and Editing Artifacts\n- Tip 1: Identify and remove common artifacts such as smearing, halos, pixelation, jagged edges, or unnatural blur introduced during editing or generation.\n- Tip 2: Avoid introducing repeated patterns, duplicated elements, or inconsistent geometry.\n- Tip 3: Ensure seamless blending between edited and original regions, with smooth transitions in texture, lighting, and color.\n- Tip 4: Prioritize clean, polished outputs with minimal visible traces of manipulation, ensuring the image appears naturally captured rather than artificially altered.\n\nRubric 7:\nTheme: Background and Context Integrity\n- Tip 1: Ensure environmental elements (e.g., trees, sky, terrain, buildings) remain physically plausible and visually consistent after editing.\n- Tip 2: Maintain consistent scale, depth, and perspective between foreground and background.\n- Tip 3: Avoid repetitive, tiled, or overly uniform patterns in natural elements, which may indicate synthetic generation.\n- Tip 4: Ensure all background details align contextually with the subject, supporting a coherent scene narrative and avoiding mismatched environments.\n\nRubric 8:\nTheme: Clarity of Edited Text Elements\n- Tip 1: Ensure all text remains clearly legible after editing, with crisp edges and consistent, recognizable font styles.\n- Tip 2: Preserve correct spelling, grammar, and semantic meaning, avoiding nonsensical or AI-generated text artifacts.\n- Tip 3: Maintain proper alignment, spacing, and contrast to ensure readability against varying backgrounds.\n- Tip 4: Avoid distortions such as warping, stretching, or irregular baselines that degrade text quality or professionalism.\n\nRubric 9:\nTheme: Harmonized Color Adjustments\n- Tip 1: Ensure color palettes remain balanced and contextually appropriate to the scene, avoiding abrupt or unrealistic shifts.\n- Tip 2: Maintain smooth and natural gradients, preventing banding, clipping, or harsh transitions between tones.\n- Tip 3: Align color grading with the scene's lighting conditions, time of day, and intended mood or atmosphere.\n- Tip 4: Avoid oversaturation, color mismatches, or unnatural hues that reduce realism or visual comfort.\n\nRubric 10:\nTheme: Micro-Detail Integrity in Editing\n- Tip 1: Preserve sharpness and fidelity in fine details such as hair strands, fabric stitching, surface engravings, or textures.\n- Tip 2: Ensure micro-textures remain natural and are not overly smoothed or artificially sharpened during processing.\n- Tip 3: Maintain variation and randomness in small-scale details to avoid repetitive or algorithmically generated patterns.\n- Tip 4: Prevent loss of high-frequency information, ensuring that intricate regions retain clarity and do not degrade during editing.",
+  "verdicts": "原文未给出逐条判决样例",
+  "final": "原文未给出",
+  "source": "附录 I Fig.9（rubric 样例）、Fig.10（判决 prompt）"
+ },
+ "prompt_template": "=== A. 编辑任务判决 prompt（Fig.10 'Image editing evaluation system prompt'，全文；{rubrics} 处填入上面的 rubric 全文）===\nPlease perform a pairwise comparison between the two edited versions (**Image 1** and **Image 2**)\nbased on the given rubrics and caption, using the **original image (Image BASE)** as the reference benchmark. Determine which edited result is superior.\n\n{task_description_section}\n\n**Evaluation Rubrics:**\n{rubrics}\n\n**caption: {sample_content}**\n\n## Task Requirements\n- You are evaluating two image editing results (Image 1 and Image 2) with **Image BASE (the original image)** as the ground-truth reference.\n- Compare them across the following aspects:\n  - Fidelity to the original content\n  - Accuracy and naturalness of instruction following\n- Assign rank values to the two edited images:\n  - rank=1 means better quality (higher fidelity to Image BASE + better editing)\n  - rank=2 means worse quality\n- Output format must be: [rank_of_Image1, rank_of_Image2]\n- Examples:\n  - If Image 1 is better -> [1, 2]\n  - If Image 2 is better -> [2, 1]\n- Important: The two ranks must be different (strictly 1 and 2). All judgments must explicitly reference Image BASE.\n- Judge solely based on image content, the provided rubrics, and comparison with the original Image BASE. Do not be influenced by image position or order.\n\n## Output Format\nPlease strictly follow this JSON format:\n{\n\"rank\": [rank of Image 1, rank of Image 2],\n\"reason\": \"Detailed explanation of the judgment, including comparison of each edited image with the original Image BASE\"\n}\n\n**Key Reminder:**\n- The \"rank\" array must contain exactly two values corresponding to Image 1 and Image 2.\n- rank=1 indicates the better edit (higher fidelity + better execution), rank=2 indicates the worse one.\n\n=== B. T2I 判决 prompt（Fig.8，全文）===\nBased on the given evaluation rubrics and the caption, please perform a **pairwise comparison** between the two input images (Image 1 and Image 2) to determine which one has higher quality.\n\n{task_description_section}\n\nEvaluation Rubrics:\n{rubrics}\n\n**Caption: {sample_content}**\n\n## Task Requirements\n- You are evaluating two images: Image 1 and Image 2.\n- Using the provided evaluation rubrics, determine which image has better overall quality.\n- Assign a rank value to each image:\n  - rank = 1 -> higher quality (better image)\n  - rank = 2 -> lower quality (worse image)\n- The output format should be: [rank_of_Image1, rank_of_Image2]\n- Examples:\n  - If Image 1 is better than Image 2 -> output: [1, 2]\n  - If Image 2 is better than Image 1 -> output: [2, 1]\n- Important: The two rank values **must be different** --- ties are not allowed.\n- Focus solely on the image content and quality per the rubrics; do **not** let image order or position bias your judgment.\n\n## Output Format\nPlease strictly follow the JSON format below:\n{{\n\"rank\": [rank_of_Image1, rank_of_Image2],\n\"reason\": \"Detailed explanation of the reasoning and quality assessment for both images\"\n}}\n\nKey reminders:\n- The 'rank' array must contain exactly 2 values, one for each image.\n- rank = 1 means higher quality; rank = 2 means lower quality.\n\n=== C. rubric 生成/验证/修订/归并 prompt ===\n【重要：论文正文/附录没有给出 rubric 生成（Mgen）、验证（Mverify）、修订（Mrefine）、结构化（Mstruct）的 prompt 全文，只有文字描述，下面是原文描述原句】\nA.3: The generation meta-prompt instructs the VLM to decompose the given text prompt into independent evaluative dimensions (e.g., object presence, attribute accuracy, spatial layout, aesthetic quality, instruction adherence), formulating each dimension as a verifiable binary criterion.\nA.3 (w/ guide): For the ARR w/ guide variant, the meta-prompt is augmented with a fixed set of human-curated preference exemplars ... These exemplars consist of (prompt, preferred image, dispreferred image, preference rationale) tuples and are embedded verbatim as in-context demonstrations.\nB.1.1: we prompt the generator model Mgen to produce a natural language explanation of why y+ is preferred over y-. The meta-prompt explicitly instructs the model to: (1) Decompose the preference into independent, verifiable quality axes (e.g., semantic fidelity, attribute accuracy, spatial coherence). (2) Formulate each axis as a binary criterion that can be evaluated without reference to the paired candidate. (3) Avoid holistic or comparative language that presupposes knowledge of both outputs.\nB.1.2 verifier: tasked with determining whether applying ri as an evaluation protocol correctly identifies y+ as the preferred output (binary). Refinement: supplies the verifier's critique alongside ri to Mrefine, up to Tmax = 5.\nA.3 structuring: This call groups criteria by semantic level (coarse: overall alignment; mid: compositional attributes; fine: local details) and orders them by estimated diagnostic value. The resulting structured rubric Rstructured is formatted as a numbered list of axis definitions, each accompanied by a brief operationalization clause.\nMain text: The LLM groups related criteria by semantic granularity and preference dimension, producing a compact evaluation protocol.",
+ "source": "Fig.7/8/9/10（附录 I Prompts and rubrics）；生成流程见 §4 Verifiable rubric generation、附录 A.3、B.1.1-B.1.3",
+ "takeaway": "rubric 是'主题+4 条可核查 Tip'的自然语言清单，编辑版把 Tip 都写成'编辑前后保持/不引入'（保真+伪影+融合），可直接借作修图判官的维度素材；但 rubric 生成 prompt 原文未公开，只能照 B.1.1 三条要求（拆成独立可验证维度、写成二元标准、不用比较措辞）自己写，且需用'验证：按 rubric 能否复现原偏好'过滤。"
+}

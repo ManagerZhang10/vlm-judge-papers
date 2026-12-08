@@ -1,0 +1,393 @@
+{
+ "id": "2511.20651",
+ "short": "RubricRL",
+ "who_writes": "模型按每个 prompt 动态生成（GPT-o4-mini 读用户 prompt，从 8 类可编辑的 rubric key 池里挑相关类并写具体判据；多次查询后合并池，再由 o4-mini 精选 top-10；rubric 离线生成并缓存）",
+ "size": "每个 prompt 固定 M=10 条（消融 M=4/8/10/12，10 最优）；每次生成 prompt 要求最多 10 条，多轮（随机打乱 aspect 顺序）合并成池，选择 prompt 再选 10 条：6-7 条 prompt 对应保真（GenEval 类：对象/属性/位置/数量/OCR）+ 3-4 条视觉质量（DPG 类：真实感、场景一致，至少含其中 2 项）。key 池共 8 类。",
+ "item_format": "JSON 对象 {rubric 短名(eval key): 一句话判据描述}；key 可带括号补充对象，如 Attribute Accuracy (Dog Sweater)；同一 key 可出现多次（一个 prompt 多个对象/属性）。无权重、无评分标准分档、无证据字段。",
+ "judge_format": "二值 0/1：对每条 rubric 单独调用一次 o4-mini（输入=生成图+原 prompt+一条 key+criterion），只输出 1（完全满足）或 0（明显不满足），不解释。附录消融：二值 84.68% 优于连续分 81.70%（GenEval）。",
+ "aggregate": "R(I,p,C) = (1/M) * sum_{i=1..M} y_i，M=10，y_i 属于 {0,1}（等权平均，即通过条数/10）。无按 prompt 自适应权重：摘要说有 prompt-adaptive weighting，但正文公式 (2) 与附录均为等权平均，原文未给出加权公式。随后 GRPO 组内标准化 A_i=(R_i-mean_g)/std_g（扩散侧 DiffusionNFT 用 rho=1/2+1/2*clip(A/M,-1,1)，M=5）。",
+ "usage": "训练奖励（GRPO / DiffusionNFT，文生图 RL）；同时用于 Best-of-8 选图对照。另有人工研究：100 个 prompt × 10 条 rubric=1000 对，98.1% rubric 与 prompt 一致、0.95% 含幻觉约束、o4-mini 与人工判决一致率 94.8%。",
+ "items": [
+  {
+   "group": "候选 rubric key 池（生成 prompt 内置 8 类，原文）",
+   "en": "OCR Alignment: If the text prompt explicitly or implicitly implies or requires text to appear in the image, evaluate whether any textual content (e.g., labels, signs, clothing text) within the generated image matches the OCR text that is implied or stated in the prompt. If the text prompt says no OCR text/specific OCR text, you should have a corresponding rubric as well. If the given text prompt does not contain any OCR text related requirement, please do not return OCR- related rubric.",
+   "zh": "如果 prompt 显式/隐含要求图中出现文字，评估图中文字是否与 prompt 一致；若 prompt 说不要文字则也要有对应 rubric；prompt 不涉及文字则不得返回 OCR 类 rubric。"
+  },
+  {
+   "group": "候选 rubric key 池（生成 prompt 内置 8 类，原文）",
+   "en": "Object Count Consistency: Include this if the prompt explicitly or implicitly specifies the number of key objects or subjects. Assess whether the number of objects described in the prompt is accurately reflected in the image. If no specific object count is mentioned in the text prompt, please do not return this count-related rubric.",
+   "zh": "prompt 显式/隐含指定关键对象数量时才包含；评估数量是否准确；未提数量则不返回。"
+  },
+  {
+   "group": "候选 rubric key 池（生成 prompt 内置 8 类，原文）",
+   "en": "Attribute Accuracy: Include this if the prompt explicitly describes any appearance/attributes. Examine whether the attributes (e.g., adjectives like \"red\", \"shiny\", \"texture\") of each object in the image match those specified in the prompt.",
+   "zh": "prompt 显式描述外观/属性时包含；检查每个对象的属性（红、闪亮、纹理等）是否与 prompt 一致。"
+  },
+  {
+   "group": "候选 rubric key 池（生成 prompt 内置 8 类，原文）",
+   "en": "Action Accuracy: Include this if the prompt explicitly describes any actions/facial expression. Examine whether the actions (e.g., \"running\", \"holding\") of each object in the image match those specified in the prompt.",
+   "zh": "prompt 显式描述动作/表情时包含；检查每个对象的动作是否一致。"
+  },
+  {
+   "group": "候选 rubric key 池（生成 prompt 内置 8 类，原文）",
+   "en": "Object Placement and Spatial Reasoning: Include this if the prompt implies or specifies spatial relations between objects. Evaluate whether the spatial relationships or positioning of objects in the image correspond to what is expected from the prompt (e.g., \"the dog is sitting under the table\").",
+   "zh": "prompt 隐含或指定空间关系时包含；评估空间关系/位置是否符合 prompt。"
+  },
+  {
+   "group": "候选 rubric key 池（生成 prompt 内置 8 类，原文）",
+   "en": "Scene Coherence: Assess if the background, lighting, and object composition are visually coherent and contextually appropriate. Assess both the visual appeal of the image and whether the background scene or co-occurring objects are contextually and semantically appropriate given the primary objects described in the prompt.",
+   "zh": "评估背景、光照、物体构图是否视觉连贯、情境合适，以及背景/共现物体与主体语义是否匹配。"
+  },
+  {
+   "group": "候选 rubric key 池（生成 prompt 内置 8 类，原文）",
+   "en": "Aesthetic Quality: If the given text prompt does not explicitly require the generated image to be a specific aesthetic level (e.g., blurry, noisy), assess whether the generated image has a high aesthetic quality. Otherwise, evaluate whether the generated image meets the required aesthetic quality.",
+   "zh": "若 prompt 未要求特定美学水平（如模糊、噪点），评估图像是否有高美学质量；否则评估是否满足所要求的水平。"
+  },
+  {
+   "group": "候选 rubric key 池（生成 prompt 内置 8 类，原文）",
+   "en": "Style and Prompt Consistency: Include this if the prompt mentions visual or artistic style. Assess whether the image adheres to the artistic or visual style stated in the prompt (e.g., \"a watercolor painting\", \"abstract\"). Check for stylistic fidelity and absence of unintended visual styles.",
+   "zh": "prompt 提到视觉/艺术风格时包含；评估是否符合所述风格，检查风格保真度及有无非预期风格。"
+  },
+  {
+   "group": "生成 prompt 内的示例输出（白猫踢球，7 条，原文）",
+   "en": "\"Object Count Consistency (White Cat)\": \"Verify that exactly one white cat is present in the image, as specified by the prompt.\"",
+   "zh": "验证图中恰好有一只白猫。"
+  },
+  {
+   "group": "生成 prompt 内的示例输出（白猫踢球，7 条，原文）",
+   "en": "\"Object Count Consistency (Brown Dog)\": \"Verify that exactly one brown dog is present in the image, as specified by the prompt.\"",
+   "zh": "验证图中恰好有一只棕狗。"
+  },
+  {
+   "group": "生成 prompt 内的示例输出（白猫踢球，7 条，原文）",
+   "en": "\"Attribute Accuracy (White Cat Color)\": \"Verify that the cat’s fur is solid white without stray colors or markings.\"",
+   "zh": "验证猫毛是纯白，无杂色或斑纹。"
+  },
+  {
+   "group": "生成 prompt 内的示例输出（白猫踢球，7 条，原文）",
+   "en": "\"Attribute Accuracy (Dog Sweater)\": \"Verify that the dog is wearing a sweater with a clearly defined navy-and-white striped pattern.\"",
+   "zh": "验证狗穿着有清晰藏青白条纹的毛衣。"
+  },
+  {
+   "group": "生成 prompt 内的示例输出（白猫踢球，7 条，原文）",
+   "en": "\"Action Accuracy (Soccer Play - Dog)\": \"Verify that the brown dog is engaged in a soccer-playing action, e.g., kicking or dribbling a soccer ball.\"",
+   "zh": "验证棕狗在做踢球类动作。"
+  },
+  {
+   "group": "生成 prompt 内的示例输出（白猫踢球，7 条，原文）",
+   "en": "\"Scene Coherence\": \"Verify that the background environment and lighting are contextually appropriate for a soccer game, e.g., grassy field, goalposts, stadium.\"",
+   "zh": "验证背景与光照适合足球场景。"
+  },
+  {
+   "group": "生成 prompt 内的示例输出（白猫踢球，7 条，原文）",
+   "en": "\"Aesthetic Quality\": \"Verify that the final image is high quality: sharp focus, realistic lighting and shadows, natural textures, and absence of rendering artifacts.\"",
+   "zh": "验证成图高质量：对焦清晰、光影真实、纹理自然、无渲染伪影。"
+  },
+  {
+   "group": "Fig.3 概览图示例（金发士兵，原文仅展示 4 条：#1 #2 #9 #10）",
+   "en": "1. Attribute Accuracy (Hair Color): Verify the soldier’s hair is a consistent shade of blonde as specified in the prompt.",
+   "zh": "验证士兵头发是一致的金色。"
+  },
+  {
+   "group": "Fig.3 概览图示例（金发士兵，原文仅展示 4 条：#1 #2 #9 #10）",
+   "en": "2. Attribute Accuracy (Armor Color and Style): Verify the armor is sleek in design and uniformly colored in the correct shade of orange.",
+   "zh": "验证盔甲造型流线、颜色为均匀正确的橙色。"
+  },
+  {
+   "group": "Fig.3 概览图示例（金发士兵，原文仅展示 4 条：#1 #2 #9 #10）",
+   "en": "9. Aesthetic Quality: Verify the image is high quality with sharp details, realistic textures, and no rendering artifacts.",
+   "zh": "验证图像高质量，细节锐利、纹理真实、无渲染伪影。"
+  },
+  {
+   "group": "Fig.3 概览图示例（金发士兵，原文仅展示 4 条：#1 #2 #9 #10）",
+   "en": "10. Object Count Consistency: Verify that exactly one soldier is present in the image, as described in the prompt.",
+   "zh": "验证图中恰好一名士兵。"
+  },
+  {
+   "group": "Fig.5 样例 1 的 rubric 逐条（原文）",
+   "en": "\"Style and Prompt Consistency\": \"Verify that the image reflects a high-fashion editorial style with a futuristic aesthetic as described.\"",
+   "zh": "风格与 prompt 一致性：验证图像体现高级时装编辑风格与未来感美学。"
+  },
+  {
+   "group": "Fig.5 样例 1 的 rubric 逐条（原文）",
+   "en": "\"Aesthetic Quality\": \"Verify that the image is high resolution with realistic lighting, sharp focus, and no rendering artifacts.\"",
+   "zh": "美学质量：验证图像高分辨率、光照真实、对焦清晰、无渲染伪影。"
+  },
+  {
+   "group": "Fig.5 样例 1 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Verify that the ensemble is cream-colored with minimalist tailoring and high-tech details.\"",
+   "zh": "属性准确性：验证套装为奶油色，有极简剪裁与高科技细节。"
+  },
+  {
+   "group": "Fig.5 样例 1 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Verify that the oversized jacket has a structured high collar, broad sleeves, and large front pockets as described.\"",
+   "zh": "属性准确性：验证宽大夹克有立体高领、宽袖和大号前口袋。"
+  },
+  {
+   "group": "Fig.5 样例 1 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Verify translucent vinyl-like panels are present at the shoulders and reveal a discernible amber layer beneath.\"",
+   "zh": "属性准确性：验证肩部有半透明乙烯基质感面板，且能看到其下的琥珀色层。"
+  },
+  {
+   "group": "Fig.5 样例 1 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Verify that subtle piping echoes the edges of the jacket and shorts.\"",
+   "zh": "属性准确性：验证细滚边呼应夹克与短裤的边缘。"
+  },
+  {
+   "group": "Fig.5 样例 1 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Verify that the model wears streamlined, knee-length shorts matching the jacket.\"",
+   "zh": "属性准确性：验证模特穿着与夹克匹配的流线型及膝短裤。"
+  },
+  {
+   "group": "Fig.5 样例 1 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Verify that the model has a sharp, close-cropped haircut and neutral makeup.\"",
+   "zh": "属性准确性：验证模特有利落的短寸发型和中性妆容。"
+  },
+  {
+   "group": "Fig.5 样例 1 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Verify that the blossoms are large, fluffy, and rendered in muted peach tones.\"",
+   "zh": "属性准确性：验证花朵大而蓬松、为柔和的桃色调。"
+  },
+  {
+   "group": "Fig.5 样例 1 的 rubric 逐条（原文）",
+   "en": "\"Scene Coherence\": \"Verify that the overall composition and lighting convey a balanced dialogue between nature and innovation.\"",
+   "zh": "场景连贯性：验证整体构图与光照传达出自然与创新之间的平衡对话。"
+  },
+  {
+   "group": "Fig.5 样例 1 的 rubric 逐条（原文）",
+   "en": "[该样例 prompt] \"A tall, slender model wears a striking cream-colored ensemble that blends minimalist tailoring with high-tech details. The oversized jacket features a structured high collar, broad sleeves, and large front pockets, while translucent vinyl-like panels at the shoulders reveal a hidden amber layer beneath. Matching knee-length shorts continue the streamlined silhouette, accented by subtle piping that echoes the jacket's edges. The model's sharp, close-cropped haircut and neutral makeup underscore the collection's futuristic aesthetic. Surrounding the figure are large, fluffy blossoms in muted peach tones, their organic shapes contrasting gently with the outfit's clean lines and synthetic materials. The overall scene conveys an intriguing dialogue between nature and innovation, presenting a vision of modern fashion that is at once bold, refined, and forward-looking.\"",
+   "zh": "该样例的文生图 prompt（非 rubric）"
+  },
+  {
+   "group": "Fig.5 样例 2 的 rubric 逐条（原文）",
+   "en": "\"Object Count Consistency\": \"Verify that exactly two fledgling owls are present.\"",
+   "zh": "物体数量一致性：验证恰好有两只雏鸮。"
+  },
+  {
+   "group": "Fig.5 样例 2 的 rubric 逐条（原文）",
+   "en": "\"Object Placement and Spatial Reasoning\": \"Verify that the two owls are nestled side by side within a bed of dried grasses and twigs.\"",
+   "zh": "物体摆放与空间关系：验证两只鸮并排栖于干草与细枝铺成的窝里。"
+  },
+  {
+   "group": "Fig.5 样例 2 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Verify that each owl's downy plumage is mottled with white speckles atop a warm brown base.\"",
+   "zh": "属性准确性：验证每只鸮的绒羽为暖棕底带白色斑点。"
+  },
+  {
+   "group": "Fig.5 样例 2 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Verify that each owl has large luminous eyes rimmed in gold and encircled by soft facial discs.\"",
+   "zh": "属性准确性：验证每只鸮有金色镶边、被柔和面盘环绕的大而明亮的眼睛。"
+  },
+  {
+   "group": "Fig.5 样例 2 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Verify that one owl's beak is black and the other's is slightly paler.\"",
+   "zh": "属性准确性：验证一只喙为黑色、另一只略浅。"
+  },
+  {
+   "group": "Fig.5 样例 2 的 rubric 逐条（原文）",
+   "en": "\"Action Accuracy\": \"Verify that the owls are huddled closely together to reflect companionship and warmth.\"",
+   "zh": "动作准确性：验证两只鸮紧挨着依偎，体现陪伴与温暖。"
+  },
+  {
+   "group": "Fig.5 样例 2 的 rubric 逐条（原文）",
+   "en": "\"Scene Coherence\": \"Verify that the background includes dried grasses, twigs, slender stems, and dried blooms in a meadow setting.\"",
+   "zh": "场景连贯性：验证背景包含干草、细枝、细茎和干花的草地环境。"
+  },
+  {
+   "group": "Fig.5 样例 2 的 rubric 逐条（原文）",
+   "en": "\"Object Placement and Spatial Reasoning\": \"Check that surrounding grasses, stems, and dried blooms gently cradle and frame the owls.\"",
+   "zh": "物体摆放与空间关系：检查周围的草、茎和干花轻柔地环抱并框住两只鸮。"
+  },
+  {
+   "group": "Fig.5 样例 2 的 rubric 逐条（原文）",
+   "en": "\"Scene Coherence\": \"Verify that warm sunlight filters through tall meadow stalks, producing a gentle late-afternoon glow and natural shadows.\"",
+   "zh": "场景连贯性：验证暖阳透过高高的草茎，形成柔和的午后光晕与自然阴影。"
+  },
+  {
+   "group": "Fig.5 样例 2 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Confirm that the owls’ facial expressions convey curiosity as they peer outward.\"",
+   "zh": "属性准确性：确认鸮的表情流露好奇、向外张望。"
+  },
+  {
+   "group": "Fig.5 样例 2 的 rubric 逐条（原文）",
+   "en": "[该样例 prompt] \"Two fledgling owls, tiny and round, are nestled side by side within a bed of dried grasses and twigs. Their downy plumage, mottled with white speckles atop a warm brown base, catches the sunlight filtering through tall meadow stalks. Each owl's large, luminous eyes, rimmed in gold and encircled by soft facial discs, convey a look of curiosity as they peer outward. Delicate beaks, one black and one slightly paler, peek out from beneath their fluffy feathers. Surrounding them, slender stems and dried blooms shape a tranquil refuge that cradles these siblings. The scene captures a tender moment of close companionship, as they huddle together for warmth and security amidst the gentle glow of late afternoon.\"",
+   "zh": "该样例的文生图 prompt（非 rubric）"
+  },
+  {
+   "group": "Fig.5 样例 3 的 rubric 逐条（原文）",
+   "en": "\"Style and Prompt Consistency\": \"Verify that the image uses soft graphite strokes in a monochrome portrait and maintains the three-quarter profile angle as described.\"",
+   "zh": "风格与 prompt 一致性：验证图像为柔和石墨笔触的单色肖像，并保持四分之三侧脸角度。"
+  },
+  {
+   "group": "Fig.5 样例 3 的 rubric 逐条（原文）",
+   "en": "\"Aesthetic Quality\": \"Verify that the final image is high quality, with clear lines, balanced contrast, smooth shading, and no rendering artifacts.\"",
+   "zh": "美学质量：验证成图高质量，线条清晰、对比均衡、明暗平滑、无渲染伪影。"
+  },
+  {
+   "group": "Fig.5 样例 3 的 rubric 逐条（原文）",
+   "en": "\"Monochrome Compliance\": \"Ensure the image uses only shades of gray without any unintended colors.\"",
+   "zh": "单色合规：确保图像只用灰度，没有意外的颜色。"
+  },
+  {
+   "group": "Fig.5 样例 3 的 rubric 逐条（原文）",
+   "en": "\"Style and Prompt Consistency\": \"Verify that the texture and line work convincingly replicate soft graphite pencil strokes.\"",
+   "zh": "风格与 prompt 一致性：验证质感与线条令人信服地复现柔和石墨铅笔笔触。"
+  },
+  {
+   "group": "Fig.5 样例 3 的 rubric 逐条（原文）",
+   "en": "\"Object Count Consistency\": \"Verify that exactly one elderly woman is depicted in the portrait.\"",
+   "zh": "物体数量一致性：验证肖像中恰好描绘一位老年女性。"
+  },
+  {
+   "group": "Fig.5 样例 3 的 rubric 逐条（原文）",
+   "en": "\"Object Placement and Spatial Reasoning \": \"Ensure the subject’s face is oriented in a three-quarter profile as specified.\"",
+   "zh": "物体摆放与空间关系：确保主体面部朝向为四分之三侧脸。"
+  },
+  {
+   "group": "Fig.5 样例 3 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Confirm silvery hair styled in soft waves and a brimmed hat with a delicate ribbon match the prompt.\"",
+   "zh": "属性准确性：确认银发柔波浪、带精致丝带的宽檐帽符合 prompt。"
+  },
+  {
+   "group": "Fig.5 样例 3 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Ensure detailed lines trace gentle forehead contours, subtle eye creases, jawline slope, and a thoughtful expression.\"",
+   "zh": "属性准确性：确保细致线条勾勒出额头轮廓、眼角细纹、下颌弧线和沉思的表情。"
+  },
+  {
+   "group": "Fig.5 样例 3 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Verify that the dangling pearl earrings and leaf-like pendant are clearly rendered and capture subtle highlights.\"",
+   "zh": "属性准确性：验证垂坠珍珠耳环和叶形吊坠清晰呈现并带细微高光。"
+  },
+  {
+   "group": "Fig.5 样例 3 的 rubric 逐条（原文）",
+   "en": "\"Scene Coherence\": \"Verify that tonal shading lends depth and warmth and that the light source is consistent across the portrait.\"",
+   "zh": "场景连贯性：验证明暗赋予深度与温暖，且整幅肖像光源一致。"
+  },
+  {
+   "group": "Fig.5 样例 3 的 rubric 逐条（原文）",
+   "en": "[该样例 prompt] \"Rendered with precise, soft graphite strokes, this monochrome portrait captures an elderly woman in a three-quarter profile. Her silvery hair, styled in soft waves, peeks out beneath a brimmed hat adorned with a delicate ribbon. Greatly detailed lines trace the gentle contours of her forehead, the subtle creases around her watchful eyes, and the graceful slope of her jawline. A pair of dangling pearl earrings catches the faintest hint of light, complementing the ornate, leaf-like pendant that rests lightly against her collarbone. Her thoughtful expression, poised and dignified, evokes a lifetime of insight and quiet resilience, while the tonal shading lends both depth and warmth to the composition.\"",
+   "zh": "该样例的文生图 prompt（非 rubric）"
+  },
+  {
+   "group": "Fig.5 样例 4 的 rubric 逐条（原文）",
+   "en": "\"Style and Prompt Consistency\": \"Ensure the image evokes a stylized retro vintage travel poster aesthetic with bold shapes and color blocks.\"",
+   "zh": "风格与 prompt 一致性：确保图像呈现风格化复古旅游海报美学，形状大胆、色块分明。"
+  },
+  {
+   "group": "Fig.5 样例 4 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Verify that the lake’s surface is rendered in a glassy teal hue with clear reflections.\"",
+   "zh": "属性准确性：验证湖面为玻璃般的青绿色并有清晰倒影。"
+  },
+  {
+   "group": "Fig.5 样例 4 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Ensure mountain slopes display warm ochre and sienna tones as described.\"",
+   "zh": "属性准确性：确保山坡呈现暖赭色和赭石色调。"
+  },
+  {
+   "group": "Fig.5 样例 4 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Check that the sky’s layered clouds are in muted creams and greens.\"",
+   "zh": "属性准确性：检查天空分层云朵为柔和的奶油色与绿色。"
+  },
+  {
+   "group": "Fig.5 样例 4 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Confirm tall pine trees appear as dark silhouettes with sharp outlines.\"",
+   "zh": "属性准确性：确认高大松树呈深色剪影、轮廓锐利。"
+  },
+  {
+   "group": "Fig.5 样例 4 的 rubric 逐条（原文）",
+   "en": "\"Object Placement and Spatial Reasoning\": \"Verify the lake is in the foreground, trees along the shoreline, and mountains reflected appropriately.\"",
+   "zh": "物体摆放与空间关系：验证湖在前景、树沿岸、山倒影恰当。"
+  },
+  {
+   "group": "Fig.5 样例 4 的 rubric 逐条（原文）",
+   "en": "\"Scene Coherence\": \"Check that lighting, perspective, and environmental details form a cohesive alpine wilderness scene.\"",
+   "zh": "场景连贯性：检查光照、透视和环境细节构成连贯的高山荒野场景。"
+  },
+  {
+   "group": "Fig.5 样例 4 的 rubric 逐条（原文）",
+   "en": "\"Aesthetic Quality\": \"Assess that the image is high quality with crisp lines, harmonious colors, and no distracting artifacts.\"",
+   "zh": "美学质量：评估图像高质量，线条利落、色彩和谐、无干扰伪影。"
+  },
+  {
+   "group": "Fig.5 样例 4 的 rubric 逐条（原文）",
+   "en": "\"Scene Coherence\": \"Evaluate the harmony between teal, ochre, sienna, and muted neutrals across the composition.\"",
+   "zh": "场景连贯性：评估青绿、赭、赭石与柔和中性色在整个构图中的和谐。"
+  },
+  {
+   "group": "Fig.5 样例 4 的 rubric 逐条（原文）",
+   "en": "\"Scene Coherence\": \"Verify that shapes and color blocks are balanced and harmonious across the composition.\"",
+   "zh": "场景连贯性：验证形状与色块在整个构图中平衡和谐。"
+  },
+  {
+   "group": "Fig.5 样例 4 的 rubric 逐条（原文）",
+   "en": "[该样例 prompt] \"In this stylized retro landscape, a vast alpine lake stretches across the foreground, its glassy teal surface gently reflecting the rugged slopes of sun-drenched mountains. Tall, dark pine trees crowd the shoreline, their silhouettes contrasting with the warm ochre and sienna tones of the rocky ridges. Jagged peaks reach toward a sky patterned with soft, layered clouds in muted creams and greens, creating a serene yet dramatic vista. The composition evokes a vintage travel poster aesthetic, emphasizing bold shapes and harmonious color blocks. It captures the timeless beauty of mountainous wilderness, inviting viewers to imagine crisp air, silent waters, and the majesty of nature's grandeur.\"",
+   "zh": "该样例的文生图 prompt（非 rubric）"
+  },
+  {
+   "group": "Fig.5 样例 5 的 rubric 逐条（原文）",
+   "en": "\"OCR Alignment\": \"Ensure the glowing neon sign clearly reads “COELE” with correct letter shapes and placement.\"",
+   "zh": "OCR 对齐：确保发光霓虹招牌清晰写着“COELE”，字形与位置正确。"
+  },
+  {
+   "group": "Fig.5 样例 5 的 rubric 逐条（原文）",
+   "en": "\"Action Accuracy\": \"Verify the woman is leaning against the counter, holding a half-full wine glass in her slender fingers, and gazing thoughtfully at the neon sign.\"",
+   "zh": "动作准确性：验证女子倚着吧台、纤指握半杯酒，并若有所思地望着霓虹招牌。"
+  },
+  {
+   "group": "Fig.5 样例 5 的 rubric 逐条（原文）",
+   "en": "\"Object Count Consistency\": \"Verify that exactly one woman and one neon sign are present as specified in the prompt.\"",
+   "zh": "物体数量一致性：验证恰好一名女子和一块霓虹招牌。"
+  },
+  {
+   "group": "Fig.5 样例 5 的 rubric 逐条（原文）",
+   "en": "\"Object Count Consistency\": \"Confirm that exactly one half-full wine glass is present.\"",
+   "zh": "物体数量一致性：确认恰好一只半满酒杯。"
+  },
+  {
+   "group": "Fig.5 样例 5 的 rubric 逐条（原文）",
+   "en": "\"Object Placement and Spatial Reasoning\": \"Ensure the woman is positioned at the bar counter with bottles behind her and the neon sign casting light above.\"",
+   "zh": "物体摆放与空间关系：确保女子位于吧台旁，身后有酒瓶，霓虹招牌在上方投下光。"
+  },
+  {
+   "group": "Fig.5 样例 5 的 rubric 逐条（原文）",
+   "en": "\"Attribute Accuracy\": \"Verify that the woman has softly curled hair, an elegant satin dress, chandelier earrings, a beaded necklace, lacquered lips, and arched brows as described.\"",
+   "zh": "属性准确性：验证女子有柔软卷发、优雅缎面裙、吊灯耳环、串珠项链、亮漆唇和弧形眉。"
+  },
+  {
+   "group": "Fig.5 样例 5 的 rubric 逐条（原文）",
+   "en": "\"Scene Coherence\": \"Verify that the lighting creates pools of warm light and high-contrast shadows, evoking the moody elegance of film noir.\"",
+   "zh": "场景连贯性：验证光线形成暖光池与高对比阴影，营造黑色电影的忧郁优雅。"
+  },
+  {
+   "group": "Fig.5 样例 5 的 rubric 逐条（原文）",
+   "en": "\"Style and Prompt Consistency\": \"Ensure the image is rendered in black and white with a film noir aesthetic and moody high-contrast lighting.\"",
+   "zh": "风格与 prompt 一致性：确保图像为黑白、黑色电影美学与高对比的忧郁光线。"
+  },
+  {
+   "group": "Fig.5 样例 5 的 rubric 逐条（原文）",
+   "en": "\"Aesthetic Quality\": \"Assess overall image quality for sharpness, realistic lighting pools, and absence of artifacts to evoke a 1940s ambiance.\"",
+   "zh": "美学质量：评估整体清晰度、真实的光池、无伪影，以唤起 1940 年代氛围。"
+  },
+  {
+   "group": "Fig.5 样例 5 的 rubric 逐条（原文）",
+   "en": "\"Scene Coherence\": \"Verify that the bar environment—including wooden counter, low-hung lamps, and lined bottles—is cohesive and contextually appropriate.\"",
+   "zh": "场景连贯性：验证酒吧环境（木吧台、低垂吊灯、成排酒瓶）连贯且符合情境。"
+  },
+  {
+   "group": "Fig.5 样例 5 的 rubric 逐条（原文）",
+   "en": "[该样例 prompt] \"In the heart of a shadowy 1940s–inspired bar, a poised woman with softly curled hair and an elegant satin dress leans against the polished wooden counter, a half-full wine glass delicately held in her slender fingers. Her thoughtful gaze drifts toward the glowing neon sign that reads \"COELE,\" casting a faint halo over the bottles lined up behind her. The low-hung lamps create pools of warm light, accentuating the shimmer of her chandelier earrings and the subtle sparkle of her beaded necklace. An air of quiet contemplation wraps around her lacquered lips and arched brows, hinting at untold stories beneath her composed facade. The entire scene, rendered in timeless black and white, evokes the moody elegance of film noir, where every shadow whispers intrigue and every sip could mark the beginning of a secret moment.\"",
+   "zh": "该样例的文生图 prompt（非 rubric）"
+  }
+ ],
+ "items_note": "论文没有固定的全局清单，rubric 因 prompt 而异。本文件列出：(1) 生成 prompt 内置的 8 类 key 池（全量）；(2) 生成 prompt 中的示例输出 7 条（全量）；(3) Fig.3 概览图里金发士兵示例，原文只展示 #1 #2 #9 #10 四条（其余 6 条未展示）；(4) 附录 Fig.5 的 5 个样例（时装/雏鸮/石墨肖像/复古风景/酒吧霓虹）各 10 条 rubric 全量（含重复 key，条目前缀为 prompt 本身的那条为样例输入，不是 rubric）。Fig.5 图中的逐条 0/1 判决只以图像形式呈现，文字抽取里没有，故未列。",
+ "full_example": {
+  "input": "Fig.5 样例 1 的 prompt：见 items 中 Fig.5 样例 1 分组里标 [该样例 prompt] 的一条；另一个更短的例子是生成 prompt 内的 'Generate a photo that a white cat is playing soccer with a brown dog wearing a navy-white stripe sweater.'",
+  "rubric": "白猫踢球例的 7 条输出见 items；Fig.5 的各 10 条见 items。",
+  "verdicts": "原文未以文字给出逐条 0/1 判决（Fig.5 说明：'we generate evaluation key–criterion rubrics and score the generated rollout (image) per criteria'，判决在图中以标记形式呈现，文本不可抽）。",
+  "final": "原文未给出具体样例的最终分数；公式为通过条数/10。",
+  "source": "附录 Fig.1（生成 prompt 内示例）、Fig.5"
+ },
+ "prompt_template": "【一】候选 rubric 生成 prompt（附录 Fig.1 全文）：\nYou are an expert in evaluating the quality of images generated by text-to-image models. A user will provide a text prompt.\nYour task is to reason about the prompt and identify the key rubrics that real users would use to evaluate the\ngenerated image. You should consider the rubric categories listed below only if they are relevant to the prompt, and\nyou may add additional rubrics based on your expert judgment.\n1. OCR Alignment: If the text prompt explicitly or implicitly implies or requires text to appear in the image, evaluate whether\nany textual content (e.g., labels, signs, clothing text) within the generated image matches the OCR text that is\nimplied or stated in the prompt. If the text prompt says no OCR text/specific OCR text, you should have a corresponding\nrubric as well. If the given text prompt does not contain any OCR text related requirement, please do not return OCR-\nrelated rubric.\n2. Object Count Consistency: Include this if the prompt explicitly or implicitly specifies the number of key objects or\nsubjects. Assess whether the number of objects described in the prompt is accurately reflected in the image. If no\nspecific object count is mentioned in the text prompt, please do not return this count-related rubric.\n3. Attribute Accuracy: Include this if the prompt explicitly describes any appearance/attributes. Examine whether the\nattributes (e.g., adjectives like \"red\", \"shiny\", \"texture\") of each object in the image match those specified in the\nprompt.\n4. Action Accuracy: Include this if the prompt explicitly describes any actions/facial expression. Examine whether the actions\n(e.g., \"running\", \"holding\") of each object in the image match those specified in the prompt.\n5. Object Placement and Spatial Reasoning: Include this if the prompt implies or specifies spatial relations between objects.\nEvaluate whether the spatial relationships or positioning of objects in the image correspond to what is expected from\nthe prompt (e.g., \"the dog is sitting under the table\").\n6. Scene Coherence: Assess if the background, lighting, and object composition are visually coherent and contextually\nappropriate. Assess both the visual appeal of the image and whether the background scene or co-occurring objects are\ncontextually and semantically appropriate given the primary objects described in the prompt.\n7. Aesthetic Quality: If the given text prompt does not explicitly require the generated image to be a specific aesthetic level\n(e.g., blurry, noisy), assess whether the generated image has a high aesthetic quality. Otherwise, evaluate whether\nthe generated image meets the required aesthetic quality.\n8. Style and Prompt Consistency: Include this if the prompt mentions visual or artistic style. Assess whether the image adheres\nto the artistic or visual style stated in the prompt (e.g., \"a watercolor painting\", \"abstract\"). Check for stylistic\nfidelity and absence of unintended visual styles.\nPlease output up to 10 rubrics in a single JSON object.\nEach key should be a short rubric name, and each value should be a brief explanation.\nValid example:\n{\"Object Count Consistency\": \"Verify that exactly one cat is shown.\", \"OCR Alignment\": \"Ensure visible text matches prompt\ndescription.\"}\nInvalid example:\n\"Object Count Consistency\",\"Verify that exactly one cat is shown.\"\nStrictly follow this format:\n- A single JSON object, not a list.\n- Keys and values wrapped in double quotes.\n- No trailing commas or comments.\n- No line breaks within keys or values.\n- The output must be valid JSON parsable with Python json.loads().\n<EXAMPLE>\nInput text prompt: \"Generate a photo that a white cat is playing soccer with a brown dog wearing a navy-white stripe sweater.\"\nOutput rubrics:\n{\"Object Count Consistency (White Cat)\": \"Verify that exactly one white cat is present in the image, as specified by the\nprompt.\", \"Object Count Consistency (Brown Dog)\": \"Verify that exactly one brown dog is present in the image, as\nspecified by the prompt.\", \"Attribute Accuracy (White Cat Color)\": \"Verify that the cat’s fur is solid white without\nstray colors or markings.\", \"Attribute Accuracy (Dog Sweater)\": \"Verify that the dog is wearing a sweater with a\nclearly defined navy-and-white striped pattern.\", \"Action Accuracy (Soccer Play - Dog)\": \"Verify that the brown dog is\nengaged in a soccer-playing action, e.g., kicking or dribbling a soccer ball.\", \"Scene Coherence\": \"Verify that the\nbackground environment and lighting are contextually appropriate for a soccer game, e.g., grassy field, goalposts,\nstadium.\", \"Aesthetic Quality\": \"Verify that the final image is high quality: sharp focus, realistic lighting and\nshadows, natural textures, and absence of rendering artifacts.\"}\n</EXAMPLE>\n\n【二】rubric 精选 prompt（附录 Fig.2 全文）：\nYou are an expert in multimodal image evaluation. Your task is to select the ten most important and relevant evaluation\ncriteria (rubrics) for a given image generation prompt.\nYou are given:\n- A user prompt describing the image generation task.\n- A rubric_criteria_dict: a dictionary of candidate rubrics, where each key is a criterion name and the value is its detailed\ndescription.\nYour goal is to maximize prompt-grounded alignment (GenEval indicators) while ensuring basic visual quality and fidelity (DPG-\nBench indicators).\nThe final selection must strictly follow the priority and slot allocation below:\nI. Prompt-Grounded Fidelity (GenEval-priority, 6-7 slots)\nYou MUST fill at least 6 slots, up to 7, with rubrics that directly test whether the generated image matches the prompt.\nAlways include, if applicable:\n- Object identity and presence: object identity, object presence.\n- Attribute match: color, size, shape, color accuracy, attribute match.\n- Spatial or positional alignment: position alignment, layout accuracy, spatial logic.\n- Counting and quantity reasoning: counting accuracy, object number match, group detection.\n- Text and OCR: text legibility, OCR match, font clarity.\nIf the prompt does not explicitly mention some of these aspects, do not invent rubrics, but fill the remaining GenEval slots\nwith the most relevant object-grounded rubrics available.\nII. Visual Quality and Plausibility (DPG-priority, 3-4 slots)\nAfter filling GenEval slots, use 3-4 remaining slots for general visual quality and fidelity.\nAt least two of the following DPG-critical rubrics MUST always be included, if available in rubric_criteria_dict:\n1. Realism or physical consistency: realism, physical consistency.\n2. Scene and context consistency: scene consistency, object-context fit, background clarity.\nOther optional DPG rubrics to consider:\n- style match, artistic coherence.\n- emotion expression or gesture correctness, only if explicitly described in the prompt.\nIII. Rules and Output Format\n- Return a selected set of key-value pairs from rubric_criteria_dict as a JSON object.\n- Do not invent or modify rubrics.\n- Strictly follow the slot allocation:\n- 6-7 GenEval-priority rubrics first.\n- 3-4 DPG rubrics next.\n- If more than 10 rubrics are relevant, select only those most critical to evaluating success or failure of the generated image\n.\nInput format:\nrubric_criteria_list = {rubric_criteria_list}\nPrompt: \"{user_prompt}\"\nReturn a JSON list with the most important criteria from rubric_criteria_list.\n\n【三】图像评估 prompt（附录 Fig.3 全文）：\nDeveloper message:\nYou are evaluating whether a generated image satisfies the following visual quality criterion.\nYou will receive a user prompt that was used to generate the image and a visual quality evaluation criterion.\nYour job is to return 1 if the image fully satisfies the criterion, or 0 if it clearly fails.\nDo not explain or elaborate.\nOnly output: 1 or 0. Do not include explanations, just return the value.\nUser message:\n<image>\nThe prompt of the generated image that needs to be evaluated is:\n\"{user_prompt}\"\nEvaluation Criterion ({key}):\n{criterion}\nScoring Instructions:\n- Return 1 if the image fully satisfies the criterion.\n- Return 0 if the image clearly fails.\nOutput: 1 or 0 only.",
+ "source": "正文 Sec.3.2（Eq.2）；附录 A.1/A.2 Fig.1-3（三个 prompt 模板）；附录 Fig.5（rubric 样例）；附录 B.1-B.3（二值 vs 连续、M 消融、grader 消融）；附录 C（用户研究）",
+ "takeaway": "清单不是固定一套，而是『从 8 类 key 池里按 prompt 挑相关类、拆到每个对象/属性一条』，且 prompt 不涉及的类（如无文字则不出 OCR）直接不生成，可直接抄到修图指令分解；判官只回 0/1 + 等权平均，附录里二值比连续分更好，适合做抗噪奖励。"
+}

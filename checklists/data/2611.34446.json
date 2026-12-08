@@ -1,0 +1,36 @@
+{
+ "id": "2611.34446",
+ "short": "PreserveReward",
+ "who_writes": "训练后隐式：模型对每个样本现场写一段 consistency reasoning 再给分，没有人工固定清单，也没有显式 rubric 条目",
+ "size": "无清单；单一维度「非编辑内容一致性」，分数空间 S = {0, ..., 25}（26 档整数）。论文只有 10 页正文，无附录，无分档定义、无 prompt 模板",
+ "item_format": "输入 x = (编辑指令 u, 原图 I_src, 编辑图 I_edit)；输出 = <thinking> 一致性推理 + <score> 0-25 整数 <score>。训练监督目标 y_i = reference preservation target（人工标注的保持分，来自 EditScore 与 EditHF-1M）",
+ "judge_format": "生成推理后，对 26 个候选分数 token 的概率归一化得到分数分布 p(s|x,r)；训练损失 Score-MSE = 对分布上每个候选分的 ((s - y)/25)^2 按概率加权求期望。评测时用成对准确率：偏好的编辑得分更高即对，参考为平局时分差 < 1e-5 算对",
+ "aggregate": "无多条聚合，直接一个 0-25 分。训练总损失 L_total = L_score + lambda_dist * sum_j z_j * L_dist_j，z_j 为梯度路由指示（每步至多一个教师）；教师分数分布先做最小 KL 投影校准：min KL(q || q_teacher) s.t. E_q[((s-y)/25)^2] <= b（b=0.01）",
+ "usage": "训练奖励模型（Qwen3.5-9B / Qwen3.8-27B 基座，veRL，on-policy self-distillation + Score-MSE），再作为 GRPO 奖励给 Qwen-Image-2.1 做 RL（Flow-Factory，rank-64 LoRA，每指令采样 16 个候选）",
+ "items": [],
+ "items_note": "无条目：论文没有 checklist / rubric 条目，也没有 0-25 分档的文字定义（无 0-5、6-10 之类档位描述）。唯一与『分』有关的原文是 S={0,...,25} 与归一化 (s-y)/25。",
+ "full_example": {
+  "input": "Remove the flower vase from the table while keeping the rest of the scene unchanged.（Fig.2 的编辑指令，附原图+编辑图，图中无文字描述）",
+  "rubric": "原文未给出",
+  "verdicts": "Fig.2 学生输出示意（OCR 抽出的原文，被截断）：<thinking> The flower vase has been removed as instructed. However, the teacup's…<thinking>；图中标注 Local Appearance Inconsistency / Global Spatial Inconsistency",
+  "final": "<score> 13 <score>（Fig.2 学生输出，满分 25）",
+  "source": "Fig.2；另有 Fig.4(A) 两例指令：Change the color of the gnome on the left to purple；Remove the pair of glasses from the stack of magazines（仅给指令，无输出文字）"
+ },
+ "prompt_template": "原文未给出（论文无附录，没有学生 prompt、也没有局部/联合教师 prompt）。教师只在『输入』上不同：局部教师 x_G = (u, G)，仅看指令+匹配裁剪对 G={(C_src_m, C_edit_m)}；联合教师 x_F = (u, I_src, I_edit, G)，在裁剪对之外还看整图对。学生推理时只有 (u, I_src, I_edit)。原文对两位教师的职责描述：'The local teacher focuses on matched crops to detect subtle changes in subject identity, textures, and visual attributes, preventing fine-grained inconsistencies from being overlooked. The joint teacher additionally incorporates the full image pair to assess object counts, spatial relationships, and scene layout, distinguishing intended edits from unintended changes.'",
+ "teachers": {
+  "local_teacher_original": "The local teacher examines matched crops from the source and edited images to identify subtle changes in subject identity and texture.",
+  "joint_teacher_original": "The joint teacher additionally observes the full image pair, considering object counts, spatial relationships, and scene layout to assess whether local changes are consistent with the editing intent.",
+  "fig2_labels": "Local: Detect identity / Surface texture / Local attribute changes（Fine-grained Details）；Joint: Assess object counts / Spatial relations / Scene layout（Global Context）",
+  "routing": "批次级硬路由：j* = 空集 若 R_G<0 且 R_F<0；否则取 R_j 最大者，平局选局部教师。R_j = lambda_dist * <g_score, g_j>",
+  "crop_construction": "Qwen3.8-27B 定位『consistency-relevant targets』并抽匹配裁剪；Qwen3.5-397B 评估 grounding 质量过滤不准的定位；最终 12,231 样本（EditScore 10,000 + EditHF-1M 2,231）"
+ },
+ "fig5_rubric": {
+  "caption": "Figure 5. Qualitative comparison after RL fine-tuning with different reward models.",
+  "instruction": "Move the lower coffee cup to the immediate left of another nearby coffee cup.",
+  "scores": "EditScore-7B Rubric: 3 / 5；RationalRewards-8B Rubric: 2 / 5；PreserveReward-9B Rubric: 5 / 5",
+  "note": "这是三个 RL 后编辑器出图的 rubric 分（5 分制，具体评分者与 rubric 文字原文未给出；极可能对应 KRIS-Bench 单图一致性 1-5 分：'the single-image consistency score (1–5), which measures how well the output retains source attributes that the instruction does not ask to change.'）。正文：'Compared with the baselines, PreserveReward better preserves non-edited content while accurately executing the editing instruction, reducing unintended visual changes.'"
+ },
+ "eval_scoring_original": "For GEdit-Bench v1 and GEditBench v2, we use the same VIEScore-derived over-editing score (0–10), where higher scores indicate fewer unintended changes.（评分者 GPT-6.1-Sol，比较原图与出图）",
+ "source": "全文 10 页：3.1 Task Formulation（S={0..25}）、3.2 Privileged Visual Conditioning、Fig.2、4.1 Training Data Construction、4.1 Evaluation Metrics、Fig.5。无 Appendix。",
+ "takeaway": "这篇没有可抄的显式分档文字或 prompt，值得抄的是做法：单一『非编辑内容保持』维度给 0-25 细粒度分、取分数 token 分布做期望误差训练，并用匹配裁剪对（局部）+整图（全局）两种视角让模型学会看细微身份/纹理变化；推理只需指令+整图对。"
+}
