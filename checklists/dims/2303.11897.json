@@ -1,74 +1,76 @@
 {
  "id": "2303.11897",
  "short": "TIFA",
- "one_line": "GPT-3 一次性按文本拆元素出 yes/no+四选一题，VQA 答对率当分",
+ "one_line": "出题模型（GPT-3）只看文本指令，一次性按元素拆出是非题和四选一题；判官（VQA 模型）答对的比例就是分数",
  "source": {
-  "summary": "清单每条文本现写：GPT-3 只看文本指令，用 15 条人工例子一次出题，再用 UnifiedQA 过滤；不看图。",
+  "summary": "出题模型（GPT-3 code-davinci-002）只看文本指令、不看出图，每个文本提示词现写一份清单（题目）；作者人工只写了 15 条示例，所有样本共用。",
   "points": [
-   "训练时：无训练，免训练评测框架；人工只写 15 条固定 in-context 例子（全局一份）。",
-   "推理时：每个文本 prompt 用 GPT-3 code-davinci-002（temperature 0）单次推理，完成抽元素、分类、出题。",
-   "生成时只看文本，不看生成图；每个元素 2 题（1 道应答 yes 的二元题 + 1 道答案为该元素的四选一题）。",
-   "后续为可复现，用 TIFA v1.0 的题微调并发布了 LLaMA 2 (7B) 出题模型（Sec 4.3 脚注）。"
+   "没有任何训练：作者人工写死 15 条示例放进提示词（few-shot，即给模型几条示例照着做），所有文本提示词共用这一份。",
+   "每个文本提示词，出题模型（temperature 0）单次完成抽元素、分类、出题，再用 UnifiedQA 过滤题目。",
+   "出题时只看文本，不看出图；每个元素出 2 题（1 道答案为 yes 的是非题 + 1 道答案为该元素的四选一题）。",
+   "为了可复现，作者用 TIFA v1.0 的题微调并发布了 LLaMA 2 (7B) 出题模型（Sec 4.3 脚注）。"
   ],
-  "detail": "“We annotate 15 examples and use them as in-context examples for GPT-3 to follow… identical examples are used for all text inputs, leading to a fixed and limited amount of human annotation cost. We use code-davinci-002 engine for question generation, and the decoding temperature is 0.”（Sec 3.1：标 15 条例子，所有文本共用，人工成本固定有限）。TIFA v1.0 共 4,081 prompt、25,829 题，题目预先生成，评测时无需重新生成。"
+  "detail": "“We annotate 15 examples and use them as in-context examples for GPT-3 to follow… identical examples are used for all text inputs, leading to a fixed and limited amount of human annotation cost. We use code-davinci-002 engine for question generation, and the decoding temperature is 0.”（Sec 3.1：标 15 条示例，所有文本共用，人工成本固定有限）。TIFA v1.0 共 4,081 个提示词、25,829 题，题目预先生成，评测时无需重新生成。"
  },
  "dims": {
   "summary": "几乎全是指令遵循（文本里每个元素有没有画出来）；没有非编辑区保持、画质、美感。",
   "points": [
    "12 个元素类别（Sec 3.1/Fig 5）：object、animal/human、food、activity、counting、color、material、spatial、location、shape、attribute、other，全部属指令遵循。",
-   "平均 6.3 题/prompt、4.3 元素/prompt；每元素 2 题。",
-   "无画质瑕疵、美感、非编辑区保持类条目；原文明确让标注者只看忠实度，不看画质（Sec 5.1）。",
-   "附录 F prompt 里实际写了 13 个类别词（多一个 human），正文合并为 12 类。"
+   "平均每个提示词 6.3 题、4.3 个元素；每元素 2 题。",
+   "没有画质瑕疵、美感、非编辑区保持类条目；原文明确让人工标注员只看忠实度，不看画质（Sec 5.1）。",
+   "附录 F 的提示词里实际写了 13 个类别词（多一个 human），正文合并为 12 类。"
   ],
   "detail": "类别示例词：Object: table,train,bus；Color: red,white,blue；Counting: two,three,several；Spatial: above,below,right；Other: punk, starry night。这是文生图任务，没有原图，所以没有『编辑区外保持』这一类。"
  },
  "usage": {
-  "summary": "只用于评测（〔用法：只做评测/标注〕）：VQA 模型逐题答，答对率就是分数，不蒸馏、不当奖励。",
+  "summary": "清单只用于评测：判官（VQA 模型）在出图上逐题作答，答对比例就是分数；不训练任何模型。",
   "points": [
-   "〔用法：只做评测/标注〕 只用于评测/benchmark：给文生图模型打忠实度分并按类别诊断。",
-   "推理时：清单（题）由 LM 生成，另一个 VQA 模型在图上作答，题目不当 prompt 喂给被评模型。",
-   "无训练用途；不是 RL 奖励，也没蒸馏给学生。",
-   "Sec 5.3 用分类别准确率找出模型弱项（多物体组合、空间关系、活动绑定）。"
+   "评测时用来给文生图模型打忠实度分，并按元素类别诊断弱项。",
+   "判官打分时：题目由出题模型写好，判官（VQA 模型）在出图上逐题回答；题目不当提示词喂给被评的生图模型。",
+   "没有训练用途：不训练判官，也不拿分数当奖励去训生图模型，也没有教小模型模仿打分（蒸馏）。",
+   "Sec 5.3 用分类别准确率找出生图模型的弱项（多物体组合、空间关系、活动绑定）。"
   ],
-  "detail": "原文用法是免训练的 reference-free 指标：「TIFA… uses visual question answering (VQA) to measure the faithfulness of a generated image to its text input」。评测流程见 Fig 4：先出题并过滤，再让 VQA 模型在生成图上答题，与金标比对。"
+  "detail": "原文用法是免训练、不需要参考图的评测指标：「TIFA… uses visual question answering (VQA) to measure the faithfulness of a generated image to its text input」。评测流程见 Fig 4：先出题并过滤，再让判官（VQA 模型）在出图上答题，与标准答案比对。"
  },
  "judge_agg": {
-  "summary": "每题是/否（答案与金标一致 0/1），汇总取平均通过率，无加权。",
+  "summary": "每题答对记 1、答错记 0，总分 = 各题答对比例的平均，不加权。",
   "points": [
-   "判题：VQA 对每道题在选项中取 argmax p(a|I,Q)；不会多选的模型先自由生成，再用 SBERT 选最相似选项。",
-   "单图分 faithfulness = 答对题数 / 总题数，范围 [0,1]。",
-   "benchmark 分 = 所有 prompt 的 TIFA 平均；也可按元素类别分别算 VQA accuracy。",
-   "推荐 VQA 为 mPLUG-large；无加权、无取最小、无总分直出。"
+   "判官（VQA 模型）对每道题在选项里取概率最高的那个；不支持选择题的模型先自由作答，再用 SBERT 选最相似的选项。",
+   "单张图的忠实度 = 答对题数 / 总题数，范围 [0,1]。",
+   "整个评测集的分 = 所有提示词得分的平均；也可按元素类别分别算准确率。",
+   "论文推荐用 mPLUG-large 当判官；无加权、无取最小、无总分直出。"
   ],
-  "detail": "公式：faithfulness(T,I) = (1/N) * sum_i 1[A_VQA_i = A_i]。题目过滤规则：UnifiedQA 选择题答案等于金标，且自由回答与金标的词级 F1 > 0.7 才保留。"
+  "detail": "公式：faithfulness(T,I) = (1/N) * sum_i 1[A_VQA_i = A_i]。题目过滤规则：UnifiedQA 选择题答案等于标准答案，且自由回答与标准答案的词级 F1 > 0.7 才保留。"
  },
  "grounding": {
   "summary": "没有：每题只有答案对错，不指区域、不给证据文字。",
   "points": [
-   "VQA 输出只是选项，不含 bbox、区域或解释。",
+   "判官只输出选项，不含 bbox、区域或解释。",
    "可追溯性来自题目本身：错题能定位到具体元素和类别（如 color、counting）。",
-   "原文提到 VQA 模型可能不关注图的相关区域，但没有做定位。"
+   "原文提到判官可能没看图中相关区域，但没有做定位。"
   ],
   "detail": "元素粒度的诊断是靠题目对应的元素类别，而不是图像位置。原文未给出区域级 grounding。"
  },
  "quality_ctrl": {
-  "summary": "题目用 UnifiedQA 自动过滤，抽检 1000 题只有 7 题不合理；并有人工答题验证 VQA。",
+  "summary": "题目用 UnifiedQA 自动过滤，人工抽检 1000 题只有 7 题不合理；另有人工对判官做验证。",
   "points": [
-   "UnifiedQA 交叉验证：与 GPT-3 金标不一致的题丢掉。",
+   "UnifiedQA 交叉验证：与出题模型给的标准答案不一致的题丢掉。",
    "人工抽检 1000 条过滤后的题，7 条不合理（如选项里没有正确答案），约 0.7%。",
-   "VQA 侧：人工按 Likert 打 800 张图（160 prompt，每图 2 人），Krippendorff α=0.67；另有人工直接答题对照 VQA（Table 3）。",
-   "为避免 GPT-3 变化导致不可复现，题目预生成固定为 v1.0。"
+   "判官侧：人工按 Likert（五档打分）给 800 张图打分（160 个提示词，每图 2 人），Krippendorff α=0.67；另有人工直接答题与判官对照（Table 3）。",
+   "为避免 GPT-3 变化导致不可复现，题目预先生成并固定为 v1.0。"
   ],
   "detail": "“Only 7 are considered not reasonable (e.g., generated choices do not include a correct answer).” 未报告『过滤前后』对最终相关性的消融。"
  },
  "worth": {
-  "summary": "证明比 CLIPScore、caption 方法更贴人评，但没有『用清单 vs 不用清单』的严格消融；有单图 1.6 秒的成本。",
+  "summary": "证明比 CLIPScore、看图写描述的方法更贴近人工评分，但没有「用清单 vs 不用清单」的严格对照；每张图约 1.6 秒。",
   "points": [
-   "Table 2（800 张图人评忠实度 Likert）Spearman：CLIPScore 33.2，METEOR 34.0，TIFA(mPLUG) 59.7；TIFA(VILT) 49.3。",
+   "Table 2（800 张图人工忠实度 Likert 打分）Spearman 相关：CLIPScore 33.2，METEOR 34.0，TIFA(mPLUG) 59.7；TIFA(VILT) 49.3。",
    "Kendall τ：CLIPScore 23.1，TIFA(mPLUG) 47.2。",
-   "Table 3：VQA 准确率 mPLUG 84.5、VILT 76.1；TIFA 与人工答题的相关性 76.8 vs 60.9，VQA 越强越准。",
-   "成本：mPLUG 每图约 1.6s（不批处理）；每个 prompt 需 1 次 LM 推理；原文无『不拆题 vs 拆题』或过滤前后消融。"
+   "Table 3：判官答题准确率 mPLUG 84.5、VILT 76.1；TIFA 与人工答题的相关性 76.8 vs 60.9，判官越强越准。",
+   "成本：mPLUG 每图约 1.6s（不批处理）；每个提示词需 1 次出题模型调用；原文无「不拆题 vs 拆题」或过滤前后对照。"
   ],
-  "detail": "“TIFA has much higher correlation with human judgments than CLIPScore (Spearman’s ρ = 0.60 vs. 0.33)”（摘要/引言）。局限：VQA 模型在动漫、抽象艺术上可能不够好；运行比一次 CLIP 慢。"
- }
+  "detail": "“TIFA has much higher correlation with human judgments than CLIPScore (Spearman’s ρ = 0.60 vs. 0.33)”（摘要/引言）。局限：判官在动漫、抽象艺术上可能不够好；运行比一次 CLIP 慢。"
+ },
+ "trains": "不训练，只评测",
+ "trains_note": "免训练评测框架，清单只用于给出图打分"
 }

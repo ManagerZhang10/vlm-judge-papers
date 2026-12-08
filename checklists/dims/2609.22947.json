@@ -1,46 +1,46 @@
 {
  "id": "2609.22947",
  "short": "RewardVerse",
- "one_line": "同一模型先只看提示词现写5主题加权rubric，再逐主题soft-logits打分，RGPO联训",
+ "one_line": "同一个 Qwen2.5-VL-7B 先只看提示词写出5个主题的加权清单，再按清单逐主题打分，出题和打分一起联训",
  "source": {
-  "summary": "训练时种子清单由Gemini-3.1-Pro按维度离线自演化；推理时学生自己看提示词现写，每个(维度,prompt)一份，不看视频。",
+  "summary": "出题模型（Gemini-3.1-Pro）在训练前按评价维度写好种子清单；判官打分时，由同一个 Qwen2.5-VL-7B 只看提示词、不看视频，为每个（维度, 提示词）现写一份清单。",
   "points": [
-   "训练(Stage1)：每维30对偏好，Gemini-3.1-Pro 做 Propose/Verify/Revise，Verify 需能复现 yw>yl 才收下；输入含查询和两条视频。",
-   "种子池经两级 Jaccard 去重，再用 MCR2 采样压到 M=5 条/维，每维一份固定种子清单。",
-   "训练(Stage2)：生成器(与打分器共享同一 Qwen2.5-VL-7B)按 q 采样动态 rubric，用对齐种子主题的 BGE-M3 余弦相似度加偏好奖励优化。",
-   "推理：生成器只吃 q=(维度d, 文本prompt p)，输出 theme/weight/tips 的 JSON，不看视频；每个样本现写。"
+   "训练前（第1阶段）：每个维度取30对偏好对（同一提示词下两条视频，人工标了哪条更好），出题模型（Gemini-3.1-Pro）做 Propose/Verify/Revise，Verify 要能复现 yw>yl（人工选的更好）才收下；此时输入含查询和两条视频。",
+   "种子清单经两级 Jaccard 去重，再用 MCR2 采样压到每维 M=5 条，每维一份固定种子清单。",
+   "训练出题模型时（第2阶段）：按查询 q 采样动态清单，奖励是和种子主题的 BGE-M3 余弦相似度加偏好奖励；出题和打分共用同一个 Qwen2.5-VL-7B。",
+   "判官打分时：模型只吃 q=(维度d, 文本提示词p)，输出 theme/weight/tips 的 JSON，不看视频，每个样本现写一份。"
   ],
-  "detail": "原文：'the generator takes only the query q as input without seeing the video y. This decoupling prevents the generator from producing biased, video-dependent rubrics'（生成器只看查询、不看视频，避免清单随视频好坏偏松或偏严）。出处 §4.1 Module 1、§4.2 Seed Rubric Self-Evolving。每次生成5个theme、各至少2条tips（见抽取数据）。"
+  "detail": "原文：'the generator takes only the query q as input without seeing the video y. This decoupling prevents the generator from producing biased, video-dependent rubrics'（出题部分只看查询、不看视频，避免清单随视频好坏偏松或偏严）。出处 §4.1 Module 1、§4.2 Seed Rubric Self-Evolving。每次生成5个theme、各至少2条tips。"
  },
  "dims": {
-  "summary": "全是视频生成的评价维度，没有图像编辑里的指令遵循/保持；与修图最近的是画质和美感。",
+  "summary": "评价维度全是视频生成的，没有图像编辑里的指令遵循或保持；和修图最接近的是画质和美感。",
   "points": [
    "EvalVerse 16 维分6大轴：视觉概念设计(角色、场景)、表演(一致性、动作、表情)、摄影(构图、镜头、节奏)、美学、情感、多镜头剪辑。",
-   "映射统一分类：画质瑕疵≈D9 Visual Quality；美感≈D10色彩/D11材质/D12光照；指令遵循无专门维度(文本对齐TA只在VGRB零样本测)；非编辑区保持无对应。",
+   "对照统一分类：画质瑕疵≈D9 Visual Quality；美感≈D10色彩/D11材质/D12光照；指令遵循无专门维度（文本对齐 TA 只在 VGRB 上直接零样本测，即不给示例、不微调）；非编辑区保持无对应。",
    "其他：时序一致性、运动、镜头、情绪、剪辑等视频专属维度。",
    "每维生成的清单固定5个theme、各≥2条tips；权重在(0,1)和为1，如 Fig.7 Visual Quality 样例各约0.2。"
   ],
   "detail": "16维定义见 Appendix A.2，如 D9 'Low-level perceptual quality, temporal consistency, and absence of digital artifacts'。每维的tips是随prompt变的执行要点，theme数量固定。"
  },
  "usage": {
-  "summary": "〔用法：闭源按清单打标签→蒸馏〕〔用法：直接当强化学习奖励〕混合：学生自己生成清单并按清单打分，当视频生成RL的奖励；清单本身也用RL训练。",
+  "summary": "同一个 Qwen2.5-VL-7B 先写清单、再按清单给视频打分；训练完的它拿去给 Wan-2.2 视频生成模型当奖励。清单最终训练的是判官，判官之后再用来训生成模型。",
   "points": [
-   "训练：偏好奖励 sigmoid(S(yw)-S(yl)) + 格式奖励 + 人工分差校准损失，GRPO联训生成器和打分器(Stage2 生成器用R2，打分器只吃校准损失)。",
-   "推理：同一模型先写清单，再把清单(theme+tips)放进打分prompt，逐theme出分(〔用法：学生自写清单再打分〕学生自己生成再打分)。",
-   "下游：该模型作奖励，对 Wan-2.2-A14B 做 GRPO(Visual Quality)，属〔用法：直接当强化学习奖励〕直接当RL奖励。",
-   "也用于零样本pointwise评测(〔用法：只做评测/标注〕)。"
+   "训练判官时：偏好奖励 sigmoid(S(yw)-S(yl)) + 格式奖励 + 人工分差校准损失，用强化学习算法 GRPO 同时更新出题和打分两个角色（第2阶段出题用 R2，打分只吃校准损失）。",
+   "判官打分时：同一个模型先写清单，再把清单（theme+tips）放进打分提示词，逐主题给分。",
+   "训练视频生成模型时（判官当奖励）：用该判官对 Wan-2.2-A14B 做 GRPO（Visual Quality）。",
+   "也直接用于零样本 pointwise（一次看一条视频打分）评测。"
   ],
-  "detail": "原文：Stage1 用固定种子rubric更新共享策略的打分角色；Stage2 学习生成器。'The generator and scorer share the same backbone and are distinguished by role-specific prompts'。Gemini只在离线造种子时用，上线不参与。"
+  "detail": "原文：第1阶段用固定种子清单更新共享模型的打分角色；第2阶段训出题角色。'The generator and scorer share the same backbone and are distinguished by role-specific prompts'。Gemini只在训练前造种子清单时用，训练完的判官打分时不再调用。"
  },
  "judge_agg": {
-  "summary": "每个theme打1–5分，取5个token的logits做期望，再按权重加和得连续总分；单视频pointwise。",
+  "summary": "判官对每个主题打1–5分，取这5档的概率算期望分，再按权重加成连续总分；一次看一条视频（pointwise）。",
   "points": [
-   "每theme：读 '1'~'5' 五个rating token的logit，softmax后取期望 c_k（soft-logits）。",
-   "汇总：S = sum w_k * c_k，加权求和，权重由生成器给。",
-   "训练信号是成对偏好，推理是单视频pointwise，避免成对位置偏差(A.1.6)。",
-   "Gemini等闭源只能给文本float，打分后平局很多(V4里2/3的对平局)。"
+   "每个主题：读 '1'~'5' 五个评分 token 的概率（soft-logits，即用概率取期望分，而不是只取一个数），得到期望分 c_k。",
+   "总分 S = 各主题期望分按权重加和，权重由出题部分给出。",
+   "训练信号是成对偏好，打分时只看单条视频，避免成对比较的位置偏差(A.1.6)。",
+   "Gemini 等闭源模型只能给文本小数，打分后平局很多（V4 里 2/3 的对平局）。"
   ],
-  "detail": "公式(2)(3)。原文发现自然语言打分会塌缩到高分段，soft-logits才能拉开分数(V2→V3 标准差 0.258→0.471)。"
+  "detail": "公式(2)(3)：S = sum w_k * c_k。原文发现自然语言打分会塌缩到高分段，soft-logits 才能拉开分数（V2→V3 标准差 0.258→0.471）。"
  },
  "grounding": {
   "summary": "没有，只有theme+tips文字和分数，无区域、bbox或证据引用。",
@@ -52,24 +52,26 @@
   "detail": "输出格式为 theme_1: _ … theme_5: _，一行数字，没有观察文字(附录prompt细节见A.4.1，未逐条核对)。"
  },
  "quality_ctrl": {
-  "summary": "种子清单有验证闭环和去重压缩；生成的动态清单靠RL奖励和格式检查约束，未报告清单本身准确率，也无人工复核。",
+  "summary": "种子清单有验证闭环和去重压缩；之后生成的清单靠奖励和格式检查约束，未报告清单本身准确率，也无人工复核。",
   "points": [
-   "Verify：种子rubric必须在训练偏好对上复现 yw>yl 才接受，失败则据批评Revise。",
+   "Verify：种子清单必须在训练偏好对上复现 yw>yl（人工选的更好）才接受，失败则据批评 Revise。",
    "两级 Jaccard 去重 + MCR2 压到5条。",
-   "生成器奖励含格式检查(JSON schema、权重和为1)与和种子主题的BGE-M3相似度。",
+   "出题部分的奖励含格式检查（JSON schema、权重和为1）与和种子主题的 BGE-M3 相似度。",
    "未提到对清单本身的人工复核，也未报告清单准确率；只用下游相关性间接衡量。"
   ],
   "detail": "见 §4.2、§4.3 公式(10)。"
  },
  "worth": {
-  "summary": "有消融，清单有用但不是唯一功劳；小数据下收益明显。成本原文未给出。",
+  "summary": "有消融：清单有用但不是唯一功劳，小数据下收益明显；成本原文未给出。",
   "points": [
    "Table 3(EvalVerse，16维平均PLCC/SRCC)：完整0.530/0.416；无rubric、同480对训练(e)0.439/0.351；零样本无rubric(d)0.361/0.234。",
-   "去掉Stage2动态化(b，退回静态种子)0.456/0.364；去掉Stage1预热(a)0.431/0.355；去掉分层tips(c，平铺)0.497/0.398。",
+   "去掉第2阶段动态化(b，退回静态种子)0.456/0.364；去掉第1阶段预热(a)0.431/0.355；去掉分层tips(c，平铺)0.497/0.398。",
    "Table 5(Gemini-3.1-Pro，1K测试集，文本打分)：加rubric后PLCC 0.490→0.593，SRCC 0.480→0.564，但bias从-0.398到-0.584，更偏低。",
    "Table 4(Qwen2.5-VL-7B，240)：加rubric+soft-logits(V3)分数标准差0.258→0.471；成对准确率0.795→0.754，原文说V1/V4数字只在非平局子集上算。下游Wan-2.2 Imaging Quality 0.640→0.653。",
-   "成本(token/延迟/调用次数)：原文未给出，推理多一次生成清单。"
+   "成本（token/延迟/调用次数）：原文未给出；打分前多一次生成清单。"
   ],
   "detail": "原文：'Under the same 480-pair budget, direct rubric-free pointwise training (e) improves only slightly over its zero-shot counterpart (d) and remains well below Full RGPO'。注意(c)(b)(a)分别对比层级tips、动态清单、预热，不是单独的有无清单对比；有无清单的干净对比在Table 4/5。"
- }
+ },
+ "trains": "判官→再当奖励训生成模型",
+ "trains_note": "联训出题+打分；训好后当奖励训 Wan-2.2 视频模型"
 }

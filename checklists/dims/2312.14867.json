@@ -1,76 +1,78 @@
 {
  "id": "2312.14867",
  "short": "VIEScore",
- "one_line": "每类任务一套固定 rubric，0/10 锚点逐项打分，取最小再几何平均",
+ "one_line": "作者人工为每类任务写死一套评分说明，判官只对 0 和 10 两端锚点逐项打分，各类取最小再几何平均",
  "source": {
-  "summary": "人工写死：每类任务一套固定的提示词模板，不是每个样本现写，也没有训练阶段。",
+  "summary": "作者人工在评测前，为每类任务写死一套提示词模板（所有样本共用），没有训练阶段。",
   "points": [
-   "训练时：无，VIEScore 零样本、不训练任何模型（原文称不需要 fine-tuning）。",
-   "推理时：作者人工写好 context prompt + rating prompt 模板，全局固定，按任务类型（生成/编辑/控制/主体驱动等）选用。",
-   "写的时候只看任务定义和 ImagenHub 人评指南（SC/PQ 两方面），不看任何具体样本。",
-   "运行时只把指令、原图（如有）、生成/编辑后的图填进占位符，judge 模型（GPT-4v/GPT-4o/Gemini/LLaVA）看图后现打分。"
+   "不训练任何模型：VIEScore 是零样本（不给示例、不微调，直接让模型按提示词做），原文称不需要 fine-tuning。",
+   "作者人工写好背景提示词（context prompt）和评分提示词（rating prompt）模板，按任务类型（生成/编辑/控制/主体驱动等）选用，所有样本共用。",
+   "写模板时只看任务定义和 ImagenHub 人评指南（SC=语义一致、PQ=感知质量两方面），不看任何具体样本。",
+   "判官打分时，把指令、原图（如有）、出图填进占位符，由判官（论文称 MLLM，如 GPT-4v/GPT-4o/Gemini/LLaVA）看图后现场打分。"
   ],
-  "detail": "原文附录 Prompt Design：prompt 分 context prompt（'You are a professional digital artist...' + JSON 输出格式）和 rating prompt（RULES + 子分定义）。人评口径来自 ImagenHub：Semantic Consistency 与 Perceptual Quality 两方面。原文未说明 rubric 是如何迭代得到的。"
+  "detail": "原文附录 Prompt Design：prompt 分 context prompt（'You are a professional digital artist...' + JSON 输出格式）和 rating prompt（RULES + 子分定义）。人评口径来自 ImagenHub：Semantic Consistency 与 Perceptual Quality 两方面。原文未说明模板是如何迭代得到的。"
  },
  "dims": {
-  "summary": "两大类：语义一致（含指令遵循和保持）和感知质量（自然度+瑕疵），共 3–4 个子分。",
+  "summary": "分两大类：语义一致（SC，含指令遵循和保持）和感知质量（PQ，含自然度和瑕疵），共 3–4 个子分。",
   "points": [
    "指令遵循：文本引导编辑的 SC 子分1「编辑成功度」，0–10。",
    "非编辑区保持：SC 子分2「过度编辑程度」，0 = 与原图完全不同，10 = 最小改动且有效。",
    "画质瑕疵：PQ 子分2 评畸变、水印、划痕、脸模糊、异常身体部位、主体不协调。",
-   "美感/真实感：PQ 子分1「自然度」，看距离感、阴影、光照是否合理，不是审美评分。",
-   "其他：其他任务有遵循引导图、主体相似度等子分；多概念组合 SC 三项（正文描述，附录无模板）。"
+   "真实感：PQ 子分1「自然度」，看距离感、阴影、光照是否合理，不是审美评分。",
+   "其他任务另有遵循引导图、主体相似度等子分；多概念组合有 SC 三项（正文描述，附录无模板）。"
   ],
   "detail": "PQ 对所有任务固定 2 项（naturalness, artifacts）。编辑任务 SC 2 项；生成任务 SC 1 项；控制引导和主体驱动 SC 各 2 项。每项都只给 0 和 10 两端锚点定义。"
  },
  "usage": {
-  "summary": "只用于评测：把模板喂给闭源 judge 零样本打分，与人评求相关，不训练也不当奖励。",
+  "summary": "作者人工写的模板只用于评测：判官（GPT-4v/GPT-4o/Gemini/LLaVA）拿模板零样本打分，再与人评求相关；清单最终不训练任何模型。",
   "points": [
-   "〔用法：只做评测/标注〕 只用于评测：GPT-4v/GPT-4o/Gemini/LLaVA 等作 judge，输出分数与 reasoning。",
-   "〔用法：当提示词喂给学生〕形式：rubric 作为 prompt 直接喂给 judge 模型，评估时不产出独立清单。",
-   "另测了 one-shot ICL（加一个示例）作为变体，不是主方案。",
-   "不用于蒸馏，也不用于 RL 奖励（原文未涉及）。"
+   "评测时，判官按模板输出分数和简短 reasoning（理由）。",
+   "模板直接当提示词喂给判官，判官不另外产出清单。",
+   "另测了 one-shot ICL（在提示词里加一个示例让模型照着做）作为变体，不是主方案。",
+   "论文没有用判官分数训练判官，也没有当奖励训练生图/编辑模型（原文未涉及）。"
   ],
   "detail": "原文强调 VIEScore 零样本、无需微调，输出 JSON {score:[...], reasoning:'...'}，reasoning 用于可解释性（Figure 1）。评估指标为 Metric-to-Human Spearman 相关（M-H SC/PQ/O），人人相关作上限。"
  },
  "judge_agg": {
-  "summary": "每个子分 0–10 打整数，SC 和 PQ 各取最小，再开方相乘得总分。",
+  "summary": "判官对每个子分打 0–10 整数，SC 和 PQ 各取最小，再取几何平均得总分。",
   "points": [
-   "每条：0–10 整数分，只定义 0 和 10 锚点，中间档位不细分。",
-   "SC = min(各 SC 子分)；PQ = min(各 PQ 子分)（短板决定）。",
-   "总分 O = sqrt(SC × PQ)（几何平均）；附录示例 SC=min(7,9,0)=0。",
-   "一次调用 judge 看完全部输入图和指令，同时输出所有子分。"
+   "每项打 0–10 整数分，只定义 0 和 10 两端的含义，中间档位不细分。",
+   "SC = 各 SC 子分取最小；PQ = 各 PQ 子分取最小（短板决定）。",
+   "总分 O = sqrt(SC × PQ)；附录示例 SC=min(7,9,0)=0。",
+   "判官一次调用就看完全部输入图和指令，同时输出所有子分。"
   ],
   "detail": "与 ImagenHub 人评一致：人评每图由三名标注者打分，取平均得 SC、PQ，再逐实例几何平均得 O。公式字符在文本抽取中不全，此处按文意还原。"
  },
  "grounding": {
-  "summary": "没有位置证据：只给分数加一段简短 reasoning，无 bbox、无区域。",
+  "summary": "没有位置证据：判官只给分数加一段简短 reasoning，无 bbox、无区域。",
   "points": [
    "每个子分只有一个数字，没有指到具体区域。",
-   "reasoning 是整体简短文字（prompt 要求 concise and short），不是逐条证据。",
-   "原文承认 MLLM 容易漏掉小块编辑，把前后图当成相同（Figure 5）。"
+   "判官的 reasoning 是整体简短文字（prompt 要求 concise and short），不是逐条证据。",
+   "原文承认判官容易漏掉小块编辑，把前后图当成相同（Figure 5）。"
   ],
   "detail": "原文只把 reasoning 视为可解释性的一部分，没有对 reasoning 本身的正确性做评估。"
  },
  "quality_ctrl": {
-  "summary": "几乎没有：rubric 本身没有验证、过滤或修订过程的报告，只靠最后与人评的相关性间接检验。",
+  "summary": "几乎没有：模板本身没有验证、过滤或修订过程的报告，只靠判官分数与人评的相关性间接检验。",
   "points": [
-   "未报告 rubric 本身的准确率，也无去重、修订。",
-   "间接验证：整套方法与 ImagenHub 人评做 Spearman 相关。",
+   "未报告模板本身的准确率，也无去重、修订。",
+   "间接验证：判官分数与 ImagenHub 人评做 Spearman 相关。",
    "人评本身也不高：ImagenHub 人评者间 Krippendorff's alpha 仅 0.4。",
    "工程性过滤：GPT-4v 因隐私政策拒绝评含真人的图，作者用关键词匹配丢弃这些结果。"
   ],
   "detail": "Table 1：7 个任务综合，Human Raters M-H_O 0.4558，GPT-4o 0shot 0.4041。原文正文提到 GPT-4o 与人评相关 0.4，人与人 0.45。"
  },
  "worth": {
-  "summary": "无「有清单 vs 无清单」消融；但有 0-shot vs 1-shot 和 PQ 是否带输入的对比，编辑任务上 judge 明显弱于人。",
+  "summary": "无「有清单 vs 无清单」消融；但有 0-shot vs 1-shot 和 PQ 是否带输入图的对比，编辑任务上判官与人评相关明显偏低。",
   "points": [
-   "原文无「用 rubric vs 不用 rubric」消融。",
+   "原文无「用模板 vs 不用模板」消融。",
    "Table 1 综合 7 任务 M-H_O：人 0.4558，GPT-4o 0shot 0.4041，GPT-4o 1shot 0.3770，Gemini-Pro 0shot 0.3048，GPT-4v 0shot 0.3266。",
-   "文本引导编辑（Table 2）：人 O 0.4184，GPT-4o 0shot 0.3821，GPT-4v 0shot 0.2456；SC 项 GPT-4o 0.4062 vs 人 0.4230，但 PQ 项 0.4863 vs 人 0.5052。",
+   "文本引导编辑（Table 2）：人 O 0.4184，GPT-4o 0shot 0.3821，GPT-4v 0shot 0.2456；SC 项 GPT-4o 0.4062 vs 人 0.4230，PQ 项 0.4863 vs 人 0.5052。",
    "Table 5：PQ 提示里去掉输入图，文本编辑 GPT-4v PQ 相关由 0.2256 升到 0.4274（带输入 vs 不带输入）。",
    "成本（token、延迟、调用次数）：原文未给出。"
   ],
   "detail": "one-shot ICL 对多数模型反而降低相关，原文称这可能反映 MLLM 多图理解能力有限；LLaVA 等开源模型相关很低（如多概念 LLaVA 0shot O 0.1070）。局限：MLLM 常把小改动前后图视为相同，导致编辑任务相关性低于生成任务。"
- }
+ },
+ "trains": "不训练，只评测",
+ "trains_note": "零样本，判官不微调，也不当奖励"
 }

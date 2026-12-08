@@ -1,20 +1,20 @@
 {
  "id": "2608.26956",
  "short": "RubricRM",
- "one_line": "学生模型逐样本现写3-5个带权重维度，再两图逐维打0-4分",
+ "one_line": "判官（Qwen3.5-4B/9B）每个样本先自己写3-5个带权重的维度，再对两张图逐维打0-4分，选出更好的一张",
  "source": {
-  "summary": "训练时由 Gemini 3.1 Pro 在已知人类偏好标签下替每对样本写 rubric 轨迹；推理时学生（Qwen3.5-4B/9B）自己逐样本现写，不存全局清单。",
+  "summary": "训练判官时，大模型标注员（Gemini 3.1 Pro）先看到人工已选好的那张图，再为每对图事后写出清单和逐维打分，当作标准答案；判官（Qwen3.5-4B/9B）打分时没有这个标准答案，每个样本自己先写清单，不存全局清单。",
   "points": [
-   "训练时：教师 Gemini 3.1 Pro 看 指令+原图（编辑任务）+两张候选图+人类偏好标签，生成四个字段：任务意图分析、带权重的评分维度、每维分档描述、两张图的逐维评分。",
-   "教师不是独立标注者，偏好标签来自人类（编辑数据取自 EditReward-Data，共 30,695 条；文生图 31,835 条）。",
-   "推理时：学生模型在同一次前向里先写 rubric（意图、3-5 个原子维度、权重和为100%）再给 Image A/B 打分，每个样本现写。",
-   "只有 0-4 分档的五档文字是固定的（C.1/C.2 提示词里写死），维度和权重不固定。",
-   "数据覆盖靠 DeepSeek-V3.2 做指令分类并均衡采样，不参与写 rubric。"
+   "训练判官时：大模型标注员 Gemini 3.1 Pro 看指令、原图（编辑任务）、两张候选图和人工偏好标签，写出四样东西：任务意图分析、带权重的评分维度、每维分档描述、两张图的逐维评分。",
+   "大模型标注员不是独立打标签的人：偏好标签来自人工（编辑数据取自 EditReward-Data，共 30,695 条；文生图 31,835 条）。",
+   "判官打分时：在同一次输出里先写清单（意图、3-5 个原子维度、权重和为100%），再给 Image A/B 打分，每个样本各写一份。",
+   "固定的只有 0-4 分档的五档文字（C.1/C.2 提示词里写死），维度和权重不固定。",
+   "数据覆盖靠 DeepSeek-V3.2 做指令分类并均衡采样，它不参与写清单。"
   ],
-  "detail": "原文 3.2：\"we provide the human preference label yj to the teacher together with the prompt and candidate images ... the teacher model is not used as an independent preference annotator\"（把人类偏好标签一并给教师，教师只负责把标签转成结构化 rubric 轨迹）。C.2 提示词要求 Intent Mining 时看 editing instruction and original image，选 3-5 个维度、每个维度必须 atomic、权重和 100%。附录 B.3 另用 Claude Sonnet 5 和 GPT-5.6 Luna 做教师对照，正式流程用的是 Gemini 3.1 Pro。教师合成提示词全文原文未给出。"
+  "detail": "原文 3.2：\"we provide the human preference label yj to the teacher together with the prompt and candidate images ... the teacher model is not used as an independent preference annotator\"（论文称老师；把人工偏好标签一并给它，它只负责把标签转成结构化的清单和打分记录）。C.2 提示词要求 Intent Mining 时看 editing instruction and original image，选 3-5 个维度、每个维度必须 atomic（不可再拆）、权重和 100%。附录 B.3 另用 Claude Sonnet 5 和 GPT-5.6 Luna 做大模型标注员对照，正式流程用的是 Gemini 3.1 Pro。提示词全文原文未给出。"
  },
  "dims": {
-  "summary": "没有固定分类，教师生成的维度里编辑任务大致一半是指令执行，另有保持、画质；没有单独的美感类，只有风格/真实感。",
+  "summary": "没有固定分类；大模型标注员写出的维度里，编辑任务大致一半是指令执行，另有保持、画质；没有单独的美感类，只有风格/真实感。",
   "points": [
    "指令遵循（Table 9 Instruction & Edit 四个原子）：Instruction alignment 8.88%、Object edit 7.72%、Text editing 5.47%、Attribute edit 4.45%，合计约 26.5% 的维度条数，平均权重 35.4-39.6。",
    "非编辑区保持（Preservation）：Source preservation 20.90%、Subject preservation 5.78%，合计约 26.7%，平均权重 31.4/33.5。",
@@ -22,25 +22,25 @@
    "美感：只有 Style transfer 3.97%（平均权重 35.5），没有独立美感维度；样例里出现 Thematic Style & Aesthetics (30%)。",
    "每个样本 3-5 个维度，编辑数据平均 3.2 个（Table 1），文生图平均 3.9 个。"
   ],
-  "detail": "原文 Table 9 把教师生成的编辑维度聚成四大组十二个 rubric atom，Dim. share 是占全部解析出的维度的百分比。上面各类百分比是对 Table 9 的求和，归类到统一分类是我们做的映射，原文没有这样分。附录 D.2 样例的三个维度：Text Accuracy & Placement (40%)、Thematic Style & Aesthetics (30%)、Content Preservation (30%)。C.2 提示词里 Intent Mining 明确要求考虑 content preservation requirements，但不强制必含某类维度。"
+  "detail": "原文 Table 9 把大模型标注员生成的编辑维度聚成四大组十二个 rubric atom，Dim. share 是占全部解析出的维度的百分比。上面各类百分比是对 Table 9 的求和，归类到统一分类是我们做的映射，原文没有这样分。附录 D.2 样例的三个维度：Text Accuracy & Placement (40%)、Thematic Style & Aesthetics (30%)、Content Preservation (30%)。C.2 提示词里 Intent Mining 明确要求考虑 content preservation requirements，但不强制必含某类维度。"
  },
  "usage": {
-  "summary": "上线是学生自己写清单再按清单打分（成对判断）；训练时清单来自教师，GRPO 阶段固定教师 rubric 只让学生练打分。",
+  "summary": "判官打分时：同一个判官先自己写清单，再对两张图逐维打 0-4 分，输出哪张更好。清单最终训练的是判官（先模仿大模型标注员，再用强化学习练打分）；论文没有拿它去训生图/编辑模型。",
   "points": [
-   "推理时：〔用法：学生自写清单再打分〕学生自己生成清单再按清单打分，输出两图逐维分数、加权总分和 \\boxed{A}/\\boxed{B}；用于文生图和图像编辑的成对偏好评测/奖励。",
-   "训练 SFT：〔用法：闭源按清单打标签→蒸馏〕式的教师合成轨迹，但学生要完整学会输出清单+打分（上线时仍输出清单，所以不是蒸馏后不输出清单）。",
-   "训练 GRPO：〔用法：直接当强化学习奖励〕式的维度级奖励，但是只 rollout 打分部分，rubric 固定用教师的（Fixed-Rubric Rollout），保证维度一一对应。",
-   "论文只在偏好准确率基准上评测 RubricRM，原文未见把它当奖励去训练生成/编辑模型的实验。"
+   "判官打分时：被训练好的判官（Qwen3.5-4B/9B）先写清单，再按清单打分，输出两图逐维分数、加权总分和 \\boxed{A}/\\boxed{B}；文生图和图像编辑都用，一次看两张图比较（成对）。",
+   "训练判官第一步，监督微调（SFT，拿标注好的输入-答案直接训）：让判官模仿大模型标注员写的清单和打分，要完整学会既写清单又打分（所以判官打分时仍要写清单）。",
+   "训练判官第二步，强化学习算法 GRPO：只练「按给定清单打分」这一步，清单固定用大模型标注员写的（Fixed-Rubric Rollout），保证维度一一对应，按维度给奖励。",
+   "论文只在偏好准确率基准上评测 RubricRM，原文未见把它当奖励去训生图/编辑模型的实验。"
   ],
-  "detail": "原文 3.3.2：\"During training, Rj is treated as a given evaluation protocol ... This fixed-rubric design is used only during training. At inference time, RubricRM still generates the rubric and scores the candidates end to end.\"（训练固定 rubric，推理端到端自己写）。A.2 说明：GRPO 应理解为校准“给定 rubric 下的打分”，而不是直接优化 rubric 生成。奖励公式 R = sum w_i * b_i * phi_i，其中 b_i = 1 - |Δpred - Δgt| / (2(smax-smin))，方向因子 phi 为 1.0/0.6/0.1（同向/一边为零/反向）。GRPO 超参：G=8、lr 5e-7、KL 0.05、σth=0.05。"
+  "detail": "原文 3.3.2：\"During training, Rj is treated as a given evaluation protocol ... This fixed-rubric design is used only during training. At inference time, RubricRM still generates the rubric and scores the candidates end to end.\"（训练时清单固定，打分时判官端到端自己写）。A.2 说明：GRPO 应理解为校准“给定清单下的打分”，而不是直接优化清单生成。奖励公式 R = sum w_i * b_i * phi_i，其中 b_i = 1 - |Δpred - Δgt| / (2(smax-smin))，方向因子 phi 为 1.0/0.6/0.1（同向/一边为零/反向）。GRPO 超参：G=8、lr 5e-7、KL 0.05、σth=0.05。"
  },
  "judge_agg": {
   "summary": "每维 0-4 分档，两张图各打一遍，权重加权求和，分高者胜，平分也必须选一个。",
   "points": [
    "每条：0-4 五档（Failed/Poor/Fair/Good/Excellent）+ 一句简短分析，不是是非题。",
-   "汇总：S(I_k) = sum_i w_i * s_i^k，权重和为 1，由模型自己给；比较 S(A) 与 S(B)。",
-   "是成对判断，同一次输出里对两张图分别打；最终必须输出 \\boxed{A} 或 \\boxed{B}。",
-   "没有取最小值或一票否决，权重全由模型按指令动态分配（样例里文字准确占 40%）。"
+   "汇总：总分 = 各维分数按权重加权求和（S(I_k) = sum_i w_i * s_i^k，权重和为 1，由判官自己给）；比较 S(A) 与 S(B)。",
+   "一次看两张图比较（成对）：同一次输出里对两张图分别打分；最终必须输出 \\boxed{A} 或 \\boxed{B}。",
+   "没有取最小值或一票否决，权重全由判官按指令动态分配（样例里文字准确占 40%）。"
   ],
   "detail": "C.2 提示词：\"Preference: You must output exactly one answer -- \\boxed{A} or \\boxed{B}. A definitive choice is required even when scores are tied.\"（平分也必须选）。Final Conclusion 部分要求写出加权总分的计算并保留 2 位小数。"
  },
@@ -51,28 +51,30 @@
    "提示词和样例里没有 bbox、区域坐标或裁剪放大等设计，原文未给出。",
    "可检查性来自“可读的维度、权重、分档标准”，而不是空间定位。"
   ],
-  "detail": "论文称输出是 inspectable judgment trace（可检查的判断轨迹），指的是意图、维度、权重、分档和逐维分析，不涉及空间定位。教师合成字段里有 dimension-level assessments with scores，即逐维文字评估。"
+  "detail": "论文称输出是 inspectable judgment trace（可检查的判断轨迹），指的是意图、维度、权重、分档和逐维分析，不涉及空间定位。大模型标注员写的记录里有 dimension-level assessments with scores，即逐维文字评估。"
  },
  "quality_ctrl": {
-  "summary": "训练轨迹做了格式和方向两道过滤，另有稳定性和跨教师分析，但没有报告清单本身的准确率。",
+  "summary": "训练用的清单和打分记录做了格式和方向两道过滤，另有稳定性和跨模型分析，但没有报告清单本身的准确率。",
   "points": [
-   "第一道过滤：丢弃缺维度、分数越界、权重和不为100%、解析不出最终偏好的轨迹。",
-   "第二道过滤：用加权总分算出的偏好方向必须和人类标签一致，教师结论与标签矛盾的样本删除。",
+   "第一道过滤：丢弃缺维度、分数越界、权重和不为100%、解析不出最终偏好的记录。",
+   "第二道过滤：用加权总分算出的偏好方向必须和人工标签一致，大模型标注员结论与标签矛盾的样本删除。",
    "文生图补充数据：三位专家按10分制打分，只留分差超过5分且意见一致的对；测试集 GenAI-Bench-Verified 也是三人一致才留。",
    "清单稳定性（Table 13）：同一指令采样5次，维度相似度 0.763（生成）/0.800（编辑），权重差 0.102/0.110。",
-   "跨教师（Table 14）：Gemini/Claude/GPT 三家在 400 对上，至少共享一个维度的平均 91.5%，至少覆盖一半的 62.0%，平均重叠 0.534；没有人工逐条复核清单的描述。"
+   "换大模型标注员（Table 14）：Gemini/Claude/GPT 三家分别写在 400 对上，至少共享一个维度的平均 91.5%，至少覆盖一半的 62.0%，平均重叠 0.534；没有人工逐条复核清单的描述。"
   ],
-  "detail": "3.2 Trajectory Quality Control 原文：\"discard trajectories with missing dimensions, out-of-range scores, weights that do not sum to 100%, or those from which a final preference cannot be parsed. Second, we verify that the weighted total scores of the synthesized trajectory yield a preference direction consistent with the label\"。局限性（Limitations）承认：教师模型是闭源模型，偏差可能被学生继承。保留的样本数、被过滤的比例原文未给出。"
+  "detail": "3.2 Trajectory Quality Control 原文：\"discard trajectories with missing dimensions, out-of-range scores, weights that do not sum to 100%, or those from which a final preference cannot be parsed. Second, we verify that the weighted total scores of the synthesized trajectory yield a preference direction consistent with the label\"。局限性（Limitations）承认：大模型标注员是闭源模型，偏差可能被被训练的判官继承。保留的样本数、被过滤的比例原文未给出。"
  },
  "worth": {
-  "summary": "有“有清单 vs 无清单”的对比：监督信号换成 rubric 轨迹比只给偏好标签高，多数基准高 1-5 点；成本未报告。",
+  "summary": "有“训练时有清单 vs 只给偏好标签”的对比：用清单加打分记录训判官，比只给偏好标签训，多数基准高 1-5 点；成本未报告。",
   "points": [
-   "Table 12（同一骨干、同一偏好数据，SFT 里把 rubric 轨迹换成只给标签）：Qwen3.5-9B 编辑，MMRB2 73.8 对 69.2（-4.6）、EditReward-ERB 45.0 对 40.8（-4.2）、EditScore-ERB 85.1 对 83.9（-1.2）。",
+   "Table 12（同一骨干、同一偏好数据，监督微调里把清单记录换成只给标签）：Qwen3.5-9B 编辑，MMRB2 73.8 对 69.2（-4.6）、EditReward-ERB 45.0 对 40.8（-4.2）、EditScore-ERB 85.1 对 83.9（-1.2）。",
    "Qwen3.5-4B 编辑：MMRB2 71.5 对 69.2（-2.3）、EditReward-ERB 43.6 对 39.4（-4.2），但 EditScore-ERB 83.3 对 85.4，label-only 反而高 2.1。",
-   "Table 5（编辑，9B）：基座 MMRB2 64.4，+SFT 73.8，+RL 75.4；EditScore-ERB 72.0，85.1，85.6。SFT 贡献大头，GRPO 再加 0.5-1.6。",
+   "Table 5（编辑，9B）：基座 MMRB2 64.4，+SFT 73.8，+RL 75.4；EditScore-ERB 72.0，85.1，85.6。监督微调（SFT）贡献大头，强化学习（GRPO）再加 0.5-1.6。",
    "Table 3：RubricRM-Edit-9B 在 EditScore-ERB Avg 85.6，高于 Gemini 3.1 Pro 的 81.6 和 EditReward-7B 的 78.3。",
-   "成本：推理要生成整段 rubric 和逐维分析，token 数和延迟原文未给出；GRPO 阶段的 saturated-group 过滤对稳定性有帮助（Figure 3，无具体数字）。"
+   "成本：判官打分时要生成整段清单 和逐维分析，token 数和延迟原文未给出；GRPO 阶段的 saturated-group 过滤对稳定性有帮助（Figure 3，无具体数字）。"
   ],
-  "detail": "Table 12 是最直接的“用清单 vs 不用清单”对比，但对比的是训练监督形式（有 rubric 轨迹 vs 只有最终偏好），不是推理时给不给清单；推理时不生成清单的对照原文未见。Table 3 里的基线（Gemini 3.1 Pro 等）是用 chain-of-thought 成对比较提示词评测，不是同一骨干的无 rubric 版本。原文 4.3：\"Rubric-trajectory SFT accounts for most of the improvement\"。训练成本：8 张 NVIDIA H20，SFT lr 5e-6 跑 2 个 epoch，推理 token/延迟原文未给出。"
- }
+  "detail": "Table 12 是最直接的“用清单 vs 不用清单”对比，但对比的是训练监督形式（有 清单记录 vs 只有最终偏好），不是判官打分时给不给清单；判官打分时不生成清单的对照原文未见。Table 3 里的基线（Gemini 3.1 Pro 等）是用 chain-of-thought 成对比较提示词评测，不是同一骨干的无 rubric 版本。原文 4.3：\"Rubric-trajectory SFT accounts for most of the improvement\"。训练成本：8 张 NVIDIA H20，SFT lr 5e-6 跑 2 个 epoch，判官打分的 token 数和延迟原文未给出。"
+ },
+ "trains": "判官",
+ "trains_note": "监督微调+GRPO 训判官；未见训生成模型"
 }

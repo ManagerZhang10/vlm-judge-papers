@@ -1,20 +1,20 @@
 {
  "id": "2604.11626",
  "short": "RationalRewards",
- "one_line": "固定四维1-4分rubric；老师按偏好标签反推理由，学生先写理由再打分",
+ "one_line": "作者人工写死四维 1-4 分评分说明；大模型标注员照人工偏好结果事后写理由，教被训练的判官（Qwen3-VL-8B）先写理由再打分",
  "source": {
-  "summary": "维度是人工写死的全局一份四维 rubric；每个样本的「理由」由 Qwen3-VL-32B 老师照已知偏好标签反推，再蒸馏给 8B 学生，上线时学生自己写理由。",
+  "summary": "作者人工写死一份四维评分说明（每维 1-4 档），所有样本共用。训练判官时，大模型标注员（Qwen3-VL-32B-Instruct，论文称老师）在已知人工偏好结果的前提下事后写理由，用来教被训练的判官（8B）。",
   "points": [
-   "维度/档位：人工固定四维，每维 1–4 档锚点（附录 Table 7–10），全样本共用，不是逐样本现写。",
-   "训练时：Qwen3-VL-32B-Instruct 老师看（指令、两张图、已知偏好标签）写成对理由；再让老师逐图单独打分并以通过校验的成对理由作提示，得到逐图理由+1–4分。",
-   "训练数据来自现成偏好对：EditReward 30K（编辑）+ HPDv3/RapidData 50K（文生图），人工只提供偏好标签，不写理由。",
-   "推理时：8B 学生（RationalRewards）只看指令+图（编辑任务含原图），自己先写理由再给分，不需偏好标签。",
-   "原文未给出：编辑任务里学生是否同时看原图的明确输入格式在正文外的细节；rubric 中 Image Faithfulness 仅编辑任务用。"
+   "维度和档位：作者人工固定四维，每维 1–4 档锚点（附录 Table 7–10），全样本共用，不是每个样本现写。",
+   "训练判官时：大模型标注员（Qwen3-VL-32B-Instruct）同时看指令、两张图和人工已选好的那张，写出成对理由；再让它逐张图单独打分，并把通过校验的成对理由当提示，得到每张图的理由加 1–4 分。",
+   "训练数据来自现成偏好对（同一指令下两张图，人工标了哪张更好）：EditReward 30K（编辑）+ HPDv3/RapidData 50K（文生图）；人工只给偏好结果，不写理由。",
+   "判官打分时：被训练的判官（Qwen3-VL-8B，RationalRewards）只看指令和图（编辑任务含原图），自己先写理由再给分，不需要人工偏好结果。",
+   "原文未给出：编辑任务里判官是否同时看原图的明确输入格式在正文外的细节；Image Faithfulness 一维仅编辑任务用。"
   ],
-  "detail": "原文：「the Teacher (Qwen3-VL-32B-Instruct) generates rationales conditioned on the known preference label y」（老师以已知偏好标签为条件生成理由，把开放评判变成有针对的解释）。Pointwise 阶段：「providing the validated pairwise rationale z_pair as a reference hint」。数据：「30K query-preference pairs from EditReward … 50K pairs from HPDv3 and RapidData」（§3 Training Data）。"
+  "detail": "原文：「the Teacher (Qwen3-VL-32B-Instruct) generates rationales conditioned on the known preference label y」（大模型标注员以已知偏好结果为条件写理由，把开放评判变成有针对的解释）。逐张图打分阶段（pointwise，一次看一张图）：「providing the validated pairwise rationale z_pair as a reference hint」。数据：「30K query-preference pairs from EditReward … 50K pairs from HPDv3 and RapidData」（§3 Training Data）。"
  },
  "dims": {
-  "summary": "四类固定维度：指令遵循、非编辑区保持、画质/物理合理性、文字渲染；没有单独的美感维。每维 4 档，共 4 条（非逐条细则清单）。",
+  "summary": "四类固定维度：指令遵循、非编辑区保持、画质/物理合理性、文字渲染；没有单独的美感维。每维 4 档，共 4 条，不是逐条细则清单。",
   "points": [
    "Text Faithfulness（指令遵循）：1 维。",
    "Image Faithfulness（非编辑区/输入保持，含背景、风格、光照、身份）：1 维，仅编辑任务，T2I 为 N/A。",
@@ -24,23 +24,23 @@
   "detail": "来自附录 Table 7–10 的 rubric：每维 4（完全/无瑕疵）到 1（严重）四个档位描述，允许浮点插值如 2.5。条数：4 维 x 4 档锚点；没有每维再拆子条目。"
  },
  "usage": {
-  "summary": "多用法并存：当 RL 奖励（训练时）、测试时让生成器按评语改提示词（GCR）、也用于偏好预测评测；学生自己写理由再打分。",
+  "summary": "训练判官：32B 大模型标注员写的理由和分，教 8B 判官自己写理由再打分（蒸馏）。训好的判官再当奖励训生图/编辑模型，也可在生图时按评语改提示词，并在偏好基准上评测。最终训练的是判官，之后又拿去训生成模型。",
   "points": [
-   "〔用法：学生自写清单再打分〕学生自己写理由和分：推理时 8B 学生先写 Detailed Judgement 再给每维分。",
-   "〔用法：直接当强化学习奖励〕直接当 RL 奖励：DiffusionNFT 里用适用维度均分做奖励，并按组内归一化。",
-   "〔用法：闭源按清单打标签→蒸馏〕训练该判官本身是老师（32B）蒸馏给学生（8B），但蒸馏的是「理由+分」而非只有分，上线时学生仍输出理由。",
-   "测试时 Generate–Critique–Refine：任一维 < 3.0 就用 Refined Request 重生成，只迭代一轮；另用于数据筛选（均分 < 3.0 的 prompt 进 RL）。",
-   "〔用法：只做评测/标注〕同时在偏好预测基准上做评测（Table 1）。"
+   "判官打分时：被训练的判官（Qwen3-VL-8B）先写 Detailed Judgement，再给每维分，不需要人工偏好结果。",
+   "训练判官时：用大模型标注员（32B）的「理由+分」教 8B 判官（蒸馏，用大模型的结果当标准答案教小模型），教的是理由加分，不只是分数。",
+   "训练生图/编辑模型时（判官当奖励）：用 DiffusionNFT（强化学习算法），取适用维度均分当奖励，并在同组内标准化（减均值再除以波动）。",
+   "拿判官评测时：先生成、再让判官点评、最后改写提示词重生成（Generate–Critique–Refine）；任一维 < 3.0 就用改写后的提示词重生成，只迭代一轮；均分 < 3.0 的 prompt 另用于筛选强化学习训练数据。",
+   "同时在偏好预测基准上做评测（Table 1）。"
   ],
-  "detail": "原文：「if any dimension score falls below a threshold of 3.0, the refined request is fed back to the generator」；RL 用 DiffusionNFT。奖励式和 GCR 额外输出见 Table 11 与 §3.2。"
+  "detail": "原文：「if any dimension score falls below a threshold of 3.0, the refined request is fed back to the generator」；训练生成模型用 DiffusionNFT。奖励式和 Generate–Critique–Refine 的额外输出见 Table 11 与 §3.2。"
  },
  "judge_agg": {
-  "summary": "每维 1–4 浮点分（带理由），适用维度等权平均当奖励；成对版给 A/B 分和 Winner；测试时看是否有维度低于 3.0。",
+  "summary": "每维 1–4 浮点分（带理由），适用维度等权平均当奖励；成对（一次看两张图）版给 A/B 分和 Winner；判官打分时看是否有维度低于 3.0。",
   "points": [
-   "Pointwise：每维 1–4 浮点分，先理由后分，不适用写 N/A。",
-   "Pairwise：每维给 Score A / Score B，最后给 Winner。",
-   "汇总：r = 对适用维度 s_d 等权平均（排除 N/A），再在组内归一化 r = 0.5 + 0.5*clip((r-mean)/Z,-1,1)。",
-   "阈值：任一维 < 3.0 触发重写提示词；均分 < 3.0 的 prompt 用于 RL。"
+   "逐张打分（pointwise）：每维 1–4 浮点分，先理由后分，不适用写 N/A。",
+   "成对比较：每维给 Score A / Score B，最后给 Winner。",
+   "总分 = 适用维度（排除 N/A）的平均分，训练生图/编辑模型时再在同组内标准化：r = 0.5 + 0.5*clip((r-mean)/Z,-1,1)。",
+   "阈值：任一维 < 3.0 触发重写提示词；均分 < 3.0 的 prompt 用于强化学习训练。"
   ],
   "detail": "来自方法与附录的聚合公式（见 judge_format 抽取）：对适用维度均值，无加权、无取最小。"
  },
@@ -54,24 +54,26 @@
   "detail": "原文：「RationalRewards is further fine-tuned to generate structured referring expressions that describe problematic regions. These expressions are used by GroundingDINO to localize the regions … SAM」。"
  },
  "quality_ctrl": {
-  "summary": "用一致性过滤：把理由单独喂回老师、不给偏好标签，看能否还原偏好，只留通过的，约 72% 保留；没有人工复核理由，也没报告理由本身的准确率。",
+  "summary": "一致性过滤：把理由单独喂回大模型标注员（32B）、不给偏好结果，看能否还原人工偏好，只留通过的，约 72% 保留；没有人工复核理由，也没报告理由本身的准确率。",
   "points": [
-   "一致性过滤：留下 argmax P(y'|x,z)=y 的样本，剔除幻觉、忽略标签、空泛理由。",
+   "一致性过滤：只留 argmax P(y'|x,z)=y 的样本，剔除幻觉、忽略偏好结果、空泛的理由。",
    "通过率约 72%：编辑 30K→约 21.6K 对，T2I 50K→约 36K 对（Table 12）。",
-   "失败模式三类（附录 F.2）：视觉幻觉、label-ignoring、空泛不具判别力。",
-   "局限自述：质量上限受老师（32B）盲区限制；原文未做人工复核或理由正确率评估。"
+   "失败模式三类（附录 F.2）：视觉幻觉、label-ignoring（忽略偏好结果）、空泛不具判别力。",
+   "局限自述：质量上限受 32B 大模型标注员的盲区限制；原文未做人工复核或理由正确率评估。"
   ],
   "detail": "原文：「We retain (x, y, z) only if C = 1」；F.2：「retains approximately 72% of generated rationales overall」。"
  },
  "worth": {
-  "summary": "有对比：PARROT 比直接蒸馏老师好 6.8 点(MMRB2 T2I)/17.3 点(GenAI Edit)；做 RL 奖励比标量奖励、通用32B 判官都强。没有单独「删掉 rubric/理由」的消融。",
+  "summary": "有对比：PARROT 比直接蒸馏好 6.8 点(MMRB2 T2I)/17.3 点(GenAI Edit)；当奖励训生成模型时比标量奖励、通用 32B 判官都强。没有单独「删掉 rubric/理由」的消融。",
   "points": [
-   "蒸馏消融（Table 1）：同数据量的直接蒸馏比 RationalRewards 低 6.8（MMRB2 T2I）、17.3（GenAI Edit）。",
-   "编辑 RL（Table 3，Flux Kontext，ImgEdit Overall）：基线 3.52；+EditReward 3.66；+Qwen3-VL-32B 3.67；+RationalRewards 3.84。Qwen-Image-Edit 4.27→4.38，GEdit Overall 7.56→8.29。",
-   "T2I RL（Table 2，UniGenBench++ Overall）：FLUX.1-dev 60.97→70.34，MultiReward 仅 60.12，Qwen3-VL-32B 66.53。",
-   "测试时 GCR：Flux 编辑 ImgEdit 3.84→4.01（RL后再叠加）；成本约 0.4 秒/图 VLM 推理，对比 RL 约 384 GPU 小时。",
-   "原文无「不用 rubric/不写理由 vs 写理由」的直接消融（理由与分绑定）；数据量 ~80K 对远小于 EditReward 200K、UnifiedReward 1M+。"
+   "蒸馏消融（Table 1）：同数据量的直接蒸馏（只教分数）比 RationalRewards 低 6.8（MMRB2 T2I）、17.3（GenAI Edit）。",
+   "训练编辑模型（判官当奖励）（Table 3，Flux Kontext，ImgEdit Overall）：基线 3.52；+EditReward 3.66；+Qwen3-VL-32B 3.67；+RationalRewards 3.84。Qwen-Image-Edit 4.27→4.38，GEdit Overall 7.56→8.29。",
+   "训练文生图模型（判官当奖励）（Table 2，UniGenBench++ Overall）：FLUX.1-dev 60.97→70.34，MultiReward 仅 60.12，Qwen3-VL-32B 66.53。",
+   "判官打分时的 Generate–Critique–Refine：Flux 编辑 ImgEdit 3.84→4.01（RL后再叠加）；成本约 0.4 秒/图 VLM 推理，对比强化学习训练 约 384 GPU 小时。",
+   "原文无「不用评分说明/不写理由 vs 写理由」的直接消融（理由与分绑定）；数据量 ~80K 对远小于 EditReward 200K、UnifiedReward 1M+。"
   ],
-  "detail": "主要数字出自 Table 1–3 与 §3.2 和附录 F.1。需注意 Table 3 的 RL 基线 Qwen3-VL-32B 是通用判官而非「同模型无理由」，所以隔离出的是 PARROT 训练的作用，不是 rubric 作用。"
- }
+  "detail": "主要数字出自 Table 1–3 与 §3.2 和附录 F.1。需注意 Table 3 的 奖励基线 Qwen3-VL-32B 是通用判官而非「同模型无理由」，所以隔离出的是 PARROT（论文的训练方法）的作用，不是 评分说明作用。"
+ },
+ "trains": "判官→再当奖励训生成模型",
+ "trains_note": "32B 评语蒸馏给 8B 判官，再用 DiffusionNFT 训生成模型"
 }

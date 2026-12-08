@@ -1,75 +1,77 @@
 {
  "id": "2509.23909",
  "short": "EditScore",
- "one_line": "没有逐条清单：固定 VIEScore 式 4 个子分，GPT-4.1 标注后蒸成 RL 奖励模型",
+ "one_line": "没有逐条清单：沿用 VIEScore 的固定评分说明（4 个子分），大模型标注员 GPT-4.1 打标签，教小判官 EditScore，再当奖励训编辑模型",
  "source": {
-  "summary": "清单是人工写死的一份固定评分说明（沿用 VIEScore），不按样本现写；EditScore 的训练标签由 GPT-4.1 按它打分。",
+  "summary": "作者人工沿用 VIEScore 写死一份评分说明，所有样本共用，不按样本现写清单；训练判官时，大模型标注员（GPT-4.1）按这份说明给出分数标签。",
   "points": [
-   "训练时：评分说明为全局固定一份（VIEScore 模板，改成先推理后打分、分数范围 0-25）；GPT-4.1 看指令+原图+候选输出，按 SC、PQ 打分并写理由。",
-   "训练数据：Qwen2.5-VL-72B 按参考指令生成编辑指令，每任务 K-center 选 1000 条，共 7 万条训练奖励模型、6 万条做 RL；每条用 5 个编辑模型出图。",
-   "推理时：同一份固定说明，输入 (指令, 原图, 输出图)，EditScore 自己输出 (推理, 分数)，无逐样本清单。",
-   "EditReward-Bench 的 PF/C/O 三维度是人工标注协议，不是清单。"
+   "训练判官时：评分说明是人工写死的一份（VIEScore 模板，改成先写推理再打分、分数范围 0-25）；GPT-4.1 看指令、原图和一张出图，按 SC（指令符合度）和 PQ（画质）打分并写理由。",
+   "训练数据：Qwen2.5-VL-72B 按参考指令生成编辑指令，每个任务用 K-center 选 1000 条，共 7 万条用来训判官、6 万条用来训编辑模型；每条指令用 5 个编辑模型出图。",
+   "判官打分时：用同一份说明，输入（指令、原图、出图），EditScore 自己输出（推理、分数），不写逐样本清单。",
+   "EditReward-Bench 的 PF/C/O 三个维度是人工标注协议，不是清单。"
   ],
-  "detail": "原文 4.1.1：EditScore takes (Instruction, Input Image, Output Image) as input, (Reasoning, Scalar Score) as output（输入指令+原图+输出图，输出推理+分数）；we adopt the VIEScore framework（沿用 VIEScore）。4.2 Step III：we use GPT-4.1 to annotate scores ... provide reasons for the assigned scores。5.1：采用 VIEScore 模板并做两处改动：(i) 先推理后打分 (ii) 分数范围 [0,10] 扩到 [0,25]；模板见附录 M。"
+  "detail": "原文 4.1.1：EditScore takes (Instruction, Input Image, Output Image) as input, (Reasoning, Scalar Score) as output（输入指令+原图+出图，输出推理+分数）；we adopt the VIEScore framework（沿用 VIEScore）。4.2 Step III：we use GPT-4.1 to annotate scores ... provide reasons for the assigned scores。5.1：采用 VIEScore 模板并做两处改动：(i) 先推理后打分 (ii) 分数范围 [0,10] 扩到 [0,25]；模板见附录 M。"
  },
  "dims": {
-  "summary": "只有两大类、共 4 个子分：指令遵循+过度编辑（SC）和自然度+瑕疵（PQ），没有美感、没有逐条问题。",
+  "summary": "只有两大类、共 4 个子分：指令遵循加过度编辑（SC，指令符合度），自然度加瑕疵（PQ，画质）；没有美感，也没有逐条问题。",
   "points": [
-   "SC（语义一致）2 条：编辑成功度（指令遵循）、过度编辑程度（非编辑区保持/可控）。",
-   "PQ（感知质量）2 条：自然度（距离感、阴影、光照）、瑕疵（畸变、水印、脸模糊、异常肢体、主体不融合）。",
-   "无美感、文字渲染、安全、事实性维度。",
-   "Bench 评测时 PF 取自 SC、C 取自 SC，O 取最终分（几何平均）。"
+   "SC 2 条：编辑成功度（指令遵循）、过度编辑程度（非编辑区保持，即可控）。",
+   "PQ 2 条：自然度（距离感、阴影、光照）、瑕疵（畸变、水印、脸模糊、异常肢体、主体不融合）。",
+   "没有美感、文字渲染、安全、事实性维度。",
+   "在 EditReward-Bench 上，PF 取自 SC、C 取自 SC，O 取最终分（几何平均）。"
   ],
-  "detail": "原文 4.1.1：Semantic Consistency (SC) evaluates the degree of instruction following and consistency ... Perceptual Quality (PQ) assesses overall image quality, focusing on photorealism and the absence of artifacts（SC 评指令遵循与一致性，PQ 评真实感与无瑕疵）。具体评分说明见附录 M。SC 内两个子分如何拆成 PF 与 C 的细节，原文未明写。"
+  "detail": "原文 4.1.1：Semantic Consistency (SC) evaluates the degree of instruction following and consistency ... Perceptual Quality (PQ) assesses overall image quality, focusing on photorealism and the absence of artifacts（SC 评指令遵循与一致性，PQ 评真实感与无瑕疵）。具体评分说明见附录 M。SC 内两个子分如何拆成 PF（指令遵循）与 C（一致性） 的细节，原文未明写。"
  },
  "usage": {
-  "summary": "EditScore 本身直接当 RL 奖励；清单说明只是它的 prompt，上线时是学生模型自己输出推理+分数。",
+  "summary": "EditScore 先被训练成判官，再把它的分数直接当奖励去训编辑模型；评分说明只是判官的提示词。清单最终训练的是判官。",
   "points": [
-   "训练奖励模型时：GPT-4.1 按固定说明打分产标签→SFT（LoRA）蒸馏给 Qwen2.5-VL 7B/32B/72B，学生输出推理+分数（类型〔用法：闭源按清单打标签→蒸馏〕）。",
-   "训练编辑模型时：EditScore 分数直接当 RL 奖励（类型〔用法：直接当强化学习奖励〕），用 OmniGen2、Flux.1-Kontext-dev 做策略模型。",
-   "推理时可自集成：K 次独立采样取分数均值，K=4 即 Avg@4。",
-   "同一说明也零样本评测各 VLM；EditReward-Bench 3072 对偏好对评奖励模型（类型〔用法：只做评测/标注〕）。"
+   "训练判官时：GPT-4.1 按固定说明打分产生标签，用监督微调（SFT，LoRA）教 Qwen2.5-VL 7B/32B/72B 学会输出推理加分数（这叫蒸馏）。",
+   "训练编辑模型时（判官当奖励）：EditScore 的分数直接作为奖励（强化学习算法），被训练的是 OmniGen2 和 Flux.1-Kontext-dev。",
+   "判官打分时可自集成：同一输入打 K 次取平均，K=4 即 Avg@4。",
+   "同一份说明也用来零样本评测各 VLM（不给示例直接按提示词做）；EditReward-Bench 的 3072 对偏好对（同一指令下两张图，人工标了哪张更好）用来评判官。"
   ],
   "detail": "原文 4.1.2：we perform K independent, stochastic forward passes ... aggregate only the scalar scores ... arithmetic mean（做 K 次独立采样，只对分数取算术平均）。6.3：EditScore 作为 online RL 的直接奖励信号。训练超参见附录；SFT 用 LoRA（5.1）。"
  },
  "judge_agg": {
-  "summary": "每个子分 0-25 整数打分，SC、PQ 合成总分用几何平均；多次采样再取均值。",
+  "summary": "判官对每个子分打 0-25 的整数分，总分是 SC 和 PQ 的几何平均；多次打分再取平均。",
   "points": [
-   "每个子分 0-25 分档打分，先写推理再给分（输出 JSON）。",
-   "总分 S_final = sqrt(S_SC * S_PQ)，几何平均。",
+   "每个子分按 0-25 分档，先写推理再给分（输出 JSON）。",
+   "总分 = 开方（SC 分 × PQ 分），即几何平均。",
    "SC、PQ 内部两个子分怎么合成，正文未明写（可能沿用 VIEScore 取较小值，原文未给出）。",
-   "Avg@K 对 K 次总分取算术平均；Bench 上按两两偏好看 pairwise 准确率。"
+   "Avg@K 是对 K 次总分取算术平均；在 Bench 上按两两偏好看判断准确率（pairwise accuracy）。"
   ],
   "detail": "原文 4.1.1：The final score is the geometric mean of the SC and PQ scores。4.1.2 公式 (1) S_final(z)=1/K sum s_i。评测指标见 Table 2（pairwise accuracy）。"
  },
  "grounding": {
-  "summary": "没有。只给分数和一段自由文字理由，不要求框或区域。",
+  "summary": "没有。判官只给分数和一段自由文字理由，不要求框或区域。",
   "points": [
    "说明里没有 bbox、区域或证据字段。",
    "推理文字是自由描述（如提到哪个物体没删干净），不是结构化定位。",
-   "原文称推理提升可解释性，但无定位准确性评估。"
+   "原文称推理提升可解释性，但没有评估定位准不准。"
   ],
   "detail": "原文 4.1.1：The chain-of-thought process of output not only enhances the model's interpretability but also demonstrably improves the accuracy of the final scores。输出格式为 {reasoning, score}，未见位置字段（附录 M 示例）。"
  },
  "quality_ctrl": {
-  "summary": "清单本身没验证；质量控制放在训练样本过滤和 Bench 的双人讨论标注上。",
+  "summary": "评分说明本身没做验证；质量控制放在训练样本过滤和 Bench 的双人讨论标注上。",
   "points": [
    "训练样本过滤：按组内最高分去掉做不到的任务，按组内标准差去掉区分度低的样本。",
-   "Bench 标注：每样本两名专家实时讨论达成共识（Table 7：C 维 100% 阈值收敛率 82.88% → 95.00%，+12.12%；Table 8 对多数票一致率均 >97%）。",
+   "Bench 标注：每个样本两名专家实时讨论达成共识（Table 7：C 维 100% 阈值收敛率 82.88% → 95.00%，+12.12%；Table 8 对多数票一致率均 >97%）。",
    "报告了标注者自己的准确率：GPT-4.1 标注自身 O 准确率 0.705，GPT-5 为 0.755（Table 6）。",
-   "固定评分说明本身没有修订或消融其条文；只做了分数范围和输出格式消融（见 worth）。"
+   "固定评分说明的条文没有修订或消融；只做了分数范围和输出格式消融（见 worth）。"
   ],
   "detail": "原文 4.2 Step III：filtering based on group-wise maximum scores ... filtering by group standard deviation。附录 B 的 Table 7、8 为标注协议验证。Table 6：GPT-4.1 标注训出的奖励模型 score std 2.868 高于 GPT-5 的 2.533，RL 后策略更好（6.375 vs 6.292），说明奖励方差比标注精度更重要。"
  },
  "worth": {
-  "summary": "没有「有清单 vs 无清单」对比；但有「推理+分数 vs 只给分」和「微调 vs 原模型」的对比，数字明确。",
+  "summary": "没有「有清单 vs 无清单」的对比；但有「先推理再打分 vs 只给分」和「微调 vs 原模型」的对比，数字明确。",
   "points": [
-   "推理先于打分（Table 3）：EditScore-7B 0.621 → 0.659（+0.038）；GPT-4.1 0.695 → 0.705；GPT-5 0.741 → 0.755（pairwise 准确率）。",
-   "分数范围（Table 3）：GPT-4.1 在 [0,10]/[0,20]/[0,25]/[0,30] 为 0.691/0.701/0.705/0.689，约 [0,25] 最好。",
+   "先推理再打分（Table 3）：EditScore-7B 0.621 → 0.659（+0.038）；GPT-4.1 0.695 → 0.705；GPT-5 0.741 → 0.755（pairwise 准确率）。",
+   "分数范围（Table 3）：GPT-4.1 在 [0,10]/[0,20]/[0,25]/[0,30] 为 0.691/0.701/0.705/0.689，[0,25] 最好。",
    "微调效果（Table 2，O 维）：Qwen2.5-VL-72B 0.621 → EditScore-72B 0.703，Avg@4 0.763；7B 0.563 → 0.659，Avg@4 0.727。",
-   "RL 效果（Table 4）：OmniGen2 基线 GEdit 6.72；用 Qwen2.5-VL-72B 奖励 6.89，用 EditScore-7B(Avg@4) 7.20，GPT-4.1 为 7.24。",
-   "成本：Avg@4 延迟随 K 次线性以下增长（共享 prefill）；RL 中每步 576 次奖励查询，EditScore-7B-avg4 在 8 张 H100 上约 18 秒，约占单步 20%。"
+   "训练编辑模型的效果（Table 4）：OmniGen2 基线 GEdit 6.72；用 Qwen2.5-VL-72B 当奖励 6.89，用 EditScore-7B(Avg@4) 7.20，GPT-4.1 为 7.24。",
+   "成本：Avg@4 的延迟随 K 次增长低于线性（共享 prefill）；每步 576 次奖励查询，EditScore-7B-avg4 在 8 张 H100 上约 18 秒，约占单步 20%。"
   ],
   "detail": "原文无「按清单逐条判 vs 不用清单」的消融，因为本文没有逐条清单。上述为文中最接近的消融：Table 3（5.4 节）、Table 2、Table 4（6.3.1 节）、附录 C.2 延迟。"
- }
+ },
+ "trains": "判官→再当奖励训生成模型",
+ "trains_note": "GPT-4.1 标签训 EditScore，再当奖励训 OmniGen2/Kontext"
 }

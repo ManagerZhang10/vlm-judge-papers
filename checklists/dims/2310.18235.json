@@ -1,82 +1,84 @@
 {
  "id": "2310.18235",
  "short": "DSG",
- "one_line": "LLM按文本prompt拆原子yes/no题并建依赖图，VQA逐题答，通过率为分",
+ "one_line": "出题模型按文本 prompt 拆成一道道是/否小题并标出题间依赖，判官（VQA 模型）逐题看图回答，答对比例就是分数",
  "source": {
-  "summary": "清单是 PaLM 2 针对每个 prompt 现写的，只看文本指令、不看图；没有固定全局清单。训练和推理是同一条流程（DSG 本身不训练模型）。",
+  "summary": "出题模型（PaLM 2 340B）只看文本 prompt、不看出图，为每个 prompt 现写一份清单；没有全局共用的清单。DSG 本身不训练任何模型。",
   "points": [
-   "训练时：原文无学生模型训练；仅 few-shot 示例来自人工标注（经 3 位专家一致确认合格），固定 seed 抽样。",
-   "推理时：PaLM 2 340B 分三步生成 tuple→yes/no 问题→父子依赖，只输入 prompt 文本。",
-   "每个 prompt 现生成一份；原子 tuple 数不定。",
-   "三步拆开能放更多 few-shot（>20 个 vs 一步式 <10 个）。",
-   "备选 LLM 提到 GPT-3.5/4，主方案是 PaLM 2。"
+   "出题模型分三步写：先拆出原子元素（tuple），再写成是/否问题，最后标出题与题的父子依赖。",
+   "每个 prompt 打分前现写一份，题目数量不固定。",
+   "提示词里放的几条示例（few-shot，即在提示词里放示例让模型照着做）来自人工标注，经 3 位专家一致确认合格，抽样时固定 seed。",
+   "三步拆开后能放更多示例（超过 20 个，一步写完的方案不到 10 个）。",
+   "备选出题模型提到 GPT-3.5/4，主方案是 PaLM 2。"
   ],
-  "detail": "Sec.3: 'Each step is implemented by an LLM given task-specific in-context examples: we prompt an LLM with a preamble (with input and output sampled from manual annotations with fixed seeds)'（每步由带少样本示例的 LLM 完成，示例取自人工标注、固定 seed）。'This three-step pipeline proved more effective than a single-step pipeline ... (more than 20 vs. fewer than 10)'。主方案 'PaLM 2 340B and PaLI 17B'（Sec.1）。生成时不看图（输入只有 prompt 与 tuple）。具体 few-shot 示例内容论文未给出。"
+  "detail": "Sec.3: 'Each step is implemented by an LLM given task-specific in-context examples: we prompt an LLM with a preamble (with input and output sampled from manual annotations with fixed seeds)'（每步由带示例的出题模型完成，示例取自人工标注、固定 seed）。'This three-step pipeline proved more effective than a single-step pipeline ... (more than 20 vs. fewer than 10)'。主方案 'PaLM 2 340B and PaLI 17B'（Sec.1）。写清单时不看图（输入只有 prompt 与 tuple）。具体示例内容论文未给出。"
  },
  "dims": {
-  "summary": "几乎全是『文本里提到的东西有没有画出来』，等价指令遵循；没有保持/画质/美感维度。",
+  "summary": "清单几乎全是「文本里提到的东西有没有画出来」，相当于只测指令遵循；没有保持、画质、美感维度。",
   "points": [
-   "指令遵循：entity、attribute、relation 三大类覆盖全部题目。",
-   "另有 global（如光照），共 527 题，算其他/整体氛围。",
+   "指令遵循：实体（entity）、属性（attribute）、关系（relation）三大类覆盖几乎全部题目。",
+   "另有整体类（global，如光照）527 题，算其他/整体氛围。",
    "细类 Table 8 共 14 个：ent-whole 2751、ent-part 647、att-state 930、att-color 427、att-type 244、att-material 98、att-count 190、att-size 85、att-texture 79、att-text rendering 110、att-shape 88、rel-spatial 1808、rel-scale 274、global 527。",
-   "无非编辑区保持、画质瑕疵、美感类；文字渲染作为 attribute 子类（110 题）。",
-   "DSG-1k 共 1,060 prompt、8,258 题（实体 3,398 / 属性 2,251 / 关系 2,082 / 全局 527）。"
+   "没有非编辑区保持、画质瑕疵、美感类题目；文字渲染只是属性下的一个子类（110 题）。",
+   "DSG-1k 共 1,060 个 prompt、8,258 题（实体 3,398 / 属性 2,251 / 关系 2,082 / 全局 527）。"
   ],
-  "detail": "Fig.3 图注与 Table 8 给出语义类别；Table 8/15 另出现 att-style 与 rel-action，与 Fig.3 列表不完全一致（原文未解释）。任务是 T2I 对齐，没有原图/编辑概念，因此没有保持类题目。"
+  "detail": "Fig.3 图注与 Table 8 给出语义类别；Table 8/15 另出现 att-style 与 rel-action，与 Fig.3 列表不完全一致（原文未解释）。任务是文生图对齐，没有原图/编辑概念，因此没有保持类题目。"
  },
  "usage": {
-  "summary": "DSG 只用于评测：题目喂 VQA 模型逐题答 yes/no，再汇总成分；没有蒸馏、没有当 RL 奖励。",
+  "summary": "清单由 PaLM 2 提前写好，交给判官（VQA 模型）逐题回答是/否，再汇总成分数，只用于评测。清单最终不训练任何模型，也没有当奖励去训生图模型。",
   "points": [
-   "推理/评测时：学生（这里是 VQA 模型）按清单逐题打分，清单由另一个 LLM 提前生成（模式〔用法：学生自写清单再打分〕变体）。",
-   "训练时：原文无训练用法。",
-   "另发布 DSG-1k 基准（〔用法：只做评测/标注〕只用于评测/标注）。",
-   "VQA 逐题回答时，依赖子题按 DAG 跳过。",
-   "没有闭源模型打标蒸馏，也没有奖励用途。"
+   "拿判官评测生图模型时：判官（PaLI 17B、mPLUG-large 或 Instruct-BLIP）看出图，按清单逐题答是/否；清单是另一个模型（PaLM 2）事先写好的，判官自己不写清单。",
+   "原文没有训练用法：不训练判官，也不训练生图模型。",
+   "另发布 DSG-1k 基准，只用于评测和标注。",
+   "判官逐题回答时，依赖关系决定先后：父题答「没有」，依赖它的子题直接跳过（依赖图）。",
+   "没有让大模型打标签再教小模型的做法（蒸馏），也没有当奖励的用途。"
   ],
-  "detail": "Sec.1: 'the dependent questions are skipped by VQA models according to the structure in the dependency graph'。评测对象是 T2I 模型（SD v1.1/1.5/2.1、minDALL-E、VQ-diffusion、Imagen*、MUSE*）。VQA 模块：PaLI 17B、mPLUG-large、Instruct-BLIP。"
+  "detail": "Sec.1: 'the dependent questions are skipped by VQA models according to the structure in the dependency graph'。被评对象是文生图模型（SD v1.1/1.5/2.1、minDALL-E、VQ-diffusion、Imagen*、MUSE*）。判官：PaLI 17B、mPLUG-large、Instruct-BLIP。"
  },
  "judge_agg": {
-  "summary": "每题是/否，父题不过则子题记 0，最终为通过题数占总题数的比例（等权平均）。",
+  "summary": "每题答是/否，父题没过则子题记 0，总分 = 答「是」的题数 / 总题数，各题等权。",
   "points": [
-   "每题二元 yes/no，yes=1。",
-   "任一父题为 0，则子题强制置 0（主方案）。",
-   "消融变体：DSG(drop) 丢弃子题；DSG(w/o dep) 不看依赖。",
+   "每题只有是/否，是=1，否=0。",
+   "任一父题为 0，子题强制记 0（主方案）。",
+   "消融变体：DSG(drop) 直接丢掉子题；DSG(w/o dep) 完全不看依赖。",
    "汇总：sum(scores)/len(scores)，等权，不加权、不取最小。",
-   "不做成对胜负。"
+   "不做两张图比较，只给单张出图打分。"
   ],
   "detail": "Appendix G Algorithm 1 与 Appendix D.1：id2scores[id]=1 if answer=='yes' else 0，invalid questions 置零，final=sum/len。"
  },
  "grounding": {
-  "summary": "只有 yes/no 结论，没有 bbox、区域或证据文字。",
+  "summary": "只有是/否结论，没有框、区域或证据文字。",
   "points": [
-   "每题只输出 yes/no。",
-   "题目文本本身点名实体/属性（如 'is the motorcycle blue?'），可当弱指向。",
-   "无 bbox、无理由。",
+   "每题只输出是/否。",
+   "题目文本本身点名实体或属性（如 'is the motorcycle blue?'），可当作弱指向。",
+   "没有框（bbox），也没有理由说明。",
    "原文未给出区域定位机制。",
    "清单生成只依赖文本，不绑定图像区域。"
   ],
   "detail": "原文未给出区域/证据相关设计；per-question 评估只比较 VQA 答案与人工 yes/no 是否一致。"
  },
  "quality_ctrl": {
-  "summary": "清单质量有两层把关，并报告了清单本身的准确率：人工确认示例 + 事后自动/人工评测。",
+  "summary": "清单质量有两层把关：先由人工确认示例，再事后做自动和人工评测，并报告了清单本身的准确率。",
   "points": [
-   "第一层：few-shot 示例经 3 位专家一致确认满足四性质（原子性、完整覆盖、唯一性、依赖有效）。",
-   "第二层：Table 2，30 个 prompt 由 3 位专家人评；TIFA160 全量由 GPT-3.5 自动评。",
+   "第一层：提示词里的示例经 3 位专家一致确认，满足四条性质（原子性、完整覆盖、唯一性、依赖有效）。",
+   "第二层（Table 2）：30 个 prompt 由 3 位专家人评；TIFA160 全量由 GPT-3.5 自动评。",
    "精度/召回：人评 92.2/100.0，GPT-3.5 评 98.3/96.0（Table 2 上）。",
    "原子性：DSG 96.5%，TIFA 78.5%，VQ2A 3.9%；唯一性：DSG 97.5%（人评）/90.5%（GPT-3.5）。",
-   "依赖有效率：30 个样本 100%，TIFA160 全量约 99%；不做对单个样本的过滤或修订，原文未给出。"
+   "依赖有效率：30 个样本 100%，TIFA160 全量约 99%；是否对单个样本过滤或修订，原文未给出。"
   ],
   "detail": "Sec.4.1：'precision 92.2% / recall 100%'（人评）、'precision 98.3% / recall 96.0%'（自动）。人评发现三类不匹配：关系分解粒度、指代范围粒度、主观细节（如 'is the enclosure theirs'），作者承认主观细节需要专门解决。Fig.8 给出 GPT-3.5 的 precision/recall/uniqueness 评测 preamble；Fig.9 展示 GPT-3.5 评唯一性时会被文字重叠误导。"
  },
  "worth": {
-  "summary": "依赖图有明确收益但很小（相关性几乎不变，逐题一致率涨约 8 点）；整体对比旧基线和 CLIPScore 有明确提升。成本原文未给出。",
+  "summary": "依赖图有明确收益但很小（相关性几乎不变，逐题与人答案的一致率涨约 8 点）；整体比旧基线和 CLIPScore 明显更接近人工打分。成本原文未给出。",
   "points": [
-   "Table 3：PaLI 下 DSG 的 Spearman/Kendall 0.571/0.458，TIFA 0.431/0.323，VQ2A 0.207/0.157（与人工 1-5 Likert 的逐项相关）。",
+   "Table 3：判官用 PaLI 时，DSG 的 Spearman/Kendall 为 0.571/0.458，TIFA 0.431/0.323，VQ2A 0.207/0.157（与人工 1-5 分逐项打分的相关性）。",
    "Table 12：单一分数指标 CLIPScore 的 Spearman 0.276、Kendall 0.191（同数据）；DSG 明显更高。",
    "依赖消融 Table 9：PaLI 下 DSG 0.571/0.458，w/o dep 0.570/0.457，drop 0.561/0.451，相关性基本不变。",
    "依赖消融 Table 10（逐题与人答案匹配率）：PaLI 下 DSG 73.8，drop 71.4，w/o dep 65.2。",
    "成本（token、延迟、调用次数）：原文未给出；注意 Sec.4.2 正文写 ρ=0.563，Table 3 为 0.571，原文自身有出入。"
   ],
   "detail": "对比的是 QG 方法（DSG vs TIFA vs VQ2A）、有无依赖，没有『有清单 vs 无清单让同一个 judge 直接打分』的消融，Table 12 里单一分数指标（BLEU/ROUGE/METEOR/SPICE/CLIPScore）是最接近的无清单对照。Table 11 按数据切分：DSG 在 COCO 0.53/0.42、PaintSkill 0.64/0.53、PartiPrompts 0.61/0.49、DrawBench 0.56/0.44，在 DrawBench 上低于 TIFA 的 0.59/0.46。"
- }
+ },
+ "trains": "不训练，只评测",
+ "trains_note": "只评测文生图模型，无蒸馏无奖励"
 }

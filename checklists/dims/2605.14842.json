@@ -1,75 +1,77 @@
 {
  "id": "2605.14842",
  "short": "Editor's Choice (Entity-Rubrics)",
- "one_line": "VLM 逐样本现列实体、先定期望再逐实体判，最后直接给 1–10 总分",
+ "one_line": "评测时，Gemini 3 Flash 对每个样本先只看原图和指令列出实体并定好该改还是该保持，再逐实体对照出图判断，最后直接给 1–10 总分",
  "source": {
-  "summary": "没有固定清单，每个样本由评测用的 Gemini 3 Flash 现写：先只看原图+指令列实体并定每个实体该改还是该保持，再对照出图判。训练时无清单（论文只做评测）。",
+  "summary": "评测时，Gemini 3 Flash（作为判官）为每个样本各写一份实体清单：第一步只看原图和指令，列出实体并定每个实体该改还是该保持；第二步才对照出图判断。论文不训练判官，所以没有训练阶段的清单。",
   "points": [
-   "训练时：论文不训练判官，无清单；只提供 4k 训练集（供编辑模型训练）。",
-   "推理时：Call 1 只看原图+指令，列 things/stuff/global 实体并给期望状态（EXPECTED_CHANGE/OPTIONAL_CHANGE/EXPECTED_PRESERVATION）。",
-   "Call 2 才看原图+出图+期望，判每个实体是否改了、改成什么样。",
-   "写清单的模型：Gemini 3 Flash（带 thinking budget），每个样本现写，无全局固定清单。"
+   "论文不训练判官，没有训练用的清单；只发布一份 4k 训练集，供别人训练编辑模型。",
+   "第一次调用只看原图和指令，列出 things/stuff/global 三类实体，并给每个实体一个期望状态（EXPECTED_CHANGE/OPTIONAL_CHANGE/EXPECTED_PRESERVATION）。",
+   "第二次调用才同时看原图、出图和期望状态，判断每个实体改没改、改成什么样。",
+   "写清单的就是判官本身（Gemini 3 Flash，带 thinking budget），每个样本各写一份，没有所有样本共用的固定清单。"
   ],
-  "detail": "原文：'it assigns an expected state of Change, Optional Change, or Preserve before any visual comparison occurs, using only the context image and the text prompt as input'（先于任何视觉比较、只用原图+文字指令定期望）。附录 C：'two-stage prompting strategy. The first call establishes a theoretical baseline of expectations from the context image alone, while the second call performs a comprehensive comparison'。评测后端：'we employ Gemini 3 Flash with a thinking budget as the backbone evaluator'（附录 E）。基准样本的指令由 Gemini 2.5 Pro 按随机人设生成，不属于评测清单。"
+  "detail": "原文：'it assigns an expected state of Change, Optional Change, or Preserve before any visual comparison occurs, using only the context image and the text prompt as input'（先于任何视觉比较、只用原图+文字指令定期望）。附录 C：'two-stage prompting strategy. The first call establishes a theoretical baseline of expectations from the context image alone, while the second call performs a comprehensive comparison'。评测后端：'we employ Gemini 3 Flash with a thinking budget as the backbone evaluator'（附录 E）。基准样本的指令由 Gemini 2.5 Pro 按随机人设生成，不属于评测清单（指令是被评编辑模型的输入，不是清单）。"
  },
  "dims": {
-  "summary": "几乎全是指令遵循（含该改的实体和该保持的实体），保持被折进同一套实体清单里；画质/美感不在清单内。",
+  "summary": "清单几乎全在评指令遵循，既包括该改的实体，也包括该保持的实体（保持放在同一份实体清单里）；画质和美感不在清单内。",
   "points": [
-   "指令遵循：实体级「该改/可选改」的执行情况（改对、改反、没改）。",
-   "非编辑区保持：EXPECTED_PRESERVATION 实体 + 全局 over_editing 布尔，与指令遵循同一份清单。",
-   "其他：全局 3 个布尔（missing_changes / over_editing / overall_narrative_coherence），叙事连贯性。",
-   "画质、身份保持另用 VLM 指标和 LPIPS（表 6），不属于 Entity-Rubrics 清单。",
-   "条数：每样本动态，实体数不定，原文未给平均条数。"
+   "指令遵循：每个该改或可选改的实体，判断改对、改反还是没改。",
+   "非编辑区保持：EXPECTED_PRESERVATION 实体加一个全局 over_editing（改多了）判断，与指令遵循用同一份清单。",
+   "其他：全局 3 个是非判断（missing_changes 漏改 / over_editing 改多 / overall_narrative_coherence 整体连贯）。",
+   "画质和身份保持另用 VLM 指标和 LPIPS（表 6），不属于 Entity-Rubrics 清单。",
+   "条数：每个样本的实体数不固定，原文未给出平均条数。"
   ],
   "detail": "实体分 things（如 woman's face）、stuff（如 grass）、global（如 lighting）三组；每实体有 3 类期望、6 类执行标签（GOOD_/BAD_ × EXPECTED_CHANGE/OPTIONAL_CHANGE/EXPECTED_PRESERVATION）和 14 类 edit_action。附录：'Alongside the instruction-following evaluation metrics, we measure semantic preservation ... identity preservation as well as image quality based on VLM [62] and ... LPIPS'（表 6），说明质量和保持是独立指标。"
  },
  "usage": {
-  "summary": "只用于评测：Gemini 3 Flash 按清单零样本打分，不蒸馏也不当奖励。",
+  "summary": "清单只用在评测上：Gemini 3 Flash 自己写清单、自己按清单打分，给 13 个编辑模型评分。论文没有训练判官，也没有把判官当奖励去训编辑模型，清单最终不训练任何模型。",
   "points": [
-   "〔用法：只做评测/标注〕只用于评测：给 AbstractEdit 基准上 13 个编辑模型打分并做失败分析。",
-   "训练时：无；论文不训练判官，也不把它当 RL 奖励。",
-   "推理时：闭源 VLM 现写清单并自己按清单打分（〔用法：学生自写清单再打分〕型，但是同一个大模型，不是学生）。",
-   "输出还用于可视化：按实体红到绿上色，做 Failure Profile（欠编辑 vs 过编辑）。"
+   "评测时：用它给 AbstractEdit 基准上的 13 个编辑模型打分，并做失败分析。",
+   "论文不训练判官，也不把它的分数当奖励去训练编辑模型。",
+   "判官打分时：同一个 Gemini 3 Flash 先自己写清单，再按清单逐实体判断，不需要示例和微调（零样本）。",
+   "打分结果还用于可视化：按实体从红到绿上色，做 Failure Profile（欠编辑 vs 过编辑）。"
   ],
   "detail": "原文称其为 'automatic evaluation framework'，结果分 Table 2（各模型 Entity-Rubrics 分及人工分）、图 21/22（按领域、按 edit action 的热力图）。原文未提及蒸馏或奖励用途。"
  },
  "judge_agg": {
-  "summary": "每个实体分档判（期望3档、执行6档、1–10分），总分不是公式加权，而是 VLM 综合后直接给 1–10 整数。",
+  "summary": "每个实体分档判断（期望 3 档、执行 6 档，另给 1–10 分），总分没有公式，由 Gemini 3 Flash 综合所有实体结论后直接给 1–10 的整数。",
   "points": [
-   "实体级：期望状态 3 选 1，执行标签 6 选 1，另给 1–10 实体分。",
-   "全局：3 个布尔 + 1–10 总分 final_rank + 文字理由。",
-   "汇总：无显式公式，Step 5 由 VLM 综合所有实体判决和全局审计后直接输出；侧重是否遵循指令、改动幅度是否达到预期、整体连贯。",
-   "报告层面对样本取均值（如闭源均分 9.2，Qwen-Image-Edit 7.48）。"
+   "每个实体：期望状态 3 选 1，执行标签 6 选 1，另给一个 1–10 的实体分。",
+   "全局：3 个是非判断，加一个 1–10 的总分 final_rank 和文字理由。",
+   "汇总没有显式公式：Step 5 由判官综合所有实体结论和全局检查后直接输出总分，侧重是否遵循指令、改动幅度是否达到预期、整体是否连贯。",
+   "报告时对样本取平均（如闭源模型均分 9.2，Qwen-Image-Edit 7.48）。"
   ],
   "detail": "原文：'aggregates all previous findings into a comprehensive 1–10 assessment. This stage prioritizes three main criteria: how well the model followed the instruction, whether it met the expected level of change, and the overall coherence of the final image.'（综合 1–10 分，三条优先标准）。未给出实体分到总分的数学聚合。"
  },
  "grounding": {
-  "summary": "有实体名和文字证据，但没有 bbox 或坐标；位置靠实体描述，可视化只是按实体上色。",
+  "summary": "每个实体有名字和文字证据，但没有框或坐标；位置只靠实体描述，可视化也只是按实体上色。",
   "points": [
-   "每实体有 change_description（字面视觉差异）和 entity_edit_rationale 文字证据。",
-   "实体以文字名+部件区分（多实例要用唯一 ID），不输出框或区域坐标。",
-   "图 3 说结果可 'visualized directly on-image via a red to green scale'，具体如何把实体映射到图上原文未细说。"
+   "每个实体有 change_description（字面上的视觉差异）和 entity_edit_rationale（文字理由）。",
+   "实体靠文字名和部件区分（同类多个时要用唯一 ID），不输出框或区域坐标。",
+   "图 3 说结果可 'visualized directly on-image via a red to green scale'，实体如何对应到图上的位置，原文未细说。"
   ],
-  "detail": "原文称这样让分数 'grounded in specific visual evidence ... rather than relying on a global, surface-level explanation'。我在全文中未找到判官输出 bbox 的说明（文中出现的 bounding box 是数据集统计，见附录）。"
+  "detail": "原文称这样让分数 'grounded in specific visual evidence ... rather than relying on a global, surface-level explanation'。全文未找到判官输出 bbox 的说明（文中出现的 bounding box 是数据集统计，见附录）。"
  },
  "quality_ctrl": {
-  "summary": "清单本身没有逐条验证，只用人工相关性验证整套打分；有一份 AMT 人工标注作对照。",
+  "summary": "清单条目本身没有逐条验证，只用人工打分检验整套评分结果。",
   "points": [
-   "无清单条目的过滤、去重或准确率报告；原文未给出。",
-   "整体验证：AMT 1080 条回答、60 个分层样本、3 人/任务、6 个最强模型；quadratic weighted Fleiss kappa 0.47（中等）。",
-   "与人工 Spearman 0.66，高于 VIE 0.54 和 CLIP 0.41。",
-   "开发期做过 prompt 优化（附录算力说明提及），无细节；用固定生成种子减少随机性。"
+   "没有对清单条目做过滤、去重或准确率报告，原文未给出。",
+   "整体验证：AMT 众包 1080 条回答、60 个分层样本、每个任务 3 人、6 个最强模型；quadratic weighted Fleiss kappa 0.47（中等一致）。",
+   "与人工评分的 Spearman 相关为 0.66，高于 VIE 的 0.54 和 CLIP 的 0.41。",
+   "开发期做过提示词优化（附录算力说明提及），无细节；评测时固定生成种子以减少随机性。"
   ],
   "detail": "原文：'Crucially, ENTITY-RUBRICS achieves a Spearman's ρ of 0.66 with human judgments ... outperforming alternative metrics like VIE (0.54) and image-text CLIP (0.41)'。限制：作者自述采用 precision-over-recall，只验证模型实际做的编辑是否有依据，不枚举所有合理解读。"
  },
  "worth": {
-  "summary": "没有「用清单 vs 不用清单」的消融，只有和别的指标比相关性；成本是每样本 2 次调用。",
+  "summary": "没有「用清单 vs 不用清单」的对照实验，只拿整套评分和别的指标比与人工的相关性；代价是每个样本要调用 2 次 API。",
   "points": [
-   "原文无此消融（没比去掉实体清单的单次打分）。",
-   "间接对比：Spearman 0.66 vs VIE-Score 0.54 vs CLIP 0.41（对 60 个人工标注样本）；VIE 同为 VLM 全局打分。",
-   "成本：每样本 2 次 API 调用（原图一次、出图一次），13 模型×470 样本共 24,440 次基础调用，不含开发期 prompt 优化。",
+   "原文没有这个对照（没比去掉实体清单、一次直接打分的版本）。",
+   "间接对比：对 60 个人工标注样本，Spearman 0.66 vs VIE-Score 0.54 vs CLIP 0.41；VIE 同样是 VLM 整体打分。",
+   "成本：每个样本 2 次 API 调用（原图一次、出图一次），13 个模型×470 个样本共 24,440 次基础调用，不含开发期提示词优化。",
    "延迟、token 数：原文未给出。"
   ],
   "detail": "原文附录：'This evaluation pipeline required two separate API calls per sample ... totaling 24,440 base API calls.' 相关性数字来自正文 §4（AMT 研究），未见表号对应；未做 Entity-Rubrics 去掉实体拆解的对照。"
- }
+ },
+ "trains": "不训练，只评测",
+ "trains_note": "只评测，仅发布 4k 训练集"
 }
