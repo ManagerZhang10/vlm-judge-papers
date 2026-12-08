@@ -138,5 +138,33 @@
     "downstream": "得到更强的编辑模型（ImgEdit-Bench 4.46）"
    }
   ]
+ },
+ "v3": {
+  "stages": [
+   {
+    "name": "训判官",
+    "writer": "教师判官 Gemini-3.0-Flash，只看原图和指令写（看不到出图）；画质 PQ 不用清单，作者人工写死一份评分说明",
+    "format": "<b>问题清单→答完变事实清单 · 每个编辑条件动态写 · 分 3 类（IF 指令遵循、AP 被编辑物体属性保持、CP 其余内容保持）</b>。每条含物体名、位置、框、内容；条数不固定（示例 20 条：IF 16 + AP 2 + CP 2）；同一编辑条件下所有出图共用一份",
+    "s_model": "教师判官 Gemini-3.0-Flash",
+    "s_in": "编辑指令 + 原图（先写<u class=\"ck\">清单</u>）；再加一张出图 + <u class=\"ck\">清单</u>逐条判",
+    "s_out": "<u class=\"ck\">问题清单</u>；每张出图<u class=\"ck\">逐条通过/不通过 + 理由</u>；IF/AP/CP 三个分 + PQ 分",
+    "t_model": "学生判官 Qwen3.5-9B（另试 Qwen3-VL-8B、Qwen3.5-4B）",
+    "t_in": "编辑指令 + 原图 + 一张出图（SFT 的一种格式里另给<u class=\"ck\">清单</u>）",
+    "t_out": "[IF, AP, CP, PQ] 四个 0-9 分，不写<u class=\"ck\">清单</u>（SFT 另一格式输出<u class=\"ck\">逐条结论</u>）",
+    "signal": "先筛：教师判官的排序与人工成对偏好一致才保留（得 CheckDistill-40K）<br>① SFT（10K）：混合「直接出四分」和「给定<u class=\"ck\">清单</u>出<u class=\"ck\">逐条结论</u>」两种格式<br>② 自蒸馏（40K）：同一个模型额外拿到<u class=\"ck\">清单</u>、<u class=\"ck\">逐条结论</u>和理由时当老师，教看不到这些的自己，只模仿最有把握的前 K 个分数选项"
+   },
+   {
+    "name": "用判官",
+    "writer": "无",
+    "format": "无（判官打分时已不用清单）",
+    "s_model": "学生判官 Qwen3.5-9B",
+    "s_in": "编辑指令 + 原图 + 一张编辑出图",
+    "s_out": "四个 0-9 分",
+    "t_model": "编辑模型 Qwen-Image-Edit",
+    "t_in": "编辑指令 + 原图",
+    "t_out": "一张编辑出图",
+    "signal": "四个分合成总奖励 R = R_SC^0.8 · S_PQ^0.2（R_SC = 0.4·IF + 0.35·AP + 0.25·CP），DiffusionNFT 更新编辑模型；<u class=\"ck\">清单不进奖励</u>"
+   }
+  ]
  }
 }

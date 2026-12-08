@@ -135,5 +135,33 @@
     "downstream": "另一用法：<u class=\"ck\">清单</u>改写成文字反馈加进提示词，让 Veo 3.1 重新生成"
    }
   ]
+ },
+ "v3": {
+  "stages": [
+   {
+    "name": "训判官",
+    "writer": "教师判官 Gemini-2.5-Pro、Qwen3-VL-32B 各写一份；DeepSeek-V4-Flash 合并；Qwen3-VL-32B 重看视频删掉假瑕疵",
+    "format": "<b>事实清单 · 每个视频动态写 · 不分类</b>（平铺一列，多是画面和运动瑕疵）。每条：一句瑕疵描述 + 严重度 1-3，条数不固定",
+    "s_model": "教师判官 Gemini-2.5-Pro + Qwen3-VL-32B",
+    "s_in": "提示词 + 两段生成视频 A、B",
+    "s_out": "每段视频一份<u class=\"ck\">事实清单</u>，另判哪段更好",
+    "t_model": "学生判官 Qwen3-VL-8B",
+    "t_in": "提示词 + 一段生成视频",
+    "t_out": "<u class=\"ck\">事实清单</u> + 1-10 总分",
+    "signal": "先筛：教师判官判哪段更好与人工一致，才留下它的<u class=\"ck\">清单</u>当标准答案<br>① SFT：照抄<u class=\"ck\">标准答案清单</u><br>② GRPO 奖励四项：<u class=\"ck\">覆盖了多少标准答案瑕疵</u>、偏好与人工是否一致、格式、<u class=\"ck\">条数比标准答案多/少</u>扣分"
+   },
+   {
+    "name": "用判官",
+    "writer": "学生判官 Qwen3-VL-8B 给每段生成视频写",
+    "format": "同上",
+    "s_model": "学生判官 Qwen3-VL-8B",
+    "s_in": "提示词 + Wan2.1-1.3B 生成的一段视频",
+    "s_out": "<u class=\"ck\">事实清单</u> + 1-10 总分",
+    "t_model": "生成模型 Wan2.1-1.3B",
+    "t_in": "提示词",
+    "t_out": "一段视频",
+    "signal": "学生判官的 <b>1-10 总分</b>当奖励（Flow-GRPO）；<u class=\"ck\">清单本身不进奖励</u><br>另一用法：<u class=\"ck\">清单</u>改写成文字反馈加进提示词，让 Veo 3.1 重新生成"
+   }
+  ]
  }
 }
