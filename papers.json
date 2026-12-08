@@ -124,9 +124,9 @@
   "cites": 124,
   "cites_date": "2026-12-08",
   "stage": "阶段三 2025：大规模偏好训专用 VLM 奖励模型 + 思维链/RL",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": "",
+  "dir": "papers/2025-08_Pref-GRPO",
   "venue": "预印本"
  },
  {
@@ -137,9 +137,9 @@
   "cites": 87,
   "cites_date": "2026-12-08",
   "stage": "阶段三 2025：大规模偏好训专用 VLM 奖励模型 + 思维链/RL",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": "",
+  "dir": "papers/2025-09_EditScore",
   "venue": "ICLR 2026"
  },
  {
@@ -176,9 +176,9 @@
   "cites": 9,
   "cites_date": "2026-12-08",
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": "",
+  "dir": "papers/2026-03_EditHF-1M",
   "venue": "预印本"
  },
  {
@@ -189,9 +189,9 @@
   "cites": 2,
   "cites_date": "2026-12-08",
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": "",
+  "dir": "papers/2026-05_ReasonEdit",
   "venue": "NeurIPS 2026"
  },
  {
@@ -215,9 +215,9 @@
   "cites": 12,
   "cites_date": "2026-12-08",
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": "",
+  "dir": "papers/2026-05_Artifact-Bench",
   "venue": "预印本"
  },
  {
@@ -228,9 +228,9 @@
   "cites": 4,
   "cites_date": "2026-12-08",
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": "",
+  "dir": "papers/2026-08_RubricRM",
   "venue": "EMNLP 2026"
  },
  {
@@ -254,9 +254,9 @@
   "cites": 2,
   "cites_date": "2026-12-08",
   "stage": "阶段四 2026：rubric / checklist、细粒度与一致性",
-  "status": "todo",
+  "status": "page",
   "must_read": false,
-  "dir": "",
+  "dir": "papers/2026-10_Do-MLLM-Judges-Judge-the-Edit",
   "venue": "预印本"
  },
  {

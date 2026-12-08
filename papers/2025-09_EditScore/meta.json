@@ -1,0 +1,11 @@
+{
+ "id": "2509.23909",
+ "short": "EditScore",
+ "title": "EditScore: Unlocking Online RL for Image Editing via High-Fidelity Reward Modeling",
+ "pub": "2025-09",
+ "venue": "原文未写（ICLR 2026 样式）",
+ "task": "指令图像编辑的生成式奖励模型（推理 + SC/PQ 分数，几何平均）+ 自集成 + 在线 RL",
+ "base_model": "Qwen2.5-VL 7B / 32B / 72B（LoRA SFT）；RL 实验另有 Qwen3-VL-8B 版",
+ "benchmarks": "EditReward-Bench（3072 对）、GEdit-Bench、ImgEdit-Bench、EmuEdit（OOD）",
+ "key_result": "EditReward-Bench Overall：72B Avg@4 0.763 > GPT-5 0.755（PF 仍低于 GPT-5）；OmniGen2 RL 后 GEdit Overall 6.28→6.68（7B Avg@4）"
+}

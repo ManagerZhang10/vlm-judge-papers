@@ -1,0 +1,321 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>EditHF-1M 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a>
+<a href="#s2">二、任务：判什么</a>
+<a href="#s3">三、输入输出样例</a>
+<a href="#s4">四、数据与标注</a>
+<a class="s" href="#s4a">数据来源与规模</a>
+<a class="s" href="#s4b">三个维度与标注规则</a>
+<a class="s" href="#s4c">一致性、质控与成本</a>
+<a href="#s5">五、训练方法</a>
+<a class="s" href="#s5a">基座与结构</a>
+<a class="s" href="#s5b">三阶段损失</a>
+<a class="s" href="#s5c">EditHF-Reward（DPO）</a>
+<a href="#s6">六、评测</a>
+<a class="s" href="#s6a">EditHF-1M 测试集</a>
+<a class="s" href="#s6b">消融</a>
+<a class="s" href="#s6c">跨数据集</a>
+<a class="s" href="#s6d">当奖励用</a>
+<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s8">八、局限</a>
+<a href="#s9">附：原文摘录</a>
+</nav><div class="wrap">
+<header><h1>EditHF-1M：用百万级三维人工偏好训出一个能打分、能比较、还能当 DPO 奖励的编辑评测模型</h1>
+<div class="meta">EditHF-1M: A Million-Scale Rich Human Preference Feedback for Image Editing · arXiv <a href="https://arxiv.org/abs/2603.14916">2603.14916</a> · 2026-03 · 会议：原文未给出</div></header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl"><ul class="b">
+<li><b>它判什么：</b>给一张原图、一张编辑图和编辑指令，同时输出三个 0–100 的分数：视觉质量、指令遵循（原文叫 Editing Alignment）、属性保留（编辑区以外该保住的东西有没有保住）。分数也能直接拿来两两比大小。</li>
+<li><b>怎么训出来的：</b>人工标了 44.3K 组（同一原图+指令、23 个编辑模型的出图）排序，派生出 29.1M 偏好对；另有 148K 个逐图打分。拿 InternVL3.5 加 LoRA 和 MLP 回归头，三阶段训练：文字等级交叉熵、分数 MSE、成对 logistic 损失。</li>
+<li><b>最该记住：</b>(1) 点式回归 + 成对排序联合训练比任何单独一种都好（消融表 Table 4）；(2) 人工标注是按「三人排序 + 低一致性重标 + 五人打分 + 排序和分数矛盾就丢掉」做的，规模靠 23 个模型的组内排序放大；(3) 用它给 Qwen-Image-Edit 做 DPO，Global-DPO（跨模型选最好/最差）比 Self-DPO（同一模型 20 个种子）涨得多。</li>
+</ul></div></section>
+
+<section id="s2"><h2>二、任务：这个 judge 判什么</h2>
+<p><b>大白话：</b>像三个考官同时给一张修图打分——画面本身好不好看、有没有按指令改、没让改的地方有没有被动。输入原图、编辑图、指令三样，输出三个分数。</p>
+<div class="tw"><table><tr><th>项目</th><th>内容</th></tr>
+<tr><td>输入</td><td>原图 I_s、编辑图 I_e、编辑指令 T（指令式或描述式都有）。</td></tr>
+<tr><td>输出</td><td>三个分数 s_v / s_e / s_p；训练时人工分被线性缩放到 [0,100]；推理时可直接比大小得到偏好。</td></tr>
+<tr><td>能力</td><td>pointwise 打分 + pairwise 比较，同一个模型。</td></tr></table></div>
+<h3>三个维度的原文定义</h3>
+<div class="tw"><table><tr><th>维度</th><th>英文原文</th><th>中文</th></tr>
+<tr><td>Perceptual Quality（视觉质量）</td><td>measures the overall visual quality of the edited image, such as realism, absence of artifacts, structural integrity, color consistency, and the richness of visual details.</td><td>衡量编辑图整体视觉质量：真实感、无伪影、结构完整、色彩一致、细节丰富。</td></tr>
+<tr><td>Editing Alignment（指令遵循）</td><td>evaluates the degree to which the edited image correctly follows the given editing instruction, assessing whether the intended modifications are accurately and completely applied.</td><td>评估编辑图是否正确遵循指令，要求的修改是否准确、完整地做了。</td></tr>
+<tr><td>Attribute Preservation（属性保留）</td><td>assesses how well the edited image maintains essential attributes of the source image beyond the intended edits, including preservation of subject identity, key visual characteristics, and contextual consistency.</td><td>评估除了要改的部分，编辑图是否保住了原图的关键属性：主体身份、关键视觉特征、上下文一致性。</td></tr></table></div>
+<p>综合分（用于给编辑模型排名）：Score_all = Score_v^0.3 × Score_e^0.4 × Score_p^0.3（式 2）。指令遵循权重最高，原文说是为了强调满足指令的重要性。</p></section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>论文没有给出带推理理由的 judge 输出（EditHF 输出的是分数，不是长文字解释），下面是原文里最接近「输入—输出」的两处。</p>
+<div class="grid2">
+<div class="card"><h4>样例 A：输出格式（Fig. 4）</h4><img src="fig/model.png" style="width:100%" alt="EditHF architecture">
+<p><b>Assistant Prompt：</b>“Given the source image and &lt;instruction prompt&gt;, assess the edited image across three dimensions: visual quality, editing alignment, and attribute preservation.”<br>
+<b>Output：</b>“The visual quality score of the image is 85.0 (55.4). The editing alignment score of the image is 62.8 (32.4). The attribute preservation score of the image is 92.4 (67.6).”<br>
+中文：给定原图和指令，从视觉质量、指令遵循、属性保留三个维度评估编辑图；输出是三个维度各一个分数。图中两个山羊编辑样本的预测分别为 85.0/62.8/92.4 和 55.4/32.4/67.6，人工标签为 84.2/64.0/90.1 和 56.2/34.8/60.1。<br>
+<span class="meta">输出句里括号内数字（如 55.4）的含义原文未解释；推测对应图中另一个样本的预测，未经证实。</span></p></div>
+<div class="card"><h4>样例 B：标注界面里的评分示例（Fig. 1）</h4><img src="fig/benchmark.png" style="width:100%" alt="EditHF-1M overview">
+<p><b>Editing Prompt：</b>“Add a small boat floating on the calm lake under soft sunset lighting, with its reflection clearly visible on the water surface.”<br>
+中文：加一条漂在平静湖面上的小船，柔和日落光线，水面上能清楚看到倒影。<br>
+标注方式：(a) Ranking，同一原图+指令下各模型出图按「视觉质量/指令遵循/属性保留」从好到差排；(b) Scoring，对单张图在三个维度各打 0–5 分的连续滑条。图中示例的具体分数原文未给出。</p></div>
+<div class="card"><h4>样例 C：不同编辑模型的出图对比（Fig. 5）</h4><img src="fig/visualization.jpg" style="width:100%" alt="visualization">
+<p>各列：Source Image / Qwen-Image-Edit (Global-DPO) / Qwen-Image-Edit (Self-DPO) / Qwen-Image-Edit / NanoBanana / Seedream4。指令包括 “Apply a subtle vintage film filter”、“Relight to simulate a warm, soft golden hours' glow”、“Change the speaker's dark blue shirt to a gray blue shirt”、“Move the yellow banner to the spot behind the car”、“Make the surfer fully extend her arms”、“Add black text "PLATFORM 1" below "Amtrak"”等。这是 DPO 后的编辑模型效果，不是 judge 输出。</p></div>
+</div></section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<h3 id="s4a">数据来源与规模</h3>
+<div class="tw"><table><tr><th>项</th><th>数字 / 说明（原文 §1、§3）</th></tr>
+<tr><td>源图</td><td>44.3K 张：约 20K 来自公开摄影网站（用 InternVL3.5 按图和任务生成编辑指令，再人工检查修改）；26K 抽自 Pico-Banana-400K（原有指令式 prompt，再用 InternVL3.5 补描述式 prompt 并人工核对）；低层任务（去噪、去模糊、超分等）的源图和指令直接取自 EBench-18K。高层任务源图最小 1024×1024。</td></tr>
+<tr><td>编辑任务</td><td>43 个，分四大类：global-level（风格、色彩、天气等）、object-level（增删换物、属性修改等）、human-centric（表情、姿态、年龄性别等）、low-level（去噪、去模糊、超分、去阴影等）。</td></tr>
+<tr><td>编辑模型</td><td>23 个，开源与闭源都有，含 NanoBanana、Seedream4、FLUX-Kontext、Qwen-Image-Edit、OmniGen2、Bagel、MagicBrush、IP2P 等（完整名单见 Table 3）。</td></tr>
+<tr><td>编辑图</td><td>共 1.01M 张。输出为噪声、黑图的无效结果先过滤，测试集保证每个任务、每个模型的图相同以便公平比较。</td></tr>
+<tr><td>标注总量</td><td>29.1M 个偏好对 + 148K 个分数（三维度）。</td></tr>
+<tr><td>划分</td><td>训练 / 验证 / 测试 = 5:1:1；测试集每张图既有排序又有打分标注。</td></tr></table></div>
+<p>和已有集合对比（Table 1）：EditReward 为 9,557 源图、114.7K 编辑图、200K 对；EditHF-1M 为 44.3K 源图、1.01M 编辑图、29.1M 对 + 148K 分数，任务 23 个模型、43 类。</p>
+
+<h3 id="s4b">三个维度与标注规则</h3>
+<ul class="b">
+<li><b>同时收两种标注，原因：</b>组内排序能减小个人打分偏差，适合同一案例里比模型，但无法跨任务、跨内容汇总；绝对打分可以跨任务比较，用来分析各任务强弱。</li>
+<li><b>排序标注：</b>44.3K 个图组，每组是同一原图+指令下不同模型的出图；标注员对三个维度<em>各自独立</em>排序；每组由 3 位专业标注员排，最终排名取三人平均名次；一组 M 张图生成 C(M,2) 个偏好对。偏好对「按排序差大小」在训练里先难后易安排（见第五章）。</li>
+<li><b>打分标注：</b>从 EditHF-1M 里选 49.4K 张编辑图（覆盖所有任务和模型，原图和指令多样）；随机展示原图、编辑图、指令；在三个维度上各打一个 5 分制连续分；每个分数由 5 位专业标注员给出，测试集由 15 位给出。</li>
+<li><b>清洗与归一化：</b>按 ITU-R BT.500-13：偏离均值超过 2 个标准差的评分视为离群值，离群评分超过 5% 的标注员剔除；其余评分转 Z 分，再线性缩放到 [0,100]：z_ij = (s_ij − μ_i)/σ_i；z_j = 对该图所有标注员 z 的均值；Score_j = 100(z_j + 3)/6。</li>
+<li><b>排序与分数交叉检验：</b>分数和偏好对不一致的标注被剔除。</li>
+<li><b>标注环境：</b>Python 图形界面，3840×2160 校准 LED 显示器，图按 1024×1024 展示，标注员距屏幕约 2 英尺。</li>
+<li><b>标注员培训：</b>统一标准培训；做 pre-test 检查对标准的理解和与标准样例的一致性，未达到准确率阈值的人被排除（阈值数值原文未给出）。</li>
+</ul>
+
+<h3 id="s4c">一致性、质控与成本</h3>
+<div class="tw"><table><tr><th>问题</th><th>原文怎么说</th></tr>
+<tr><td>一致性指标</td><td>原文说排序做了 inter-annotator consistency 评估，低一致组由另外 3 人重标；<b>具体一致性数字（如 SRCC、Kappa）正文未给出</b>，可能在补充材料（正文只引用 Supplementary Section 4，我手上没有补充材料）。</td></tr>
+<tr><td>标注员总人数</td><td>原文未给出（只知道每组 3 人、每个分数 5 人、测试分数 15 人）。</td></tr>
+<tr><td>成本 / 工时 / 单价</td><td>原文未给出。</td></tr>
+<tr><td>标注规则细则</td><td>正文只给维度定义；详细 protocol 在补充材料，未拿到。</td></tr></table></div>
+<p class="meta">估算（我的推算，非原文）：148K ≈ 49.4K × 3 个维度，所以「148K 分数」是三维度之和；标注 29.1M 对是由 44.3K 组、平均每组约 23 个模型的两两排序展开得到，不是人工逐对点选，所以真正的人工工作量远小于「29M」这个数字。</p></section>
+
+<section id="s5"><h2>五、训练方法</h2>
+<h3 id="s5a">基座与结构</h3>
+<div class="tw"><table><tr><th>项</th><th>内容</th></tr>
+<tr><td>基座</td><td>InternVL3.5（视觉编码器为 InternViT 系，投影层 P_φ，LLM H_ψ）。<b>具体参数规模与 checkpoint 名正文未给出</b>；对比表里把 InternVL3.5 零样本基线写作 8B（Table 2）/ 7B（Table 5）。</td></tr>
+<tr><td>结构</td><td>原图、编辑图各自过视觉编码器+投影得到视觉 token，与指令 token 拼接送入 LLM；取最后隐状态：先过文字解码（生成可读回答），再送入 MLP 回归头 S_ω 输出三个分数（式 3–4）。</td></tr>
+<tr><td>微调方式</td><td>LoRA，同时加在视觉模型和语言模型上（Fig. 4 图示：vision encoder 与 LLM 本体冻结、LoRA 可训，projector、text tokenizer、MLP head 可训）。LoRA rank/alpha、学习率、epoch：原文未给出。</td></tr>
+<tr><td>算力</td><td>2 × NVIDIA RTX A6000，batch size 16，PyTorch。</td></tr></table></div>
+<div class="card"><img src="fig/model.png" style="width:100%" alt="arch"><p class="meta">Fig. 4：EditHF 结构与 EditHF-Reward 流程。上半是三阶段训练，下半是用它给编辑模型做 DPO。</p></div>
+
+<h3 id="s5b">三阶段损失</h3>
+<div class="tw"><table><tr><th>阶段</th><th>做什么</th><th>损失</th></tr>
+<tr><td>1 Textual learning</td><td>把连续分数等分成 5 个区间映射到 bad / poor / fair / good / excellent，让模型学文字等级（原文理由：MLLM 对文字比对数值更敏感）。L(s)=l_i 当 m+(i−1)/5·(M−m) &lt; s ≤ m+i/5·(M−m)。</td><td>交叉熵</td></tr>
+<tr><td>2 Pointwise learning</td><td>用有人工分的样本，MLP 头回归三维度绝对分。</td><td>MSE</td></tr>
+<tr><td>3 Pairwise learning</td><td>用排序派生的偏好对；排序差大的对先训，差小的对后训（coarse-to-fine）。</td><td>L_pairwise = (1/N) Σ log(1 + exp(s_neg − s_pos))（式 6，等价于 −log σ(s_pos − s_neg)）</td></tr></table></div>
+<p><b>为什么要两个一起：</b>原文说点式训练能出跨图可比的绝对分，但对同一原图+指令下的细微差异不敏感；成对训练对组内细微差别敏感，但没法产出不同原图/指令之间可比的绝对分。两者合用后既能当评测基准又能当偏好奖励。图 4 把阶段 2 与 3 画在一起（Training Stage 2&3）；两个损失如何加权相加，原文未给出。</p>
+
+<h3 id="s5c">EditHF-Reward（DPO）</h3>
+<ul class="b">
+<li><b>Self-DPO：</b>从训练集取原图+指令，让 Qwen-Image-Edit 用 20 个随机种子各生成一张，EditHF 打分；三维度平均分最高者为 chosen，最低者为 rejected；剔除总分一直很低的指令；每个任务内按 chosen 的总分排序，丢弃低一半。共 <b>18K</b> 个偏好对。</li>
+<li><b>Global-DPO：</b>不用单模型自产样本，而用 EditHF-1M 同一图组内多个编辑模型的结果：最高排名为 chosen，最低为 rejected，同样剔除低总分的难例。共 <b>22K</b> 个偏好对。原文给的理由：模型自己产生奖励信号可能放大自身偏差、漏掉其他高质量输出。</li>
+<li><b>DPO 损失（式 7）：</b>冻结 VAE，优化 Transformer；以原始预训练 Qwen-Image-Edit 为参考模型。L(θ) = −E[ log σ( Δθ(x_t^c, t) − Δθ(x_t^r, t) ) ]，Δθ(x_t,t) = β_g ( ‖(ε − x_0) − v_θ(x_t,t)‖² − ‖(ε − x_0) − v_ref(x_t,t)‖² )。β_g 具体值与训练步数原文未给出。</li></ul></section>
+
+<section id="s6"><h2>六、评测</h2>
+<h3 id="s6a">EditHF-1M 测试集（Table 2、Table 3）</h3>
+<p>指标：SRCC_global / PLCC_global 衡量整个测试集上的分数相关性；SRCC_group 是各组内 SRCC 的均值；Acc 是组内两两偏好预测准确率。对比了 3 类传统 NR-IQA、8 个传统 FR-IQA、4 个深度 NR-IQA（微调）、LPIPS/ST-LPIPS/CVRKD/AHIQ、5 个视觉-语言指标、一批零样本 MLLM（LLaVA-1.5、mPLUG-Owl3、MiniCPM-V2.6、Ovis2.5、Llama3.2-V、DeepSeekVL2、Qwen2.5-VL、Qwen3-VL、InternVL3、InternVL3.5）、EditScore、EditReward，以及在 EditHF-1M 上微调的几个 MLLM。下表摘主要行（Table 2，三个维度各取 SRCC_global / SRCC_group / Acc）。</p>
+<div class="tw"><table><tr><th rowspan="2">方法</th><th colspan="3">视觉质量</th><th colspan="3">指令遵循</th><th colspan="3">属性保留</th></tr>
+<tr><th>SRCC_g</th><th>SRCC_grp</th><th>Acc</th><th>SRCC_g</th><th>SRCC_grp</th><th>Acc</th><th>SRCC_g</th><th>SRCC_grp</th><th>Acc</th></tr>
+<tr><td>Qwen3-VL (8B) 零样本</td><td class="n">0.3256</td><td class="n">0.2982</td><td class="n">0.5096</td><td class="n">0.4578</td><td class="n">0.6237</td><td class="n">0.4990</td><td class="n">0.4791</td><td class="n">0.6296</td><td class="n">0.4884</td></tr>
+<tr><td>InternVL3.5 (8B) 零样本</td><td class="n">0.3607</td><td class="n">0.3976</td><td class="n">0.3148</td><td class="n">0.4671</td><td class="n">0.6051</td><td class="n">0.4103</td><td class="n">0.5065</td><td class="n">0.5887</td><td class="n">0.4077</td></tr>
+<tr><td>EditScore (Qwen3)</td><td class="n">0.3678</td><td class="n">0.3730</td><td class="n">0.6440</td><td class="n">0.3700</td><td class="n">0.4149</td><td class="n">0.6753</td><td class="n">0.4110</td><td class="n">0.4639</td><td class="n">0.6863</td></tr>
+<tr><td>EditReward (MiMo)</td><td class="n">0.3940</td><td class="n">0.4321</td><td class="n">0.3412</td><td class="n">0.3410</td><td class="n">0.3705</td><td class="n">0.3657</td><td class="n">0.3941</td><td class="n">0.4266</td><td class="n">0.3449</td></tr>
+<tr><td>Q-align（微调）</td><td class="n">0.8285</td><td class="n">0.7659</td><td class="n">0.7948</td><td class="n">0.3322</td><td class="n">0.3340</td><td class="n">0.6189</td><td class="n">0.6401</td><td class="n">0.5639</td><td class="n">0.7049</td></tr>
+<tr><td>AHIQ（微调）</td><td class="n">0.8172</td><td class="n">0.8219</td><td class="n">0.8326</td><td class="n">0.3538</td><td class="n">0.3254</td><td class="n">0.6157</td><td class="n">0.8110</td><td class="n">0.8223</td><td class="n">0.8308</td></tr>
+<tr><td>Qwen3-VL (8B)（微调）</td><td class="n">0.7751</td><td class="n">0.8674</td><td class="n">0.8588</td><td class="n">0.8246</td><td class="n">0.8498</td><td class="n">0.8472</td><td class="n">0.8173</td><td class="n">0.9167</td><td class="n">0.8904</td></tr>
+<tr><td>InternVL3 (8B)（微调）</td><td class="n">0.8044</td><td class="n">0.8284</td><td class="n">0.8817</td><td class="n">0.8248</td><td class="n">0.8540</td><td class="n">0.8498</td><td class="n">0.8120</td><td class="n">0.9137</td><td class="n">0.8883</td></tr>
+<tr><td><b>EditHF</b></td><td class="n"><b>0.8548</b></td><td class="n"><b>0.9223</b></td><td class="n"><b>0.9152</b></td><td class="n"><b>0.8488</b></td><td class="n"><b>0.9319</b></td><td class="n"><b>0.9298</b></td><td class="n"><b>0.8475</b></td><td class="n"><b>0.9251</b></td><td class="n"><b>0.9197</b></td></tr></table></div>
+<p class="meta">来源：Table 2。注意零样本 MLLM 的组内 Acc 多数在 0.5 上下甚至更低（如 LLaVA-1.5 的 Acc 只有 0.1677/0.0396/0.1100），说明直接让通用 VLM 打分去比较两张图基本靠不住；EditScore、EditReward 在本测试集的 Acc 也只有 0.34–0.69，原文归因于它们训练数据覆盖的任务、模型太窄。</p>
+<p><b>用来给 23 个编辑模型排名（Table 3）：</b>EditHF 与人工在综合排名上 SRCC = 0.998；分维度 SRCC：视觉质量 0.976、指令遵循 0.987、属性保留 0.996、综合分 0.998。对比方法：视觉质量上 Q-align 0.951、EditReward 0.766；指令遵循上 Qwen3-VL 0.952、EditReward 0.632；属性保留上 AHIQ 0.734、EditScore 0.612；综合分上 EditScore 0.755、EditReward 0.833。人工综合排名前三：NanoBanana、Qwen-Image-Edit、Seedream4（EditHF 排为 NanoBanana、Qwen-Image-Edit、FLUX-Kontext，Seedream4 排第 4）。Qwen-Image-Edit 指令遵循最好，NanoBanana 其余维度最好（§3.4）。</p>
+
+<h3 id="s6b">消融（Table 4）</h3>
+<div class="tw"><table><tr><th>设置</th><th>质量 SRCC_g/Acc</th><th>指令遵循 SRCC_g/Acc</th><th>属性保留 SRCC_g/Acc</th></tr>
+<tr><td>InternVL3.5，第 1 行（仅 1 个 ✓，推测为无 MLP 头；文本抽取丢了列信息）</td><td class="n">0.7184 / 0.7904</td><td class="n">0.7025 / 0.7750</td><td class="n">0.7241 / 0.7862</td></tr>
+<tr><td>第 2 行（MLP 头 + 点式）</td><td class="n">0.7762 / 0.7826</td><td class="n">0.7806 / 0.7825</td><td class="n">0.7752 / 0.7821</td></tr>
+<tr><td>第 3 行（MLP 头 + 成对）</td><td class="n">0.8018 / 0.8663</td><td class="n">0.8213 / 0.8762</td><td class="n">0.8173 / 0.8765</td></tr>
+<tr><td><b>第 4 行：MLP 头 + 点式 + 成对（EditHF）</b></td><td class="n"><b>0.8548 / 0.9152</b></td><td class="n"><b>0.8488 / 0.9298</b></td><td class="n"><b>0.8475 / 0.9197</b></td></tr>
+<tr><td>InternVL3 (全套)</td><td class="n">0.8316 / 0.8826</td><td class="n">0.8155 / 0.9035</td><td class="n">0.8141 / 0.8943</td></tr>
+<tr><td>Qwen3-VL (全套)</td><td class="n">0.8417 / 0.8985</td><td class="n">0.8231 / 0.9046</td><td class="n">0.8240 / 0.9074</td></tr>
+<tr><td>DeepSeekVL2 (全套)</td><td class="n">0.8274 / 0.8970</td><td class="n">0.8285 / 0.8856</td><td class="n">0.8106 / 0.8811</td></tr>
+<tr><td>LLaVA-NeXT (全套)</td><td class="n">0.8164 / 0.8657</td><td class="n">0.8108 / 0.8741</td><td class="n">0.8037 / 0.8794</td></tr></table></div>
+<p class="meta">原文文字：第 1–2 行说明 MLP 头对精确打分重要；第 2–4 行说明点式+成对联合最好；第 4–8 行说明同等规模骨干中 InternVL3.5 最好。第 1 行具体配置依据此文字推断。</p>
+
+<h3 id="s6c">跨数据集零样本（Table 5）</h3>
+<p>成对标注的基准（GenAI-Bench、AURORA-Bench、EditScore-Bench）报预测准确率；点式标注的基准（ImagenHub、EBench-18K、EditReward-Bench）报与人工评分的 SRCC；多维度基准取各维平均。“-” 表示该模型用该集训练过。</p>
+<div class="tw"><table><tr><th>方法</th><th>GenAI-Bench</th><th>AURORA-Bench</th><th>ImagenHub</th><th>EBench-18K</th><th>EditScore-Bench</th><th>EditReward-Bench</th></tr>
+<tr><td>GPT-4o</td><td class="n">0.5354</td><td class="n">0.5081</td><td class="n">0.3821</td><td class="n">0.4108</td><td class="n">0.6730</td><td class="n">0.2831</td></tr>
+<tr><td>GPT-5</td><td class="n">0.5961</td><td class="n">0.4727</td><td class="n">0.4085</td><td class="n">0.4260</td><td class="n">0.7524</td><td class="n">0.3781</td></tr>
+<tr><td>Gemini-2.0-Flash</td><td class="n">0.5332</td><td class="n">0.4431</td><td class="n">0.2369</td><td class="n">0.3892</td><td class="n">0.6958</td><td class="n">0.3347</td></tr>
+<tr><td>Gemini-2.5-Flash</td><td class="n">0.5701</td><td class="n">0.4763</td><td class="n">0.4162</td><td class="n">0.4337</td><td class="n">0.7026</td><td class="n">0.3802</td></tr>
+<tr><td>Qwen3-VL (7B)</td><td class="n">0.4458</td><td class="n">0.3428</td><td class="n">0.2426</td><td class="n">0.3726</td><td class="n">0.4251</td><td class="n">0.2731</td></tr>
+<tr><td>InternVL3.5 (7B)</td><td class="n">0.4517</td><td class="n">0.3692</td><td class="n">0.2071</td><td class="n">0.3511</td><td class="n">0.4518</td><td class="n">0.2406</td></tr>
+<tr><td>EditScore (Qwen3)</td><td class="n">0.5024</td><td class="n">0.4218</td><td class="n">0.3062</td><td class="n">0.3206</td><td class="n">-</td><td class="n">0.2590</td></tr>
+<tr><td>EditReward (MiMo)</td><td class="n">0.6572</td><td class="n">0.6362</td><td class="n">0.3520</td><td class="n">0.3718</td><td class="n">0.7125</td><td class="n">-</td></tr>
+<tr><td>LMM4Edit</td><td class="n">0.6327</td><td class="n">0.6521</td><td class="n">0.3726</td><td class="n">-</td><td class="n">0.7064</td><td class="n">0.3958</td></tr>
+<tr><td><b>EditHF</b></td><td class="n"><b>0.6792</b></td><td class="n"><b>0.6608</b></td><td class="n"><b>0.4526</b></td><td class="n"><b>0.4627</b></td><td class="n"><b>0.7750</b></td><td class="n"><b>0.4325</b></td></tr></table></div>
+<p class="meta">来源：Table 5。注意 EditHF 在这些基准上是零样本（没用它们训练），而 GenAI-Bench 等的 pair 准确率只有 0.66–0.68，说明跨分布的绝对水平并不高；GPT-5 在 EditScore-Bench 上 0.7524 也很强。点式基准的 SRCC 数值普遍低于 0.5。</p>
+
+<h3 id="s6d">当奖励用（Table 6）</h3>
+<p>Qwen-Image-Edit 用 EditHF 构造的偏好对做 DPO 后，用与第 3.3 节相同的打分协议做人工评测，并同时报 EditHF 自己的分数（Human / Ours）。</p>
+<div class="tw"><table><tr><th>基准</th><th>Qwen-Image-Edit</th><th>Self-DPO</th><th>Global-DPO</th></tr>
+<tr><td>EditHF-1M（人工 / EditHF）</td><td class="n">75.39 / 78.06</td><td class="n">78.36 / 81.55（+3.94% / +4.47%）</td><td class="n">84.26 / 86.15（+11.77% / +10.36%）</td></tr>
+<tr><td>AURORA-Bench</td><td class="n">83.21 / 68.47</td><td class="n">84.28 / 69.26（+1.29% / +1.15%）</td><td class="n">85.46 / 69.12（+2.70% / +0.95%）</td></tr>
+<tr><td>ImagenHub</td><td class="n">75.64 / 73.26</td><td class="n">76.55 / 75.14（+1.20% / +2.57%）</td><td class="n">79.12 / 78.06（+4.60% / +6.55%）</td></tr>
+<tr><td>EBench-18K</td><td class="n">73.25 / 78.29</td><td class="n">73.80 / 79.05（+0.75% / +0.97%）</td><td class="n">74.18 / 79.60（+1.27% / +1.67%）</td></tr>
+<tr><td>EditScore-Bench</td><td class="n">70.17 / 75.22</td><td class="n">72.18 / 76.55（+2.86% / +1.77%）</td><td class="n">75.23 / 78.41（+7.21% / +4.24%）</td></tr>
+<tr><td>EditReward-Bench</td><td class="n">80.15 / 77.03</td><td class="n">81.17 / 78.46（+1.27% / +1.86%）</td><td class="n">82.60 / 78.12（+3.06% / +1.42%）</td></tr></table></div>
+<p class="meta">来源：Table 6。每格是 Human / Ours（EditHF 分），括号内是相对提升。EditHF-1M 上的提升最大，因为偏好对本来就来自这批 prompt 分布（训练/测试集不同，但分布相同）；跨基准提升小很多（0.75%–7.21%）。DPO 后的绝对分数（如 84.26）是同一打分协议下的综合分，口径细节原文未给出。</p></section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<h3>(1) 如何高效把人的判断经验蒸馏进模型</h3>
+<ul class="b">
+<li><b>可直接用：「组内排序」放大标注量。</b>同一原图+指令下让多个模型出图，标注员只对一组排序，一组 M 张自动展开 C(M,2) 对。这比逐对点选省人工，且天然有「同条件下相对好坏」的干净信号，适合我们做修图 A/B。需要注意展开出来的对不是独立样本。</li>
+<li><b>可直接用：排序和打分两套标注互相当质检。</b>排序给组内相对，打分给跨图绝对，两者矛盾的标注丢弃；打分用 Z 分归一化并剔除离群标注员（ITU-R BT.500 流程）。</li>
+<li><b>可直接用：三个维度各自独立标注，不合并成一个「好不好」。</b>属性保留单列，对修图（要求没让改的地方别动）特别有用；综合分用几何加权（0.3/0.4/0.3）保证任一维度很差时总分被拉低。</li>
+<li><b>可直接用：用 judge 自己给 DPO 造偏好对。</b>Global-DPO 的结论说明跨模型 chosen/rejected 比同模型多种子更有效。</li>
+<li><b>这篇没解决：</b>一致性数字、成本、标注细则正文都没给；标注规则里「小改动算不算指令遵循」「保留到什么程度算过」这类边界没有展开；偏好是 23 个模型之间的相对排序，模型间质量差距大（如 ReNoise 与 NanoBanana），可能让模型学到「识别烂模型」而不是细粒度判别；没有训练文字理由。</li></ul>
+<h3>(2) 能看细节的模型：同时看两张图、看清差别、对照要求判断</h3>
+<ul class="b">
+<li><b>可直接用：</b>输入是原图+编辑图+指令一起进 LLM，同一视觉编码器分别编码两张图，对「改了什么、有没有保住」的判断有基础；零样本 MLLM 在这个任务上几乎不可用（Table 2 里 Acc 多在 0.5 附近），说明需要专门微调。</li>
+<li><b>可直接用：</b>MLP 回归头 + 文字等级预训练的组合：先让模型学 bad…excellent 文字等级，再接回归头；消融显示成对损失对组内细分最关键（Acc 从 0.78 提到 0.87–0.93）。</li>
+<li><b>这篇没解决：</b>输入图都是 1024×1024 级整图，没做局部放大或差异图；没验证对细微局部改动（小字、小瑕疵）的敏感度，也没拆开看「保留」维度是不是只靠整体相似度；骨干具体尺寸没给，难以对照算力。</li></ul></section>
+
+<section id="s8"><h2>八、局限</h2>
+<h3>原文自己承认的</h3>
+<p>正文没有单独的局限章节。原文在摘要和 §5.2 里承认的是：现有评测器泛化受限；闭源与开源编辑模型存在明显差距。（局限、伦理等可能在补充材料，未拿到。）</p>
+<h3>我看到的</h3>
+<ul class="b">
+<li>标注一致性、标注员数量、成本、详细规则都在补充材料，正文没有可核对的数字。</li>
+<li>训练细节缺失：基座具体尺寸、LoRA 配置、学习率、epoch、阶段 2/3 的损失加权、DPO 的 β、步数都未给出，复现靠代码发布（原文说将开源）。</li>
+<li>测试集和训练集同分布（同样的 23 个模型、同样的任务与 prompt 来源），EditHF-1M 上的 0.92 级别数字不代表在新模型上的表现；跨基准的 pair 准确率约 0.66–0.68。</li>
+<li>评测中的人工对比 DPO 效果使用的是同一套打分协议，由同一批人在同一口径下评，且 EditHF 分数与训练目标同源（EditHF 给自己选的偏好对打分），存在循环评估风险；Table 6 中人工分提升小于 EditHF 分提升的情况在跨基准里不少。</li>
+<li>Table 3 中「Ours」与人工分数口径不同（模型输出 vs 人工排序得分），SRCC 高主要说明排名一致，不代表绝对分一致。</li>
+<li>维度偏重通用编辑和生成式编辑，修图场景（人像精修、画质修复的细微差别）占比不明；low-level 任务源自 EBench-18K。</li></ul></section>
+
+<section id="s9"><h2>附：关键原文摘录</h2>
+<details><summary>展开 9 条英文原句</summary><ul class="b">
+<li>“over 29M human preference pairs and 148K human mean opinion ratings, both evaluated from three dimensions, i.e., visual quality, instruction alignment, and attribute preservation.” — Abstract</li>
+<li>“EditHF-1M consists of 44.3K source images collected from Pico-Banana-400K, EBench-18K, and free photography websites … covering 43 editing tasks … over 1M edited images using 23 state-of-the-art image editing models.” — §1</li>
+<li>“Each image ranking group is annotated by three professional annotators, while each score is obtained from ratings provided by five professional annotators … its scores are obtained from ratings provided by fifteen professional annotators.” — §3.3</li>
+<li>“Groups exhibiting low agreement are re-annotated by additional three annotators … The final ranking for each image group is computed as the average rank from the three annotators.” — §3.3</li>
+<li>“those beyond 2 standard deviations from the mean are regarded as outliers and excluded, and participants with over 5% outlier ratings are removed. Remaining ratings are converted to Z-scores and linearly scaled to [0,100].” — §3.3, Eq. 1</li>
+<li>“any annotations where the scores and preference pairs are inconsistent are rejected.” — §3.3</li>
+<li>“Score_all = Score_v^0.3 × Score_e^0.4 × Score_p^0.3 … The editing alignment score is assigned a higher weight.” — §3.4, Eq. 2</li>
+<li>“Our training consists of three stages: textual learning, pointwise learning, and pairwise learning” … “L_pairwise = (1/N) Σ log(1 + exp(s_neg,i − s_pos,i))” — §4.2, Eq. 6</li>
+<li>“We utilize the LoRA for fine-tuning … trained on 2 NVIDIA RTX A6000 GPU with a batch size of 16.” — §5.1; “we obtain 18K high-quality preference pairs … we construct 22K preference pairs” — §5.5</li></ul></details></section>
+</div></div>
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

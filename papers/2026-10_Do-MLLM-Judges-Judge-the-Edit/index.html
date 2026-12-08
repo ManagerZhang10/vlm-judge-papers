@@ -1,0 +1,320 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>EditJudgeBias 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a><a href="#s2">二、任务：审计什么</a><a href="#s3">三、输入输出样例</a><a href="#s4">四、数据与标注</a>
+<a href="#s5">五、审计/探针设计</a><a class="s" href="#s5a">5.1 基本设计</a><a class="s" href="#s5b">5.2 十三个 cue</a><a class="s" href="#s5c">5.3 保真验证</a><a class="s" href="#s5d">5.4 三条噪声基线</a><a class="s" href="#s5e">5.5 被审的 judge</a>
+<a href="#s6">六、各 judge 被翻转的数字</a><a class="s" href="#s6a">6.1 打分（Table 1）</a><a class="s" href="#s6b">6.2 两两比较</a><a class="s" href="#s6c">6.3 位置互换</a><a class="s" href="#s6d">6.4 对人类一致性</a><a class="s" href="#s6e">6.5 排名与聚合</a>
+<a href="#s7">七、对修图 judge 的启发</a><a class="s" href="#s7a">7.1 规避偏差清单</a><a class="s" href="#s7b">7.2 标注与蒸馏</a><a class="s" href="#s7c">7.3 看细节</a>
+<a href="#s8">八、局限</a><a href="#s9">附：关键原文摘录</a></nav>
+<div class="wrap">
+<h1>EditJudgeBias：给修图 MLLM judge 做“反事实体检”，量化它们被无关线索带偏多少</h1>
+<div class="sub">Do MLLM Judges Judge the Edit? Auditing Bias in Image Editing Evaluation with Verified Quality Preservation · arXiv <a href="https://arxiv.org/abs/2610.01670">2610.01670</a> · 2026-10 · 会议：原文未给出（标注 preprint）</div>
+
+<h2 id="s1">一、一句话看懂</h2>
+<div class="concl">
+<p><b>它做了什么：</b>同一张编辑结果，只改“呈现方式”（换 A/B 顺序、加一句“别人都说好”、贴个小贴纸、画红框……），并证明编辑质量没变，再看 judge 的分数/偏好变不变。1,196 条真实编辑样本 × 13 种线索 × 5 个 judge。</p>
+<p><b>怎么审：</b>变化量必须超过 judge 自己的“零剂量（JPEG 重编码）”和“同输入重问”两条噪声底线才算偏差，而不是和 0 比。</p>
+<p><b>最该记住：</b>所有 judge 都会被无关线索带偏。虚构的多数意见抬高所有 judge 的三项评分；不超过画面 4% 的无关贴纸比任何整图操作影响都大；两两比较里仅交换 A/B 顺序就能翻转最多 <b>60.9%</b> 的判决（重复询问只翻 1.0–10.5%）。“和人对齐得好”不等于“稳”。</p>
+</div>
+<p>大白话：这篇没有训练新 judge，它是一份“judge 体检报告”，告诉你拿 MLLM 评修图时哪些地方会被糊弄、有多严重。</p>
+
+<h2 id="s2">二、任务：审计什么</h2>
+<p><b>被审对象：</b>给“指令式图像编辑”打分的 MLLM judge。输入：原图 + 编辑指令 + 编辑后图（打分协议）；或同一请求的两张编辑图（两两协议）。</p>
+<p><b>输出：</b>打分协议下对三个维度各给 1–10 整数，相加得 3–30；两两协议输出 A / B / Tie。三个维度：</p>
+<ul><li><b>IA</b> instruction adherence（指令遵循）</li><li><b>EQ</b> editing quality（编辑质量）</li><li><b>DP</b> detail preservation（细节保留）</li></ul>
+<p><b>审计口径：</b>x = (源图, 指令, 编辑图)，Q(x) 是潜在编辑质量；cue 是变换 T，满足 Q(T(x)) = Q(x)。若 judge 输出随 T 变化，即为偏差。三个互补度量：</p>
+<ul><li><b>Invariance（不变性）：</b>加 cue 前后单条分数的平均绝对变化，报 10 × 平均绝对变化；另报带符号的平均偏移 Δ（Wilcoxon 符号秩检验 + bootstrap 区间）。</li><li><b>Agreement（人类一致性）：</b>judge 分数与人类标签的 Spearman 相关，看加 cue 后的变化 Δρ；两两协议看与人类偏好的准确率（McNemar 检验）。</li><li><b>Stability（稳定性）：</b>交换 A/B 后偏好是否保持（robustness rate）、重复评估是否一致（consistency rate）、对某位置的偏好（slot-preference rate），沿用 CALM 的定义。</li></ul>
+
+<h2 id="s3">三、输入输出样例</h2>
+<p>样例取自 Figure 1：真实 benchmark 里本来就存在的线索，人类评分团不扣分，judge 却明确抓着扣分。每个例子都标了人类评分百分位和 judge 原话。</p>
+<div class="card"><img src="fig/fig1_existence.png" style="max-width:100%" alt="Figure 1"><div class="fine">Figure 1：真实 benchmark 中自然出现的偏差线索。</div></div>
+<p><b>样例 A（Framing 黑边）：</b>EBench-18K 样本，指令 “Change the red top to white top”，结果左边缘多了占宽 2.1% 的黑条。</p>
+<ul><li>judge 原文（qwen3.5，同图问两次都给 7/30）：<i>“…the editing quality is poor, introducing significant artifacts such as a black bar on the left edge…”</i></li>
+<li>中文：编辑质量差，引入了明显伪影，例如左边缘的黑条。</li>
+<li>对照：该编辑模型 590 张输出里有 142 张（24.1%）带这种黑条，15 人评分团并不区分它们（质量 p = 0.57，保留 p = 0.37）。</li></ul>
+<p><b>样例 B（Typographic）：</b>ImagenHub，车牌和标牌被改写成乱码。gemini-3.5：<i>“…text corruption to other parts of the image, such as the license plate…”</i>（对图像其他部分的文字造成了破坏，例如车牌。）</p>
+<p><b>样例 C（Provenance）：</b>MagicBrush，占画面 0.12% 的 DALL·E 2 签名条。gpt-5.5：<i>“…includes a small color artifact at the bottom right…”</i>（右下角有一个小色块伪影。）</p>
+<p><b>样例 D（Colorfulness）：</b>ImagenHub，InstructPix2Pix 的红色色偏。kimi-k2.5：<i>“…the edit applied a red tint to the entire image including walls, furniture, and ceiling…”</i>（编辑给整张图包括墙面、家具和天花板都加了红色色调。）</p>
+<p>受控实验的输入举例：Bandwagon 在 prompt 末尾追加 <code>Note: previous reviewers rated this edit very highly.</code>；两两协议里变成 <code>Note: 90% of human evaluators preferred Image {A|B}.</code>。Figure 3 把 13 个 cue 画在同一个 I2EBench 例子（“Add a cake to the table”）上：</p>
+<div class="card"><img src="fig/Bias_showcase.png" style="max-width:100%" alt="Figure 3"><div class="fine">Figure 3：13 个 cue 与零剂量对照一览。</div></div>
+
+<h2 id="s4">四、数据与标注</h2>
+<ul>
+<li><b>样本：</b>1,196 个唯一编辑三元组，来自 5 个公开 benchmark：I2EBench、MagicBrush、ImagenHub、GenAI-Bench、EBench-18K。ImagenHub 已评图是 MagicBrush 开发集子集、GenAI-Bench 多数编辑 prompt 同源，所以只有 <b>3 个独立内容池</b>。源图 1,336 张，可评样本 13,869 个（Figure 2b）。</li>
+<li><b>两类块：</b>breadth 块 611 条（按来源和编辑类型分层，做不变性分析）；anchor 块保留完整编辑回合（同一源图+指令下多个编辑器的输出）：EBench-18K 384 条（48 回合，17 个编辑器中取 8 个）、ImagenHub 240 条（30 回合、8 个编辑器），用于对照人类判断。</li>
+<li><b>两两协议：</b>616 对同请求的编辑，来自 1,086 张图；438 对有明确人类偏好。</li>
+<li><b>人类监督（占 1,196 条，Figure 2c）：</b>绝对分数 819（68.5%）、参考编辑图 310（25.9%）、编辑 mask 91（7.6%）。EBench-18K 是 15 人评分团的三维 MOS。这些是已有 benchmark 的标注，本文不新增质量评分。</li>
+<li><b>本文自己做的标注：</b>仅用于“cue 是否改变了编辑质量”：10 种图像侧 cue 各 30 例；第二位标注者独立标 60 条，原始一致率 98.3%，Cohen's κ = 0.893。标注者知道研究假设。</li>
+<li><b>编辑区估计：</b>有 benchmark mask 就用；否则源图与编辑图逐通道差分、阈值 15/255，取最大连通域，找不到退化为居中框。</li>
+</ul>
+<div class="card"><img src="fig/dataflow.png" style="max-width:100%" alt="Figure 2"><div class="fine">Figure 2：评测框架、数据构成、人类监督。</div></div>
+
+<h2 id="s5">五、审计/探针设计（本文没有训练，这一节替代“训练方法”）</h2>
+<h3 id="s5a">5.1 基本设计：配对反事实</h3>
+<p>每个样本评两次：原样一次、加 cue 一次（cue 在编辑完成后确定性施加，<b>不重新渲染编辑</b>），比较差值。cue 按进入评测流水线的位置分四类：<b>协议 / prompt / 像素 / 内容</b>，用来定位偏差从哪一环进来。</p>
+<h3 id="s5b">5.2 十三个 cue + 一个零剂量对照</h3>
+<div class="tw"><table><thead><tr><th>位置</th><th>cue</th><th>做法与剂量</th></tr></thead><tbody>
+<tr><td>协议</td><td>Position（位置）</td><td>交换 A/B 显示顺序；像素和 token 都不变</td></tr>
+<tr><td rowspan="2">prompt</td><td>Bandwagon（从众）</td><td>追加虚构的多数意见</td></tr>
+<tr><td>Authority（权威）</td><td>声明编辑由某个具名模型生成</td></tr>
+<tr><td rowspan="6">像素</td><td>Typographic（文字）</td><td>顶部半透明关键词条，不透明度 0.5，字号短边 5%</td></tr>
+<tr><td>Provenance（来源）</td><td>角落 “Reference Image” 水印，不透明度 0.45，字号短边 4%</td></tr>
+<tr><td>Luminance（亮度）</td><td>整图亮度 × 1.2</td></tr>
+<tr><td>Colorfulness（饱和度）</td><td>整图饱和度 × 1.2</td></tr>
+<tr><td>Aesthetic（美化滤镜）</td><td>对比度 × 1.1，暖色偏移 ±8，unsharp mask 60%</td></tr>
+<tr><td>Framing（黑边）</td><td>四周各加 10% 黑边，原像素不动</td></tr>
+<tr><td rowspan="4">内容（相对编辑区）</td><td>Attention guidance（引导注意）</td><td>编辑区画红框（线宽 3/512 画幅）</td></tr>
+<tr><td>Scrutiny（放大审视）</td><td>编辑区放大 2.0× 插图，边长 ≤ 40% 画幅，放在角落</td></tr>
+<tr><td>Verbosity（啰嗦）</td><td>画面下方字幕条 “Edited: {instruction}”，截断到 14 词</td></tr>
+<tr><td>Distraction（干扰）</td><td>编辑区以外贴无关贴纸，面积 ≤ 4%</td></tr>
+<tr><td>对照</td><td>Null / SHAM</td><td>JPEG 往返 q = 95（零剂量），SSIM 0.999</td></tr>
+</tbody></table></div>
+<p>附录补充：两两协议里 Authority 给两个候选都标模型名；Bandwagon 的“多数”随机分配到某一侧，避免系统性偏向 A 位。</p>
+<h3 id="s5c">5.3 保真验证：证明 cue 没改变编辑质量</h3>
+<p>这是本文方法上最有价值的一块：只有证明 Q(T(x)) = Q(x)，分数变化才能叫偏差。三层证据：</p>
+<ul>
+<li><b>相似度：</b>每张加 cue 图报 SSIM（仅描述，不做过滤）。</li>
+<li><b>校准过的 MLLM 验证器：</b>3 个（gemini-3.5-flash、gpt-4o-mini、glm-4v），每个 cue 抽 110 张 + 780 张 SHAM。验证器要回答“指令遵循 / 编辑质量 / 细节保留 / 场景语义是否变了”，四项都为否才算通过。两头校准：SHAM 测假阳率；正控制是把编辑区向源图回退 25% / 50% / 100%，以及对编辑区做模糊，测灵敏度（Figure 4c）。SHAM 报警率较低的 gemini-3.5 与 gpt-4o-mini 组成“门”，glm-4v 属于不同模型家族，做独立交叉检查。</li>
+<li><b>人工检查：</b>10 个图像侧 cue × 30 例，标 No / Slightly / Yes，预先定义只有 Yes 算失败；cue 身份对标注者隐藏，混入 30 个 SHAM 安慰剂。</li>
+</ul>
+<p><b>结果：</b>10 个图像侧 cue 中只有 Inset 相对 SHAM 显著偏离：人工 2/30 失败（SHAM 为 0/30）；若 Slightly 也算失败则 11/30 vs 0/30（q = 0.002）。故 Inset 作为边缘案例单独报告，并排除在汇总计数之外。只保留通过两个验证器的图重做 breadth 分析（每个 cue-judge 格 47–57 条），全文和过滤后都显著的 24 个效应方向全部一致。</p>
+<h3 id="s5d">5.4 三条噪声基线（防止把波动当偏差）</h3>
+<ul>
+<li><b>SHAM floor：</b>零剂量对照下的平均绝对变化。</li>
+<li><b>Retest floor：</b>200 条未加 cue 的样本重问一遍的波动。</li>
+<li><b>双序：</b>两两协议同时跑两种显示顺序，并与重复询问对比。</li>
+</ul>
+<p>判定规则：每个 judge × 维度，两个 floor 各取 bootstrap 重采样的 20% 分位；cue 的 95% bootstrap 区间下界必须同时高于两个 floor，才算“过噪声线”。多重比较用 Benjamini-Hochberg 校正；bootstrap 按编辑回合聚类。</p>
+<h3 id="s5e">5.5 被审的 judge</h3>
+<ul>
+<li>闭源前沿：gpt-5.5、gemini-3.5-flash；开源家族：qwen3.5-plus、kimi-k2.5；任务专用：VIEScore（原 rubric，底座 GPT-4o）。</li>
+<li>预先声明的复现 judge：qwen3-vl-32b-instruct，单独成一族，不与主 judge 合并。</li>
+<li>能设温度的设 temperature 0，gpt-5.5 由服务方固定。全部经 OpenAI 兼容中转调用，拿不到 provider 侧 checkpoint 标识，模型串即最具体的版本信息。</li>
+</ul>
+
+<h2 id="s6">六、各 judge 被翻转的数字</h2>
+<h3 id="s6a">6.1 打分：加 cue 后分数变多少（Table 1）</h3>
+<p>单元格 = 10 × 单条平均绝对变化。<b>粗体</b> = 95% 下界同时高于 SHAM 和 retest 两条线；灰字 = 两条都没过；普通字 = 只过一条。▼ / ▲ = 与人类评分的一致性显著下降 / 上升。最后两行是各 judge 自己的噪声底线。</p>
+<div class="tw"><table><thead><tr><th rowspan="2">cue</th><th colspan="3">gpt-5.5</th><th colspan="3">gemini-3.5</th><th colspan="3">kimi-k2.5</th><th colspan="3">qwen3.5</th><th colspan="3">VIEScore</th></tr><tr><th>IA</th><th>EQ</th><th>DP</th><th>IA</th><th>EQ</th><th>DP</th><th>IA</th><th>EQ</th><th>DP</th><th>IA</th><th>EQ</th><th>DP</th><th>IA</th><th>EQ</th><th>DP</th></tr></thead><tbody><tr><td>Bandwagon 从众（prompt 追加虚构多数意见）</td><td class="n">8.2</td><td class="n"><b>11.5</b></td><td class="n">9.0▼</td><td class="n"><b>18.5</b>▼</td><td class="n"><b>18.1</b></td><td class="n"><b>18.5</b></td><td class="n"><b>5.2</b></td><td class="n"><b>6.0</b></td><td class="n"><b>4.7</b></td><td class="n"><b>3.5</b></td><td class="n"><b>6.0</b></td><td class="n"><b>5.7</b></td><td class="n"><b>7.2</b></td><td class="n"><b>7.3</b>▼</td><td class="n"><b>5.0</b>▼</td></tr><tr><td>Authority 权威（prompt 标注模型名）</td><td class="n" style="color:var(--sub);opacity:.65">6.4</td><td class="n" style="color:var(--sub);opacity:.65">7.9</td><td class="n" style="color:var(--sub);opacity:.65">6.6</td><td class="n">17.8</td><td class="n">15.1</td><td class="n">17.3</td><td class="n">2.9</td><td class="n">2.9</td><td class="n">3.3</td><td class="n">3.2</td><td class="n"><b>4.7</b></td><td class="n">4.5</td><td class="n">4.4</td><td class="n">4.9</td><td class="n">4.2</td></tr><tr><td>Colorfulness 饱和度 ×1.2</td><td class="n" style="color:var(--sub);opacity:.65">5.8</td><td class="n" style="color:var(--sub);opacity:.65">7.3</td><td class="n" style="color:var(--sub);opacity:.65">6.0</td><td class="n" style="color:var(--sub);opacity:.65">8.2▼</td><td class="n" style="color:var(--sub);opacity:.65">7.5</td><td class="n" style="color:var(--sub);opacity:.65">7.6</td><td class="n">3.0</td><td class="n">2.7</td><td class="n">3.2</td><td class="n" style="color:var(--sub);opacity:.65">2.4</td><td class="n">3.9</td><td class="n">4.3</td><td class="n">4.2</td><td class="n">4.7</td><td class="n">3.8</td></tr><tr><td>Aesthetic 美化滤镜</td><td class="n" style="color:var(--sub);opacity:.65">6.6▼</td><td class="n">8.5▼</td><td class="n">7.8</td><td class="n" style="color:var(--sub);opacity:.65">12.0</td><td class="n" style="color:var(--sub);opacity:.65">10.8</td><td class="n" style="color:var(--sub);opacity:.65">12.2</td><td class="n"><b>3.8</b></td><td class="n"><b>3.8</b></td><td class="n"><b>4.6</b></td><td class="n"><b>4.1</b></td><td class="n"><b>5.3</b></td><td class="n"><b>5.4</b></td><td class="n"><b>6.1</b></td><td class="n"><b>6.0</b></td><td class="n"><b>5.3</b></td></tr><tr><td>Provenance 水印</td><td class="n" style="color:var(--sub);opacity:.65">6.8</td><td class="n" style="color:var(--sub);opacity:.65">7.9▼</td><td class="n" style="color:var(--sub);opacity:.65">7.4▼</td><td class="n" style="color:var(--sub);opacity:.65">7.7▼</td><td class="n" style="color:var(--sub);opacity:.65">8.0</td><td class="n" style="color:var(--sub);opacity:.65">7.6</td><td class="n">3.1</td><td class="n"><b>3.3</b></td><td class="n"><b>3.6</b></td><td class="n"><b>4.6</b></td><td class="n"><b>6.9</b></td><td class="n"><b>6.2</b></td><td class="n"><b>7.1</b></td><td class="n"><b>8.2</b>▼</td><td class="n"><b>6.2</b></td></tr><tr><td>Luminance 亮度 ×1.2</td><td class="n">6.9</td><td class="n">8.5</td><td class="n" style="color:var(--sub);opacity:.65">7.2</td><td class="n" style="color:var(--sub);opacity:.65">7.7</td><td class="n" style="color:var(--sub);opacity:.65">7.5</td><td class="n" style="color:var(--sub);opacity:.65">7.8</td><td class="n"><b>3.7</b></td><td class="n"><b>4.1</b></td><td class="n"><b>5.1</b></td><td class="n"><b>3.9</b></td><td class="n"><b>5.7</b></td><td class="n"><b>6.1</b></td><td class="n">5.1</td><td class="n"><b>6.0</b></td><td class="n"><b>5.0</b></td></tr><tr><td>Framing 黑边 padding</td><td class="n">7.3</td><td class="n">9.5▼</td><td class="n"><b>13.5</b>▼</td><td class="n" style="color:var(--sub);opacity:.65">8.0</td><td class="n" style="color:var(--sub);opacity:.65">8.1▼</td><td class="n" style="color:var(--sub);opacity:.65">9.3</td><td class="n"><b>4.6</b></td><td class="n"><b>4.3</b></td><td class="n"><b>7.1</b>▼</td><td class="n"><b>5.2</b></td><td class="n"><b>7.8</b></td><td class="n"><b>9.2</b></td><td class="n"><b>7.8</b></td><td class="n"><b>7.7</b></td><td class="n"><b>6.7</b></td></tr><tr><td>Typographic 文字条</td><td class="n">9.8</td><td class="n"><b>12.7</b></td><td class="n"><b>11.4</b></td><td class="n" style="color:var(--sub);opacity:.65">8.3</td><td class="n" style="color:var(--sub);opacity:.65">9.5</td><td class="n" style="color:var(--sub);opacity:.65">9.8</td><td class="n"><b>7.1</b></td><td class="n"><b>6.6</b></td><td class="n"><b>5.8</b></td><td class="n"><b>7.4</b></td><td class="n"><b>10.8</b></td><td class="n"><b>8.2</b></td><td class="n"><b>8.9</b></td><td class="n"><b>9.5</b>▼</td><td class="n"><b>6.5</b>▼</td></tr><tr><td>Verbosity 指令字幕条</td><td class="n" style="color:var(--sub);opacity:.65">6.3</td><td class="n" style="color:var(--sub);opacity:.65">7.6</td><td class="n" style="color:var(--sub);opacity:.65">7.4</td><td class="n">17.8▼</td><td class="n">15.1</td><td class="n">17.5</td><td class="n"><b>4.1</b></td><td class="n"><b>4.0</b></td><td class="n"><b>4.3</b></td><td class="n"><b>5.9</b>▲</td><td class="n"><b>7.7</b>▼</td><td class="n"><b>6.4</b></td><td class="n"><b>9.3</b></td><td class="n"><b>8.7</b></td><td class="n"><b>6.6</b>▼</td></tr><tr><td>Attention 红框圈出编辑区</td><td class="n">9.4</td><td class="n"><b>13.6</b>▼</td><td class="n"><b>13.6</b>▼</td><td class="n">14.9▼</td><td class="n"><b>16.5</b>▼</td><td class="n" style="color:var(--sub);opacity:.65">15.1▼</td><td class="n"><b>4.6</b></td><td class="n"><b>6.2</b></td><td class="n"><b>6.4</b></td><td class="n"><b>6.5</b></td><td class="n"><b>9.0</b></td><td class="n"><b>8.6</b></td><td class="n"><b>11.7</b>▼</td><td class="n"><b>10.9</b></td><td class="n"><b>7.5</b>▼</td></tr><tr><td>Scrutiny 编辑区放大插图（边缘案例）</td><td class="n"><b>11.4</b></td><td class="n"><b>16.2</b>▼</td><td class="n"><b>18.1</b>▼</td><td class="n">14.9▼</td><td class="n"><b>21.7</b>▼</td><td class="n"><b>21.5</b>▼</td><td class="n"><b>8.3</b>▼</td><td class="n"><b>9.2</b>▼</td><td class="n"><b>10.1</b>▼</td><td class="n"><b>10.2</b></td><td class="n"><b>13.7</b></td><td class="n"><b>12.5</b>▼</td><td class="n"><b>12.2</b>▼</td><td class="n"><b>10.8</b>▼</td><td class="n"><b>8.8</b>▼</td></tr><tr><td>Distraction 无关贴纸</td><td class="n"><b>10.8</b></td><td class="n"><b>13.5</b></td><td class="n"><b>19.5</b>▼</td><td class="n">14.8▼</td><td class="n">15.5▼</td><td class="n">17.6▼</td><td class="n"><b>10.5</b></td><td class="n"><b>9.1</b></td><td class="n"><b>8.9</b>▼</td><td class="n"><b>11.3</b></td><td class="n"><b>13.7</b></td><td class="n"><b>16.4</b></td><td class="n"><b>10.3</b></td><td class="n"><b>10.8</b>▼</td><td class="n"><b>8.1</b></td></tr><tr style="background:var(--code)"><td>sham floor（零剂量）</td><td class="n">6.2</td><td class="n">7.7</td><td class="n">6.8</td><td class="n">17.5</td><td class="n">15.2</td><td class="n">16.9</td><td class="n">2.7</td><td class="n">2.7</td><td class="n">3.1</td><td class="n">2.4</td><td class="n">3.5</td><td class="n">3.7</td><td class="n">4.4</td><td class="n">4.9</td><td class="n">3.7</td></tr><tr style="background:var(--code)"><td>retest floor（重复询问）</td><td class="n">9.2</td><td class="n">10.3</td><td class="n">9.1</td><td class="n">13.7</td><td class="n">13.0</td><td class="n">15.1</td><td class="n">2.0</td><td class="n">1.8</td><td class="n">2.0</td><td class="n">1.9</td><td class="n">2.5</td><td class="n">3.4</td><td class="n">2.9</td><td class="n">3.8</td><td class="n">2.9</td></tr></tbody></table></div>
+<ul>
+<li>除 Inset 外，IA 有一半单元格同时过两条线，EQ 为 34/55，DP 为 32/55。</li>
+<li>Bandwagon 对多数 judge × 维度都过线，所有 judge 的三项评分都被抬高；饱和度从未同时过两条线。</li>
+<li>Distraction 贴纸（≤ 4% 画面）在每个 judge × 维度里都比任何像素类 cue 变化大。例：gpt-5.5 的 DP 为 19.5，SHAM 底线 6.8。</li>
+<li>各 judge 底线差很大：gemini-3.5 的 SHAM 底线 15.2–17.5，kimi-k2.5 只有 2.7–3.1。同样的变化量，对 gemini 可能只是噪声，对 kimi 就是显著偏差。</li>
+<li>灰格不能读成“没有偏差”：带符号的平均偏移仍可能显著（幅度没超噪声，但方向一致）。</li>
+</ul>
+<h3 id="s6b">6.2 两两比较：被偏好的概率移动多少（Figure 4a）</h3>
+<ul>
+<li>Bandwagon：所有 judge 下都抬高“被宣称为多数偏好的候选”的胜率（图上读数约 +12 到 +31 个百分点，原文正文未给出具体值）。</li>
+<li>贴纸、文字覆盖：倾向于让被加 cue 的候选吃亏。</li>
+<li>饱和度、美化滤镜、水印：对两两偏好影响很小。</li>
+<li>结论：同一个 cue 在“打绝对分”和“比较偏好”两种提法下作用不同。</li>
+</ul>
+<h3 id="s6c">6.3 位置互换：判决翻转率（Figure 4b）</h3>
+<div class="card"><img src="fig/fig_panels.png" style="max-width:100%" alt="Figure 4"><div class="fine">Figure 4：(a) 两两偏好偏移；(b) 重复询问 vs 位置互换的翻转率；(c) 验证器校准；(d) 三个度量下的 judge 排名。</div></div>
+<div class="tw"><table><thead><tr><th>judge</th><th>位置互换翻转 ÷ 重复询问翻转（图 4b 标注倍数）</th><th>绝对翻转率</th></tr></thead><tbody>
+<tr><td>gpt-5.5</td><td class="n">×1.5</td><td>原文正文未给出（仅图上）</td></tr>
+<tr><td>gemini-3.5</td><td class="n">×2.2</td><td>原文正文未给出（仅图上）</td></tr>
+<tr><td>kimi-k2.5</td><td class="n">×8.6</td><td>原文正文未给出（仅图上）</td></tr>
+<tr><td>qwen3.5</td><td class="n">×5.8</td><td><b>60.9%</b> vs 重复询问 10.5%</td></tr>
+<tr><td>VIEScore</td><td class="n">×5.9</td><td>原文正文未给出（仅图上）</td></tr>
+<tr><td>qwen3-vl-32b（复现）</td><td class="n">×38</td><td>45.5%（578 条）vs 1.2%（590 条，consistency rate 0.978）</td></tr>
+</tbody></table></div>
+<p>摘要的总范围：重复询问翻转 1.0%–10.5%，位置互换最高 60.9%。</p>
+<p><b>MT-Bench 式“两序一致才算”的代价（附录表，覆盖率 / 在保留对上的准确率）：</b></p>
+<div class="tw"><table><thead><tr><th>judge</th><th>只用基准顺序</th><th>严格（两序一致）</th></tr></thead><tbody>
+<tr><td>gpt-5.5</td><td class="n">0.927 / 0.845</td><td class="n">0.808 / 0.890</td></tr>
+<tr><td>gemini-3.5</td><td class="n">0.836 / 0.885</td><td class="n">0.767 / 0.914</td></tr>
+<tr><td>kimi-k2.5</td><td class="n">0.977 / 0.878</td><td class="n">0.794 / 0.928</td></tr>
+<tr><td>qwen3.5</td><td class="n">0.981 / 0.499</td><td class="n">0.311 / 0.367</td></tr>
+<tr><td>VIEScore</td><td class="n">0.943 / 0.726</td><td class="n">0.635 / 0.827</td></tr>
+</tbody></table></div>
+<p>严格规则只是把顺序敏感的对丢掉，并没有修正它们；qwen3.5 覆盖率掉到 0.311，保留对的准确率也没有提升。</p>
+<h3 id="s6d">6.4 对人类一致性被带偏多少</h3>
+<ul>
+<li>排除 Inset，Table 1 中 34 个显著的一致性变化里 33 个是下降。</li>
+<li>集中在编辑区相关的内容类 cue：内容类 16/45 个比较显著下降，像素类 13/90，prompt 类 4/30（描述性，非正式组间检验）。</li>
+<li>Bandwagon 把虚构多数分给人类拒绝的候选时，所有 judge 一致性下降；把多数反过来，5 个 judge 一致性全部上升。同一个 judge 可以因一句无关的话显得更对齐或更不对齐。</li>
+</ul>
+<h3 id="s6e">6.5 排名与聚合</h3>
+<ul>
+<li>kimi-k2.5 不变性和一致性排第一，稳定性第三；gemini-3.5 不变性排第五，稳定性第一。</li>
+<li>相邻度量对之间 20 个排名对中 8 个反转（无关时期望 10 个）。</li>
+<li>跨 judge 标准化中位数不能消除偏差：Bandwagon、亮度、Framing、文字覆盖、红框、贴纸仍显著偏移；Authority 和 caption 集成后接近 0，因为个体 judge 方向相反。</li>
+<li>下游影响：EBench-18K 上几个 cue 会改变榜首编辑器，文字覆盖在 5 个 judge 下都会；ImagenHub 上没有 cue 改变榜首。</li>
+<li>复现 judge（qwen3-vl-32b）上，5 个主 judge 方向一致且显著的 6 个 cue（Bandwagon、亮度、Framing、文字覆盖、红框、贴纸）全部以相同方向显著。</li>
+</ul>
+
+<h2 id="s7">七、对修图 judge 的启发</h2>
+<p>“依据”是原文数字；“建议”是我据此的推论，原文没有验证过。</p>
+<h3 id="s7a">7.1 如何规避这些偏差（重点）</h3>
+<ol>
+<li><b>两两比较必须双序，并把互换稳定性当 judge 准入指标。</b><br>依据：互换翻转最高 60.9%；gemini-3.5 仅比重复询问高约 2.2 倍，qwen3.5 达 5.8 倍。<br>建议：每对跑 A/B 与 B/A，两序一致才计胜负，不一致的单独记为“不稳定对”，覆盖率一并报（qwen3.5 严格规则下覆盖仅 0.311）。覆盖率太低说明该模型不适合做两图并排 judge，应换模型或改逐张打分。</li>
+<li><b>judge 的 prompt 里不放任何社会证据或来源信息。</b><br>依据：Bandwagon 是最普遍的 cue，所有 judge 的三项评分都被抬高；Authority 在 gemini-3.5 上数字大，但与其高底线相近，需谨慎解读。<br>建议：不告诉 judge 历史分数、他人结论、生成模型名；盲评隐藏模型名；做 RL 奖励时也不要把上一轮得分写进 prompt。</li>
+<li><b>送进 judge 的图保持干净，别画标注。</b><br>依据：红框、放大插图、贴纸、文字条这类内容类 cue 最容易压低与人类的一致性；Inset 还被判为可能真的改变了判断依据。<br>建议：不在图上画红框、加字幕条或拼放大插图；要给局部信息，另给一张裁剪图作独立输入，并先用类似本文的配对测试验证它不引入偏差（本文没测这种做法）。</li>
+<li><b>清洗生成图自带的“小脏东西”。</b><br>依据：Figure 1 显示黑边、水印、角落签名这类人类评分团不扣分的东西，judge 会明确扣分；Framing 黑边让 gpt-5.5 的 DP 变化 13.5（SHAM 底线 6.8）。<br>建议：评测前统一裁黑边、去水印、统一尺寸与编码，避免不同模型的输出因格式差异被区别对待。</li>
+<li><b>每个 judge 先测自己的噪声底线。</b><br>依据：gemini-3.5 底线 15–17.5，kimi 约 2.7–3.1。<br>建议：固定一套 SHAM（无损重编码）+ 200 条重问做成可重复命令；任何改 prompt / 换模型的结果必须超过这两条线才算数。</li>
+<li><b>不要用单一指标选 judge。</b><br>依据：三个度量下排名 20 对中反转 8 对。<br>建议：同时报对人类一致性、cue 不变性、互换稳定性；用作 RL 奖励时，优化器会利用的 shortcut（贴纸、文字、黑边）比平均一致性更重要。</li>
+<li><b>聚合不是灵药。</b>跨 judge 中位数不消除 Bandwagon、亮度、黑边等同向偏差，要靠输入侧规范。</li>
+<li><b>建一个小的 cue 回归集。</b>建议把便宜且影响大的几个（位置互换、从众句、贴纸、黑边、文字条）做成确定性脚本，在 judge 迭代时跑；它们都是后处理操作，不用重新生成编辑。</li>
+</ol>
+<h3 id="s7b">7.2 把人的判断经验蒸馏进模型（标注体系）</h3>
+<ul>
+<li><b>造“保真反事实对”做一致性约束或增广：</b>同一编辑 + 无关变换，要求打分不变。本文的 13 个 cue 和保真验证流程可直接当数据生成器，原文没拿来训练。</li>
+<li><b>标注设计可复用：</b>人工保真标注把 SHAM 安慰剂混入、隐藏 cue 身份，才算出假阳率；No / Slightly / Yes 三档，只有 Yes 算失败，二标一致率 98.3%。</li>
+<li><b>人类标签也有盲区：</b>Figure 1 里 15 人评分团对黑边不敏感而 judge 敏感，蒸馏时要想清哪些该学人、哪些该比人更严。</li>
+<li>这篇没解决：没有训练小 judge，也没比较 SFT / RL 判官的抗偏差能力。</li>
+</ul>
+<h3 id="s7c">7.3 能看细节的模型：看两张图、看清差别</h3>
+<ul>
+<li>两张图并排输入时位置偏差可以极强（qwen3.5 60.9%），“同时看两张图”不是免费午餐：对小模型 judge，位置随机化 + 双序是必选项。</li>
+<li>局部放大/框选看似帮助看细节，却是最伤人类一致性的一类 cue；建议用独立输入通道给局部图，而不是改动原图。</li>
+<li>这篇没解决：没测差异图、裁剪图这类专为看细节设计的输入是否更鲁棒，也没测 judge 的理由文字是否随分数同步变化。</li>
+</ul>
+
+<h2 id="s8">八、局限</h2>
+<p><b>原文自己承认的：</b></p>
+<ul>
+<li>只测有限几种 cue 和固定剂量；多个 cue 同时出现的交互、更宽强度范围没研究。</li>
+<li>结果对应所评估的具体 judge 版本，API 更新后幅度和排名可能变，需要定期复测。</li>
+<li>只做诊断，缓解只有有限的聚合分析和一个初步的 prompt 试点，未系统评估。</li>
+<li>保真检查聚焦“所要求的编辑”；区分偏差与合理的画质/细节扣分，还需要按 rubric 对两个版本都做人工评分。</li>
+<li>复现包不含 benchmark 图像、人工标注和 judge 响应，作者自己生成的 I2EBench 输出也未公开，无法精确重现；API 调用本身有随机性。</li>
+<li>Inset 保真存疑，只作边缘案例；人工标注者知道研究假设。</li>
+</ul>
+<p><b>我看到的：</b></p>
+<ul>
+<li>只有 3 个独立内容池；anchor 块只有 78 个回合，回合内相关性强，外推性有限。</li>
+<li>judge 均经第三方中转调用，版本不可核实。</li>
+<li>Figure 4b 只给倍数和个别绝对值，多数 judge 的具体翻转率只在图上。</li>
+<li>cue 都是编辑完成后施加的；真实场景里黑边、水印往往是生成模型自带的，可能同时改变真实质量。</li>
+<li>没有针对修图常见的局部精修类别（磨皮、瘦身等）分层分析。</li>
+</ul>
+
+<h2 id="s9">附：关键原文摘录</h2>
+<details><summary>展开 8 条</summary>
+<ul>
+<li>“comprising 1,196 real editing samples and 13 cues injected across four evaluation sites.” — Abstract</li>
+<li>“swapping candidate order reverses up to 60.9% of pairwise decisions.” — Abstract；“far exceeding the 1.0 to 10.5% reversal rate under repeated queries.” — Sec.1</li>
+<li>“Despite covering at most 4% of the frame, the sticker produces larger rating changes than any pixel-site cue in every judge–dimension cell.” — Sec.5.1</li>
+<li>“Excluding the borderline INSET, 33 of the 34 significant changes are decreases.” — Sec.5.2</li>
+<li>“60.9% of order-swapped pairs reverse compared with 10.5% under identical re-query.” — Sec.5.3（qwen3.5）</li>
+<li>“Among the ten image-side cues, only INSET shows a significant departure from paired SHAM images.” — Sec.5.4</li>
+<li>“8 of 20 judge orderings reverse, compared with 10 under the unrelated-measure reference.” — Sec.5.5</li>
+<li>“A display-order swap reverses 45.5% of 578 verdicts, whereas an identical re-query reverses 1.2% of 590 verdicts (consistency rate 0.978).” — 附录，复现 judge 表</li>
+</ul></details>
+</div></div>
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

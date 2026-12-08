@@ -1,0 +1,11 @@
+{
+ "id": "2605.07477",
+ "short": "ReasonEdit",
+ "title": "ReasonEdit: Towards Interpretable Image Editing Evaluation via Reinforcement Learning",
+ "pub": "2026-05",
+ "venue": "NeurIPS 2026（原文页脚模板）",
+ "task": "带推理文本的图像编辑评测：同时输出 CoT 理由和三维分数（视觉质量/指令对齐/内容保持）",
+ "base_model": "ReasonEdit：Qwen3.5-9B（QLoRA SFT + GRPO）；RE-Reward：Qwen3.5-4B + AdaLoRA",
+ "benchmarks": "EBench-18K、ReasonEdit-Reward-113K、GenAI-Bench、AURORA-Bench、EditScore-Bench、ImagenHub、IEQA",
+ "key_result": "EBench-18K 三维 SRCC 0.9272/0.9209/0.9466；GenAI-Bench 83.90%、AURORA-Bench 72.22%（EditReward 65.72/63.62）；GRPO 奖励 = 0.3 逻辑 + 0.4 准确 + 0.3 有用（RE-Reward 打分）"
+}

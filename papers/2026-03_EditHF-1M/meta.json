@@ -1,0 +1,11 @@
+{
+ "id": "2603.14916",
+ "short": "EditHF-1M",
+ "title": "EditHF-1M: A Million-Scale Rich Human Preference Feedback for Image Editing",
+ "pub": "2026-03",
+ "venue": "原文未给出",
+ "task": "图像编辑三维评测（视觉质量/指令遵循/属性保留）：点式打分 + 成对比较，并可作 DPO 奖励",
+ "base_model": "InternVL3.5（具体尺寸原文未给出）+ LoRA + MLP 回归头",
+ "benchmarks": "EditHF-1M 测试集、GenAI-Bench、AURORA-Bench、ImagenHub、EBench-18K、EditScore-Bench、EditReward-Bench",
+ "key_result": "EditHF-1M 上 Acc 0.915/0.930/0.920，对 23 个编辑模型排名 SRCC 0.998；GenAI-Bench 0.6792、EditReward-Bench 0.4325；Global-DPO 使 Qwen-Image-Edit 人评 75.39→84.26"
+}

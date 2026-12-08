@@ -1,0 +1,308 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>EditScore 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body>
+<div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a>
+<a href="#s2">二、任务</a><a class="s" href="#s2b">基准三维度</a><a class="s" href="#s2c">提示词</a>
+<a href="#s3">三、输入输出样例</a><a class="s" href="#s3a">判官输出</a><a class="s" href="#s3b">基准标注</a>
+<a href="#s4">四、数据与标注</a><a class="s" href="#s4a">EditReward-Bench</a><a class="s" href="#s4b">训练数据</a>
+<a href="#s5">五、训练方法</a><a class="s" href="#s5a">奖励模型</a><a class="s" href="#s5b">自集成</a><a class="s" href="#s5c">在线 RL</a>
+<a href="#s6">六、评测</a><a class="s" href="#s6a">主表</a><a class="s" href="#s6b">分类别</a><a class="s" href="#s6c">自集成效率</a><a class="s" href="#s6d">下游 RL</a><a class="s" href="#s6e">显著性</a>
+<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s8">八、局限</a>
+<a href="#s9">附：原文摘录</a>
+</nav><div class="wrap">
+<header><h1>EditScore：用 GPT-4.1 蒸馏出的「图像编辑专用打分器」，加自集成再拿去做在线 RL</h1>
+<div class="sub meta">EditScore: Unlocking Online RL for Image Editing via High-Fidelity Reward Modeling · <a href="https://arxiv.org/abs/2509.23909">arXiv 2509.23909</a> · 2025-09 · 会议：原文未写（LaTeX 为 ICLR 2026 样式）</div></header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl"><ul class="b">
+<li><b>判什么：</b>输入「编辑指令 + 原图 + 编辑后的图」，模型先写一段推理，再给分：语义一致性 SC（指令做到没有、没提的地方有没有被乱动）和感知质量 PQ（自然度、伪影），各 0–25 分，最后取几何平均 sqrt(SC × PQ) 作为奖励。</li>
+<li><b>怎么训：</b>用 Qwen-2.5-VL-72B 生成指令、5 个编辑模型出图、GPT-4.1 按 VIEScore 打分并写理由，过滤后得到 7 万条奖励训练样本；在 Qwen2.5-VL 7B / 32B / 72B 上做 LoRA 监督微调（普通自回归损失，推理在前、分数在后）。推理时对同一输入采样 K 次取分数均值（自集成）。再把它当奖励，用 Flow-GRPO 对 OmniGen2 做在线 RL。</li>
+<li><b>最该记住：</b>自建的 EditReward-Bench（3072 对人工偏好）上，EditScore-72B Avg@4 的 Overall 准确率 0.763，高于 GPT-5 的 0.755；Qwen2.5-VL-72B 直接当奖励只有 0.621，C 维度 0.435 低于随机。用 EditScore-7B（Avg@4）做奖励，OmniGen2 在 GEdit-Bench 的 Overall 从 6.28 升到 6.68，而用 Qwen2.5-VL-72B 只有 6.42。原文也承认：人像美化（Beaut）和复合指令（Hybrid）是它最弱的地方。</li>
+</ul></div></section>
+
+<section id="s2"><h2>二、任务：这个 judge 判什么</h2>
+<p><b>大白话：</b>EditScore 是一个「看原图、看指令、看结果然后打分」的小裁判，目的是给在线强化学习提供又快又准又便宜的奖励。它一次打一张编辑图（逐点打分），打完分再拿分数去两两比大小，所以才能在偏好对基准上算准确率。</p>
+<ul>
+<li><b>输入：</b>(Instruction, Input Image, Output Image)。</li>
+<li><b>输出：</b>(Reasoning, Scalar Score)，即推理文本 + 分数；输出为 JSON：<code>{"reasoning": "...", "score": [...]}</code>。</li>
+<li><b>两个正交维度（采用 VIEScore 框架，把分值范围从 [0,10] 扩到 [0,25]，且推理在前）：</b></li></ul>
+<div class="tw"><table><thead><tr><th>维度</th><th>子分（附录提示词）</th><th>原文定义</th></tr></thead><tbody>
+<tr><td>语义一致性 SC</td><td>score1 = 编辑是否成功；score2 = 过度编辑程度</td><td>evaluates the degree of instruction following and consistency, ensuring specified objects are correctly modified while unmentioned regions remain preserved</td></tr>
+<tr><td>感知质量 PQ</td><td>score1 = 自然度；score2 = 伪影</td><td>assesses overall image quality, focusing on photorealism and the absence of artifacts</td></tr></tbody></table></div>
+<p>最终奖励：<code>S_final = sqrt(S_SC × S_PQ)</code>。PQ 只看输出图（单图），SC 看原图和输出图两张（提示词写明「两张图，第二张是第一张的编辑版」，并提醒「编辑失败时两张图可能看起来一模一样」）。</p>
+<p class="note">原文未给出：SC / PQ 各自两个子分如何合成一个 SC、一个 PQ 数。被注释掉的 LaTeX 里提到 VIEScore 取 min，正文没有明说，这里不下结论。</p>
+<h3 id="s2b">基准里的三个维度（EditReward-Bench）</h3>
+<p>基准评的是「判官的排序对不对」，有三个维度：Prompt Following（PF，指令是否被忠实执行）、Consistency（C，未编辑区域是否保留）、Overall Quality（O，综合所有方面的整体对比）。评测时，PF 和 C 取自 SC 的两个子分，O 直接取 S_final（原文「we derive PF and C from SC … O is directly taken from S_final」；PF 对应 score1、C 对应 score2 是按提示词的对应推断的）。</p>
+<h3 id="s2c">提示词（附录，节选）</h3>
+<div class="card"><p style="margin:0;font-family:var(--mono);font-size:12px;white-space:pre-wrap">You are a professional digital artist. You will have to evaluate the effectiveness of the AI-generated image(s) based on given rules. ...
+IMPORTANT: ... (Keep your reasoning concise and short.): {"reasoning": "...", "score": [...]}
+
+[SC] Two images will be provided: The first being the original AI-generated image and the second being an edited version of the first. ... Note that sometimes the two images might look identical due to the failure of image edit.
+From scale 0 to 25: A score from 0 to 25 will be given based on the success of the editing. ... A second score from 0 to 25 will rate the degree of overediting in the second image. (0 = completely different from the original; 25 = recognized as a minimal edited yet effective version of original.)
+output score = [score1, score2] ... Editing instruction: &lt;instruction&gt;
+
+[PQ] ... A score from 0 to 25 will be given based on image naturalness. ... A second score from 0 to 25 will rate the image artifacts. (0 = large portion of distortion, watermark, scratches, blurred faces, unusual body parts, subjects not harmonized; 25 = no artifacts.) output score = [naturalness, artifacts]</p></div>
+</section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>论文里「判官输出原文」只出现在失败案例图里（附录 Figure 7），共 2 例，都附有 SC / PQ 的理由和分数；另有 EditReward-Bench 的标注样例（Figure 1）展示人工标注长什么样。下面三例都取自论文原图。</p>
+<h3 id="s3a">样例 1、2：判官输出（Figure 7，失败案例）</h3>
+<figure><img src="fig/failure_cases.jpg" alt="failure cases" style="width:100%;border:1px solid var(--line);border-radius:6px"><figcaption class="fine">左：指令 "Make the man handsome."；右：指令 "Remove the radiator on the right side of the image, and change the color of the black and white cat to brown."。每例左图原图、右图编辑图。</figcaption></figure>
+<div class="tw"><table><thead><tr><th>例</th><th>英文原文（图中）</th><th>中文翻译</th><th>分数</th></tr></thead><tbody>
+<tr><td>左：美化</td><td>SC: There is no visible difference between the original and the edited image… <br>PQ: The image displays a natural sense of lighting and depth, with …</td><td>SC：原图与编辑图之间看不出差别……<br>PQ：图像光影和景深自然……</td><td class="n">SC 0/25，PQ 20/25，Overall 0/25</td></tr>
+<tr><td>右：复合指令</td><td>SC: The radiator is no longer visible, and the black and white cat's color is now brown… <br>PQ: The image lacks naturalness due to the cats are unnatural … which appears blurred and oddly shaped …</td><td>SC：暖气片已看不见，黑白猫的颜色现在是棕色……<br>PQ：图像不自然，猫看起来不自然……模糊、形状怪异……</td><td class="n">SC 22/25，PQ 5/25，Overall 10.48/25</td></tr></tbody></table></div>
+<p>这两例原文是拿来当<b>失败案例</b>的：左例编辑图只是轻微磨皮，判官认为「没差别」给 0 分；右例猫被染成了严重的橙色伪影，判官在 SC 上仍给 22 分（过度奖励部分成功）。右例 Overall 10.48 与 sqrt(22 × 5) ≈ 10.49 吻合，可以印证最终奖励确实是 SC、PQ 的几何平均。原文没有给出判官判对的完整样例。</p>
+<h3 id="s3b">样例 3：基准标注（Figure 1）</h3>
+<figure><img src="fig/benchmark.jpg" alt="benchmark annotation" style="width:100%;border:1px solid var(--line);border-radius:6px"><figcaption class="fine">指令 "Change the racetrack in the picture from an asphalt circuit to a desert track."，5 个模型输出，三个维度各给一个分档排序。</figcaption></figure>
+<p>标注结果（原图所示）：Prompt Following 为 <code>1|234|5</code>，Consistency 为 <code>134|2|5</code>，Overall Quality 为 <code>1|24|35</code>。竖线分隔档位，同档不比较。这就是后面「分档排序拆成偏好对」的来源。</p>
+</section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<h3 id="s4a">4.1 EditReward-Bench（测试集，人工标注）</h3>
+<ul>
+<li><b>规模：</b>3072 个偏好对，其中 PF 944、C 890、O 1238；覆盖 13 个子任务、4 大类（Table 1 对比：ImagenHub 2864，GenAI-Bench 919）。</li>
+<li><b>任务来源：</b>输入取自 GEdit-Bench-EN 和 ImgEdit-Bench。Subject（添加、移除、替换）；Appearance（颜色、材质、风格迁移、色调）；Scene（背景更换、extract）；Advanced（人像美化、文字修改、动作变化、复合编辑 hybrid）。</li>
+<li><b>出图模型（11 个）：</b>Step1X-Edit、Step1X-Edit v1.1、Qwen-Image-Edit、OmniGen2、FLUX-Kontext-dev、FLUX-Kontext-pro、Bagel、MagicBrush、Omnigen、gpt-image-1、Gemini-2.5-image-preview，既有强闭源也有弱开源，保证好坏都有。</li>
+<li><b>标注方式：</b>每个输入随机抽 5 张输出，由生成式 AI 领域专家分档排序（同档并列，如 <code>3|12|45</code>），三个维度各排一次；再把分档排序拆成偏好对（跨档才算，同档丢弃）。</li>
+<li><b>两人讨论协议：</b>每个样本两名专家实时讨论、达成共识才定稿（不是各标各的）。对照实验（附录 Disagreement Analysis）：4 位专家独立标 vs 8 位专家组成 4 对讨论标。Consistency 维度 100% 一致阈值下的收敛率由 82.88% 升到 95.00%（+12.12%）；PF 90.29% → 93.33%，O 79.06% → 90.32%。一对专家的排序与全专家多数票一致率平均超过 97%（C 为 99.55%），据此每个样本只标一次。</li>
+</ul>
+<h3 id="s4b">4.2 训练数据（GPT-4.1 蒸馏）</h3>
+<ol>
+<li><b>选图 + 造指令：</b>挑多样高质量图片作编辑输入，写一批各任务的参考指令，让 Qwen-2.5-VL-72B 照着参考指令为每张图生成同类任务的编辑指令；再用 K-center 贪心算法按语义多样性为每个任务选 1000 个样本。</li>
+<li><b>出候选：</b>每个样本从模型池里随机挑 5 个不同编辑模型出图（具体模型池名单原文未给出）。</li>
+<li><b>GPT-4.1 打分 + 过滤：</b>按 VIEScore 对每张输出分别给 SC、PQ 分和理由；然后两种过滤：按组内最高分过滤（去掉做不到的编辑任务），按组内标准差过滤（去掉区分度低的组）。</li>
+</ol>
+<p>最终 <b>7 万条</b>用于训奖励模型，<b>6 万条</b>用于 RL（RL 只要输入图 + 指令，不需要输出和分数）。输入图类别分布见下图：人像与人物 31.2%、街景户外 17.1%、自然风光 10.9%、时尚服饰 6.8%、商品 6.2%、书籍媒体 5.0% 等。</p>
+<figure><img src="fig/category.png" alt="category" style="width:55%;border:1px solid var(--line);border-radius:6px"><figcaption class="fine">输入图类别分布（附录 Images categories）。</figcaption></figure>
+<p class="note">原文未给出：任务总数、过滤阈值、过滤后实际剩余的训练条数、候选模型池名单；训练标签全部来自 GPT-4.1，没有人工标注参与训练（人工只用于测试集）。分值范围扩到 [0,25] 是因为 Table 3 显示 GPT-4.1 在 [0,25] 最优（0.705），[0,10] 为 0.691。</p>
+</section>
+
+<section id="s5"><h2>五、训练方法</h2>
+<h3 id="s5a">5.1 奖励模型 EditScore</h3>
+<div class="tw"><table><thead><tr><th>项</th><th>原文设置</th></tr></thead><tbody>
+<tr><td>基座</td><td>Qwen2.5-VL 系列 7B / 32B / 72B（原文只写「Qwen2.5-VL series」，是否 Instruct 版本原文未给出）；另有 EditScore-Qwen3-VL-8B（基于 Qwen3-VL-8B，仅在 RL 实验里用，具体 checkpoint 原文未给出）</td></tr>
+<tr><td>范式</td><td>生成式奖励模型：把奖励建模写成条件文本生成，用标准自回归目标微调，输出「推理 + 分数」；不加回归头、不用 BT 偏好损失</td></tr>
+<tr><td>损失</td><td>文本 next-token 交叉熵（原文只写 standard autoregressive objective，无公式；监督信号是 GPT-4.1 给的理由和分数）</td></tr>
+<tr><td>超参</td><td>LoRA rank 32；AdamW，学习率 1.0e-4；3 epoch；最大序列长度 8192；有效 batch 32（单卡 1 × 梯度累积 4 × 32 卡）；框架 LLaMA-Factory；32 张 H100 80GB（4 节点）</td></tr>
+<tr><td>消融（Table 3）</td><td>分值范围：EditScore-7B 在 [0,10] / [0,20] / [0,25] / [0,30] 分别 0.605 / 0.657 / 0.659 / 0.629；输出格式：推理 + 分数 0.659，只输出分数 0.621（+0.038）</td></tr></tbody></table></div>
+<h3 id="s5b">5.2 自集成（inference-time ensembling）</h3>
+<p><b>大白话：</b>同一个输入问模型 K 遍（每遍随机采样，各自写一段不同的推理），只把 K 个分数取算术平均。可以看成 K 个不同的「判断视角」投票。</p>
+<ul>
+<li>公式：<code>S_final(z) = (1/K) × Σ s_i，(reasoning_i, s_i) = EditScore(z)</code>；理由文本不参与聚合。</li>
+<li>不增加显存（同一模型实例、权重共享）；由于 K 路共享注意力的 prefill 阶段（服务框架 sglang），延迟随 K 亚线性增长。</li>
+<li>采样温度等解码设置原文未给出。</li>
+</ul>
+<h3 id="s5c">5.3 用它做在线 RL（OmniGen2 + Flow-GRPO）</h3>
+<ul>
+<li><b>策略模型：</b>OmniGen2（主实验）；另外在 Flux-Kontext-dev 上验证泛化。原文把 RL 后的 OmniGen2 称为 OmniGen2-Edit。</li>
+<li><b>算法：</b>Flow-GRPO，采样 T = 20 步，组大小 G = 12，每步 24 个不同 prompt（global batch 288 = 24 × 12），噪声 σ = 0.9，KL 系数 β = 0.04，学习率 4e-4，clip ε_low = 1e-4、ε_high = 5e-4，LoRA（r = 32，α = 64），32 张 H100。</li>
+<li><b>奖励：</b>EditScore-7B（Avg@4）的 S_final；每步 576 次奖励查询，8 张 H100 上 EditScore-7B-avg4 约 18 秒，约占单步训练时间的 20%（576 = 288 × 2 推断为 SC、PQ 各一次，原文未明说）。</li>
+<li>附录还重新推导了 OmniGen2 的 SDE 形式，最终步优势为组内标准化：<code>A_iT = (r_i - mean(r)) / std(r)</code>。</li>
+</ul>
+</section>
+
+<section id="s6"><h2>六、评测</h2>
+<h3 id="s6a">6.1 奖励模型：EditReward-Bench（Table 2）</h3>
+<p>指标是成对准确率：模型给人工偏好的那张图打更高分的比例。下表为总体行（粗体为该行最高）。</p>
+<div class="tw"><table><thead><tr><th>行</th><th>GPT-4.1</th><th>GPT-5</th><th>Gemini-2.5 Pro</th><th>Qwen2.5-VL 7B</th><th>Qwen2.5-VL 32B</th><th>Qwen2.5-VL 72B</th><th>ES-7B Base</th><th>ES-7B Avg@4</th><th>ES-32B Base</th><th>ES-32B Avg@4</th><th>ES-72B Base</th><th>ES-72B Avg@4</th></tr></thead><tbody><tr><td>总体 PF</td><td class="n">0.673</td><td class="n"><b>0.777</b></td><td class="n">0.703</td><td class="n">0.458</td><td class="n">0.498</td><td class="n">0.540</td><td class="n">0.592</td><td class="n">0.722</td><td class="n">0.638</td><td class="n">0.736</td><td class="n">0.635</td><td class="n">0.755</td></tr><tr><td>总体 C</td><td class="n">0.602</td><td class="n">0.669</td><td class="n">0.560</td><td class="n">0.325</td><td class="n">0.376</td><td class="n">0.435</td><td class="n">0.591</td><td class="n">0.720</td><td class="n">0.556</td><td class="n">0.704</td><td class="n">0.586</td><td class="n"><b>0.735</b></td></tr><tr><td>总体 O</td><td class="n">0.705</td><td class="n">0.755</td><td class="n">0.722</td><td class="n">0.432</td><td class="n">0.563</td><td class="n">0.621</td><td class="n">0.659</td><td class="n">0.727</td><td class="n">0.680</td><td class="n">0.733</td><td class="n">0.703</td><td class="n"><b>0.763</b></td></tr></tbody></table></div>
+<ul>
+<li><b>大白话：</b>开源 VLM 直接拿来当判官几乎不可用：Qwen2.5-VL 72B 的 C 是 0.435，低于随机的 0.5；EditScore 单次推理的 7B（O 0.659）就超过了十倍大的 Qwen2.5-VL-72B（0.621），72B 单次（0.703）接近 GPT-4.1（0.705）。</li>
+<li>自集成 Avg@4 在所有尺寸都再涨：7B O 0.659 → 0.727，32B 0.680 → 0.733，72B 0.703 → 0.763。EditScore-72B Avg@4 在 C 与 O 上超过 GPT-5（0.735 vs 0.669，0.763 vs 0.755），但 <b>PF 上 0.755 低于 GPT-5 的 0.777</b>；「超过 GPT-5」只在部分维度成立。</li>
+<li>VLM 普遍 PF 强于 C：C 需要逐像素对照原图和输出图。</li>
+</ul>
+<h3 id="s6b">6.2 分类别明细（Table 2 下半）</h3>
+<div class="tw"><table><thead><tr><th>行</th><th>GPT-4.1</th><th>GPT-5</th><th>Gemini-2.5 Pro</th><th>Qwen2.5-VL 7B</th><th>Qwen2.5-VL 32B</th><th>Qwen2.5-VL 72B</th><th>ES-7B Base</th><th>ES-7B Avg@4</th><th>ES-32B Base</th><th>ES-32B Avg@4</th><th>ES-72B Base</th><th>ES-72B Avg@4</th></tr></thead><tbody><tr><td>Subject PF</td><td class="n">0.615</td><td class="n">0.707</td><td class="n"><b>0.712</b></td><td class="n">0.414</td><td class="n">0.527</td><td class="n">0.523</td><td class="n">0.590</td><td class="n">0.691</td><td class="n">0.625</td><td class="n">0.703</td><td class="n">0.612</td><td class="n">0.708</td></tr><tr><td>Subject C</td><td class="n">0.520</td><td class="n">0.538</td><td class="n">0.465</td><td class="n">0.317</td><td class="n">0.414</td><td class="n">0.394</td><td class="n">0.585</td><td class="n"><b>0.666</b></td><td class="n">0.473</td><td class="n">0.627</td><td class="n">0.524</td><td class="n">0.639</td></tr><tr><td>Subject O</td><td class="n">0.679</td><td class="n">0.708</td><td class="n">0.765</td><td class="n">0.460</td><td class="n">0.570</td><td class="n">0.594</td><td class="n">0.740</td><td class="n">0.771</td><td class="n">0.703</td><td class="n">0.754</td><td class="n">0.721</td><td class="n"><b>0.807</b></td></tr><tr><td>Appearance PF</td><td class="n">0.673</td><td class="n"><b>0.762</b></td><td class="n">0.631</td><td class="n">0.422</td><td class="n">0.393</td><td class="n">0.390</td><td class="n">0.573</td><td class="n">0.682</td><td class="n">0.587</td><td class="n">0.714</td><td class="n">0.584</td><td class="n">0.733</td></tr><tr><td>Appearance C</td><td class="n">0.668</td><td class="n">0.714</td><td class="n">0.577</td><td class="n">0.335</td><td class="n">0.320</td><td class="n">0.416</td><td class="n">0.612</td><td class="n">0.730</td><td class="n">0.591</td><td class="n">0.764</td><td class="n">0.623</td><td class="n"><b>0.778</b></td></tr><tr><td>Appearance O</td><td class="n">0.709</td><td class="n"><b>0.756</b></td><td class="n">0.700</td><td class="n">0.470</td><td class="n">0.514</td><td class="n">0.559</td><td class="n">0.663</td><td class="n">0.714</td><td class="n">0.669</td><td class="n">0.710</td><td class="n">0.697</td><td class="n">0.736</td></tr><tr><td>Scene PF</td><td class="n">0.763</td><td class="n">0.852</td><td class="n">0.766</td><td class="n">0.433</td><td class="n">0.611</td><td class="n">0.690</td><td class="n">0.744</td><td class="n">0.821</td><td class="n">0.789</td><td class="n">0.870</td><td class="n">0.788</td><td class="n"><b>0.908</b></td></tr><tr><td>Scene C</td><td class="n">0.682</td><td class="n">0.741</td><td class="n">0.675</td><td class="n">0.236</td><td class="n">0.482</td><td class="n">0.429</td><td class="n">0.735</td><td class="n"><b>0.835</b></td><td class="n">0.627</td><td class="n">0.787</td><td class="n">0.695</td><td class="n">0.797</td></tr><tr><td>Scene O</td><td class="n">0.773</td><td class="n"><b>0.841</b></td><td class="n">0.693</td><td class="n">0.357</td><td class="n">0.673</td><td class="n">0.713</td><td class="n">0.789</td><td class="n">0.774</td><td class="n">0.764</td><td class="n">0.816</td><td class="n">0.794</td><td class="n">0.837</td></tr><tr><td>Advanced PF</td><td class="n">0.673</td><td class="n"><b>0.806</b></td><td class="n">0.736</td><td class="n">0.541</td><td class="n">0.524</td><td class="n">0.627</td><td class="n">0.536</td><td class="n">0.736</td><td class="n">0.625</td><td class="n">0.717</td><td class="n">0.625</td><td class="n">0.734</td></tr><tr><td>Advanced C</td><td class="n">0.556</td><td class="n">0.687</td><td class="n">0.557</td><td class="n">0.367</td><td class="n">0.351</td><td class="n">0.488</td><td class="n">0.503</td><td class="n">0.693</td><td class="n">0.548</td><td class="n">0.658</td><td class="n">0.541</td><td class="n"><b>0.733</b></td></tr><tr><td>Advanced O</td><td class="n">0.686</td><td class="n"><b>0.746</b></td><td class="n">0.724</td><td class="n">0.410</td><td class="n">0.553</td><td class="n">0.657</td><td class="n">0.529</td><td class="n">0.683</td><td class="n">0.631</td><td class="n">0.699</td><td class="n">0.650</td><td class="n">0.721</td></tr></tbody></table></div>
+<p>13 个子任务的细分（附录 Limitations 表，EditScore-7B Base / Avg@4 / 72B Base / 72B Avg@4）：</p>
+<div class="tw"><table><thead><tr><th>子任务</th><th>7B Base</th><th>7B Avg@4</th><th>72B Base</th><th>72B Avg@4</th></tr></thead><tbody><tr><td>Subject Add</td><td class="n">0.681</td><td class="n">0.708</td><td class="n">0.646</td><td class="n">0.743</td></tr><tr><td>Subject Remove</td><td class="n">0.810</td><td class="n">0.853</td><td class="n">0.741</td><td class="n">0.853</td></tr><tr><td>Subject Replace</td><td class="n">0.729</td><td class="n">0.753</td><td class="n">0.776</td><td class="n">0.824</td></tr><tr><td>Color</td><td class="n">0.700</td><td class="n">0.725</td><td class="n">0.725</td><td class="n">0.700</td></tr><tr><td>Material</td><td class="n">0.570</td><td class="n">0.674</td><td class="n">0.651</td><td class="n">0.744</td></tr><tr><td>Style</td><td class="n">0.658</td><td class="n">0.703</td><td class="n">0.667</td><td class="n">0.703</td></tr><tr><td>Tone</td><td class="n">0.724</td><td class="n">0.755</td><td class="n">0.745</td><td class="n">0.796</td></tr><tr><td>Background</td><td class="n">0.718</td><td class="n">0.758</td><td class="n">0.750</td><td class="n">0.766</td></tr><tr><td>Extract</td><td class="n">0.860</td><td class="n">0.791</td><td class="n">0.837</td><td class="n">0.907</td></tr><tr><td>Portrait Beautification</td><td class="n">0.284</td><td class="n">0.569</td><td class="n">0.358</td><td class="n">0.505</td></tr><tr><td>Text Mod.</td><td class="n">0.736</td><td class="n">0.858</td><td class="n">0.877</td><td class="n">0.868</td></tr><tr><td>Motion</td><td class="n">0.578</td><td class="n">0.733</td><td class="n">0.689</td><td class="n">0.744</td></tr><tr><td>Hybrid</td><td class="n">0.519</td><td class="n">0.571</td><td class="n">0.675</td><td class="n">0.766</td></tr><tr><td>Avg.</td><td class="n">0.659</td><td class="n">0.727</td><td class="n">0.703</td><td class="n">0.763</td></tr></tbody></table></div>
+<h3 id="s6c">6.3 自集成 vs 加大模型（Figure 2 + 附录效率表）</h3>
+<figure><img src="fig/scaling_two.png" alt="scaling" style="width:100%;border:1px solid var(--line);border-radius:6px"><figcaption class="fine">Figure 2：左，TFLOPs vs 准确率；右，延迟 vs 准确率。彩色实线是增大 K，灰色虚线是增大模型（K=1）。</figcaption></figure>
+<p>固定 4 张 H100 的预算（7B 每实例 1 卡、32B 2 卡、72B 4 卡）：</p>
+<div class="tw"><table><thead><tr><th>模型</th><th>K</th><th>Overall 准确率</th><th>并行实例数</th><th>吞吐 samples/s</th><th>TFLOPs/样本</th></tr></thead><tbody><tr><td>EditScore-7B</td><td class="n">1</td><td class="n">0.659</td><td class="n">4</td><td class="n">37.84</td><td class="n">36.7</td></tr><tr><td>EditScore-7B</td><td class="n">2</td><td class="n">0.714</td><td class="n">4</td><td class="n">26.32</td><td class="n">73.4</td></tr><tr><td>EditScore-7B</td><td class="n">4</td><td class="n">0.727</td><td class="n">4</td><td class="n">16.24</td><td class="n">146.7</td></tr><tr><td>EditScore-32B</td><td class="n">1</td><td class="n">0.680</td><td class="n">2</td><td class="n">9.48</td><td class="n">153.4</td></tr><tr><td>EditScore-32B</td><td class="n">2</td><td class="n">0.715</td><td class="n">2</td><td class="n">6.32</td><td class="n">306.8</td></tr><tr><td>EditScore-32B</td><td class="n">4</td><td class="n">0.733</td><td class="n">2</td><td class="n">3.84</td><td class="n">613.6</td></tr><tr><td>EditScore-72B</td><td class="n">1</td><td class="n">0.703</td><td class="n">1</td><td class="n">3.88</td><td class="n">328.5</td></tr><tr><td>EditScore-72B</td><td class="n">2</td><td class="n">0.757</td><td class="n">1</td><td class="n">2.52</td><td class="n">657.0</td></tr><tr><td>EditScore-72B</td><td class="n">4</td><td class="n">0.763</td><td class="n">1</td><td class="n">1.60</td><td class="n">1314.0</td></tr></tbody></table></div>
+<p>结论：7B + K=4（0.727，16.24 samples/s）比 32B 单次（0.680，9.48 samples/s）又准又快。</p>
+<h3 id="s6d">6.4 下游：best-of-N 与在线 RL</h3>
+<figure><img src="fig/rl_three.png" alt="rl" style="width:100%;border:1px solid var(--line);border-radius:6px"><figcaption class="fine">Figure 3：(a) EditScore 做 best-of-N 选择（GEdit-Bench VIEScore Overall，实线单次、虚线 Avg@4）；(b) 不同奖励下的 OmniGen2 RL 训练曲线（700 步），Qwen2.5-VL 系列不稳，EditScore-7B 单调上升；(c) 单次 vs Avg@4 的 RL 曲线。</figcaption></figure>
+<ul>
+<li><b>best-of-N（Fig 3a）：</b>在 OmniGen2、Flux.1-Kontext-dev、Qwen-Image-Edit 上，奖励越强选得越好；OmniGen2 提升空间最大（所以选它做 RL），Qwen-Image-Edit 提升最少（原文归因于它已做过后训练）。</li>
+</ul>
+<p><b>Table 4：固定 OmniGen2，换奖励信号（GEdit-Bench SC/PQ/Overall、ImgEdit Overall、EmuEdit 域外 CLIP-I/CLIP-O/DINO）</b></p>
+<div class="tw"><table><thead><tr><th>奖励信号</th><th>SC</th><th>PQ</th><th>Overall</th><th>ImgEdit</th><th>CLIP-I</th><th>CLIP-O</th><th>DINO</th></tr></thead><tbody><tr><td>Baseline（无 RL）</td><td class="n">6.72</td><td class="n">7.20</td><td class="n">6.28</td><td class="n">3.40</td><td class="n">0.876</td><td class="n">0.309</td><td class="n">0.822</td></tr><tr><td>RL w/ Qwen2.5-VL-7B</td><td class="n">6.87</td><td class="n">6.86</td><td class="n">6.22</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>RL w/ Qwen2.5-VL-72B</td><td class="n">6.89</td><td class="n">7.21</td><td class="n">6.42</td><td class="n">3.60</td><td class="n">0.871</td><td class="n">0.311</td><td class="n">0.814</td></tr><tr><td>RL w/ GPT-4.1</td><td class="n">7.24</td><td class="n">7.41</td><td class="n">6.73</td><td class="n"><b>3.66</b></td><td class="n">0.884</td><td class="n"><b>0.312</b></td><td class="n">0.843</td></tr><tr><td>RL w/ EditScore-7B (Avg@4)</td><td class="n">7.20</td><td class="n">7.46</td><td class="n">6.68</td><td class="n">3.63</td><td class="n"><b>0.900</b></td><td class="n">0.310</td><td class="n"><b>0.870</b></td></tr><tr><td>RL w/ EditScore-Qwen3-VL-8B (Avg@4)</td><td class="n"><b>7.27</b></td><td class="n"><b>7.77</b></td><td class="n"><b>6.89</b></td><td class="n">3.62</td><td class="n">0.891</td><td class="n">0.310</td><td class="n">0.861</td></tr></tbody></table></div>
+<p>Qwen2.5-VL-7B 作奖励会让 PQ 掉到 6.86（低于不做 RL 的 7.20），72B 只涨到 6.42；EditScore-7B 到 6.68，接近 GPT-4.1 的 6.73，并在域外 EmuEdit 上 CLIP-I 0.900、DINO 0.870 超过 GPT-4.1（0.884 / 0.843）。换 Qwen3-VL-8B 基座的 EditScore 最高（Overall 6.89）。</p>
+<p><b>Table 5：泛化</b>（奖励为 EditScore-7B Avg@4）</p>
+<div class="tw"><table><thead><tr><th>设置</th><th>SC</th><th>PQ</th><th>Overall</th></tr></thead><tbody><tr><td>Flux-Kontext-dev，无 RL</td><td class="n">6.59</td><td class="n">7.61</td><td class="n">6.15</td></tr><tr><td>Flux-Kontext-dev，RL w/ EditScore</td><td class="n">7.16</td><td class="n">7.95</td><td class="n">6.87</td></tr><tr><td>OmniGen2，Flow-GRPO</td><td class="n">7.20</td><td class="n">7.46</td><td class="n">6.68</td></tr><tr><td>OmniGen2，TempFlow-GRPO</td><td class="n">7.53</td><td class="n">7.99</td><td class="n">7.21</td></tr></tbody></table></div>
+<p><b>RL 超参消融（附录，GEdit-Bench；最优行与 TempFlow-GRPO 那行同为 7.53/7.99/7.21，推断为该配置）：</b>采样步数 12 / 16 / 20 的 Overall 为 6.98 / 7.11 / 7.21；（唯一 prompt 数，组大小）= (36, 8) / (24, 12) / (18, 16) 的 Overall 为 7.07 / 7.21 / 6.90。</p>
+<p><b>Table 6：标注源（EditScore-7B，GPT-4.1 vs GPT-5 标注）</b></p>
+<div class="tw"><table><thead><tr><th>标注者</th><th>标注者自身 O 准确率</th><th>EditScore 的 O 准确率</th><th>EditScore 分数标准差</th><th>策略分（GPT-4.1 评）</th><th>策略分（GPT-5 评）</th></tr></thead><tbody><tr><td>GPT-4.1</td><td>0.705（分数标准差 3.309）</td><td class="n">0.637</td><td class="n">2.868</td><td class="n"><b>6.375</b></td><td class="n"><b>5.834</b></td></tr><tr><td>GPT-5</td><td class="n"><b>0.755</b>（分数标准差 2.942）</td><td class="n">0.638</td><td class="n">2.533</td><td class="n">6.292</td><td class="n">5.768</td></tr></tbody></table></div>
+<p>原文结论：用更准的 GPT-5 标注，奖励模型准确率几乎一样（0.638 vs 0.637），但分数方差更小，RL 后策略更差；所以「奖励信号方差」可能比标注者绝对准确率更关键。这是原文的单次对比，没有多次重复实验。</p>
+<h3 id="s6e">6.5 显著性与 RL 后效果图</h3>
+<p>附录用 10000 次成对 bootstrap 检验：EditScore 与同尺寸 Qwen2.5-VL 相比，各尺寸、各维度均显著（p &lt; 0.05；72B 的 PF 为 p = 0.0466，且 95% CI [-0.0042, 0.0646] 含 0，较勉强）。RL 策略：EditScore-7B-avg4 奖励 vs Qwen2.5-VL-72B 奖励，SC +0.338、PQ +0.235，p ≈ 0.0002–0.0003。</p>
+<figure><img src="fig/qualitative_results.jpg" alt="qualitative" style="width:40%;border:1px solid var(--line);border-radius:6px"><figcaption class="fine">附录 Figure：RL 后 OmniGen2 的编辑效果示例（原文仅一张定性图，无逐例说明）。</figcaption></figure>
+</section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<h3 id="s7a">(1) 如何高效把人的判断经验蒸馏进模型（标注体系）</h3>
+<ul>
+<li><b>可直接用：</b>训练用强 VLM 蒸馏（GPT-4.1 打分 + 理由），人工只用来做小而精的测试集，这样标注成本只花在「评测」上。EditScore 的规模：训练 7 万条 GPT-4.1 标注 vs 测试 3072 对专家偏好。</li>
+<li><b>可直接用：</b>两人实时讨论共识 + 分档排序（同档不比），再拆成偏好对。原文实测 Consistency 一致率 82.88% → 95.00%，一对专家与全体多数票一致率 &gt; 97%，所以单对即可。</li>
+<li><b>可直接用：</b>训练前按组内最高分、组内标准差过滤样本：丢掉做不到的任务和区分度低的组。</li>
+<li><b>可直接用：</b>分值范围宜细（0–25 优于 0–10）、推理在分数前（+0.038）。</li>
+<li><b>这篇没解决：</b>训练标签没经过人工校准，上限被 GPT-4.1 限制（教师在基准上 0.705）；Table 6 说明教师更准反而 RL 更差，原因只是一次对比，机制没验证；没有任何「人像精修」专项标注体系。</li>
+</ul>
+<h3 id="s7b">(2) 能看细节的模型：同时看两张图、看清差别、对照要求判断</h3>
+<ul>
+<li><b>可直接用：</b>SC 的两个子分（做到没有 + 过度编辑）逼模型把「指令是否执行」和「其他地方是否被动」分开看，两张图一起输入，并提示「可能因编辑失败而看起来一模一样」。</li>
+<li><b>可直接用：</b>自集成：K=4 次采样平均，能把 7B 的 O 从 0.659 推到 0.727，Beaut 子任务从 0.284 推到 0.569，说明「看不清」部分是随机性而非完全没能力，多视角平均能缓解。</li>
+<li><b>可直接用：</b>基准要同时有强弱模型的输出，且 PF / C / O 分开报，才能看出判官在「一致性」上的短板（Qwen2.5-VL-72B C 仅 0.435）。</li>
+<li><b>这篇没解决：</b>原文自己写 beautification 需要像素级分辨力，细微磨皮被判「no visible difference」；没有给判官配差异图 / 局部放大等辅助输入，也没有高分辨率处理方案，原文只把它列为 future work。</li>
+</ul>
+</section>
+
+<section id="s8"><h2>八、局限</h2>
+<h3 id="s8a">8.1 原文自己承认的</h3>
+<ul>
+<li>客观任务（移除、文字修改）表现好，Advanced 类明显下降；人像美化（Beaut）和复合编辑（Hybrid）最难：EditScore-7B 单次分别只有 0.284 和 0.519，Avg@4 提到 0.569 和 0.571。</li>
+<li>主观指令例子：判官对轻微美化过于保守，给 SC 0/25（"no visible difference"）；可能缺乏检测细微美学增强所需的细粒度视觉敏锐度。</li>
+<li>复合指令例子：判官对部分成功「过度奖励」，没有严格惩罚未完成的约束（SC 22/25，实际猫出现严重橙色伪影）。</li>
+<li>原文归因：(1) 基座 VLM 对高分辨率像素级差别的能力有限；(2) 主观任务的训练数据本身人类分歧更大，难以学清决策边界；复合样本比单步编辑少。future work：构造更细粒度的多步指令数据，使用更强基座。</li>
+<li>单次推理有时给出不稳定的奖励信号（用自集成缓解）。</li>
+</ul>
+<h3 id="s8b">8.2 我们看到的</h3>
+<ul>
+<li>标签上限与教师同源：训练数据全是 GPT-4.1 打分，没有人工校验过训练标签的质量（原文只验证了测试集）。</li>
+<li>「超过 GPT-5」只在 C 和 O 上成立，PF 上 EditScore-72B Avg@4（0.755）低于 GPT-5（0.777）；且比较里 EditScore 用 K=4 次采样、GPT-5 为单次，算力并不对等。</li>
+<li>正文说 Qwen2.5-VL-72B「0.612」，Table 2 里是 0.621，数字前后不一致（本页引用表中数字）。</li>
+<li>附录里还有一张未被正文引用的、数字不同的 EditReward-Bench 表（如 Overall PF：GPT-4.1 0.654、GPT-5 0.750），没有说明口径，本页未采用。</li>
+<li>RL 实验只在 OmniGen2 和 Flux-Kontext-dev 上、评分主要靠 VIEScore（判官同源于 GPT-4.1 家族，只有 Table 6 加了 GPT-5 评），缺人工评测；Table 6 方差结论是单次对比。</li>
+<li>没有人像精修专项、没有多轮编辑、没有强度控制，也未做身份保持评测。</li>
+</ul>
+</section>
+
+<section id="s9"><h2>附：原文摘录</h2>
+<details><summary>展开 9 条关键原文</summary>
+<ol class="fine">
+<li>"EditReward-Bench … 3,072 preference pairs, comprising 944 for prompt following, 890 for consistency, and 1,238 for overall quality." （§3.3）</li>
+<li>"in the Consistency dimension, the inter-annotator convergence rate (at a 100% agreement threshold) improved by 12.12%… rankings determined by a single annotator pair achieved over 97% consistency with the majority vote" （§3.3）</li>
+<li>"we fine-tune models from the powerful Qwen2.5-VL series on a standard autoregressive objective … (Instruction, Input Image, Output Image) as input, (Reasoning, Scalar Score) as output." （§4.1）</li>
+<li>"The final score is the geometric mean of the SC and PQ scores (S_final = sqrt(S_SC · S_PQ))." （§4.1）</li>
+<li>"we constructed 70,000 data samples for training the reward model and 60,000 samples for reinforcement learning training." （§4.2）</li>
+<li>"We employ the AdamW optimizer with a learning rate of 1.0e-4. The models are trained for 3 epochs with a maximum sequence length of 8192 … LoRA with a rank (r) of 32." （附录 F）</li>
+<li>"EditScore-7B (K=4) … 0.727 … significantly higher than the single-pass EditScore-32B (K=1) at 0.680 … (16.24 vs. 9.48 samples/s)" （附录 C）</li>
+<li>"even the large-scale Qwen2.5-VL-72B fails to provide meaningful guidance, resulting in unstable optimization trajectories" （§5.3.1）</li>
+<li>"reward signal variance, rather than absolute annotator accuracy, can be the dominant factor for successful optimization" （§5.4，Table 6）</li>
+</ol></details></section>
+</div></div>
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

@@ -1,0 +1,11 @@
+{
+ "id": "2608.26956",
+ "short": "RubricRM",
+ "title": "RubricRM: Generative Reward Modeling via Dynamic Rubrics for Image Generation and Editing",
+ "pub": "2026-08",
+ "venue": "原文未给出",
+ "task": "成对生成式奖励模型：按指令动态生成 rubric（维度+权重+分档），逐维打分后选更好的图（文生图 / 图像编辑各一个模型）",
+ "base_model": "Qwen3.5-4B / Qwen3.5-9B；SFT（Gemini 3.1 Pro 合成 rubric 轨迹）+ GRPO（维度级奖励）",
+ "benchmarks": "MMRB2（生成/编辑）、GenAI-Bench、GenAI-Bench-Verified、EditReward-ERB、EditScore-ERB",
+ "key_result": "Edit-9B：MMRB2 75.40、EditReward-ERB Avg 46.40、EditScore-ERB Avg 85.64；Gen-9B：MMRB2 72.00、GenAI-Bench 74.12"
+}

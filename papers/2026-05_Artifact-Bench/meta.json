@@ -1,0 +1,11 @@
+{
+ "id": "2605.18984",
+ "short": "Artifact-Bench",
+ "title": "Artifact-Bench: Evaluating MLLMs on Detecting and Assessing the Artifacts of AI-Generated Videos",
+ "pub": "2026-05",
+ "venue": "原文未给出",
+ "task": "评测 MLLM 检测/评估 AI 视频瑕疵（真假分类、两两真实感比较、30 类瑕疵识别）的 benchmark，不训练 judge",
+ "base_model": "无训练；评测 19 个 MLLM（Gemini 3.1 Pro、Qwen3-VL、InternVL3.5 等）",
+ "benchmarks": "自建 Artifact-Bench：1,350 视频 / 1,100 题，三任务 × 三难度",
+ "key_result": "Gemini 3.1 Pro 总分仅 47.5（人类 87.7）；瑕疵识别 AID 所有模型 <10%（人类 80.3）；放大或开思考无帮助"
+}

@@ -1,0 +1,362 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>RubricRM 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a>
+<a href="#s2">二、任务：判什么</a>
+<a href="#s3">三、输入输出样例</a>
+<a class="s" href="#s3a">编辑样例（rubric + 判决）</a><a class="s" href="#s3b">生成样例</a><a class="s" href="#s3c">提示词模板</a>
+<a href="#s4">四、数据与标注</a>
+<a class="s" href="#s4a">偏好数据</a><a class="s" href="#s4b">rubric 轨迹合成</a>
+<a href="#s5">五、训练方法</a>
+<a class="s" href="#s5a">基座与超参</a><a class="s" href="#s5b">SFT</a><a class="s" href="#s5c">GRPO 与奖励</a>
+<a href="#s6">六、评测</a>
+<a class="s" href="#s6a">编辑 benchmark</a><a class="s" href="#s6b">生成 benchmark</a><a class="s" href="#s6c">消融</a><a class="s" href="#s6d">rubric 稳定性</a>
+<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s8">八、局限</a>
+<a href="#s9">附：原文摘录</a>
+</nav><div class="wrap">
+<header><h1>RubricRM：先按这张图的指令现写一份评分细则，再按细则给两张图逐项打分的成对裁判</h1>
+<div class="sub meta">RubricRM: Generative Reward Modeling via Dynamic Rubrics for Image Generation and Editing · <a href="https://arxiv.org/abs/2608.26956">arXiv 2608.26956</a> · 2026-08（v2，30 Aug 2026）· 会议：原文未给出（ACL 模板）</div></header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl"><ul class="b">
+<li><b>判什么：</b>给一条指令（编辑任务还有原图）和 A/B 两张候选图，选出更好的一张。关键点是模型<b>不用固定维度</b>，而是先写出本条指令专用的 rubric（3–5 个原子维度 + 权重 + 0–4 分档标准），再给 A、B 逐维打分、加权求和、输出 \boxed{A} 或 \boxed{B}，全部在一次生成里完成。</li>
+<li><b>怎么训：</b>在 Qwen3.5-4B / 9B 上做两阶段。SFT：模仿 Gemini 3.1 Pro 在「已知人类偏好标签」条件下写出的 rubric 轨迹（生成 31,835 对、编辑 30,695 对数据）；GRPO：固定 rubric，只 rollout 打分部分，奖励 = Σ 权重 × 差距大小因子 × 方向因子（逐维度对齐参考分差）。</li>
+<li><b>最该记住：</b>RubricRM-Edit-9B 在 MMRB2 编辑 75.40、EditReward-ERB Avg 46.40、EditScore-ERB Avg 85.64，超过 EditReward-7B（67.2 / 38.4 / 78.3）；消融显示<b>大头来自 rubric 轨迹 SFT（+6.5～+13.1）</b>，GRPO 只额外加 +0.5～+2.2；用同样数据只监督偏好标签的 SFT 更差。</li>
+</ul></div></section>
+
+<section id="s2"><h2>二、任务：这个 judge 判什么</h2>
+<p><b>输入：</b>文生图 = 提示词 q + 两张候选图 I_A、I_B；图像编辑 = q 里另含原图 I_src 和编辑指令。<b>输出：</b>偏好标签 y ∈ {A, B}，外加一份 rubric 与逐维打分（原文 3.1 节）。</p>
+<p><b>rubric 的形式化定义：</b></p>
+<pre>R = {(d_i, w_i, L_i)}, i = 1..N      d_i = 维度描述，w_i ∈ [0,1] 且 Σ w_i = 1，L_i = 该维度的评分标准
+每张图 I_k (k ∈ {A,B}) 的每个维度得分 s_i^k ∈ [0,4]
+S(I_k) = Σ_i w_i · s_i^k             分高者胜</pre>
+<p><b>没有固定维度表。</b>维度完全由模型针对当前指令生成，提示词只要求「3–5 个、每个维度只评一件事（atomic）、权重加起来 100%」。老师合成的维度归类统计在附录 Table 8/9，编辑任务里占比最高的是「Source preservation（20.90%）」「Quality / artifacts（13.12%）」「Background edit（10.85%）」「Visual integration（9.59%）」，说明编辑的 rubric 里<b>保留原图</b>和画质占了大头（占比为 teacher 合成维度的语义聚类份额）。</p>
+<p>0–4 分档的定义（提示词原文）：0 Failed / 1 Poor / 2 Fair / 3 Good / 4 Excellent，且「分数相对于被评维度本身」。</p>
+</section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>下面是论文附录 D 的真实运行案例（模型是训练后的 RubricRM，输出为完整原文）。同一份 rubric 先写出来，再对 A/B 逐项落分。</p>
+<h3 id="s3a">编辑样例：做幼儿园科普海报</h3>
+<div class="card"><img src="fig/case_edit.png" style="width:100%" alt="edit case"><p class="meta">附录 D.2：左 = 原图（玩具飞机），中 = Image A，右 = Image B。B 在飞机螺旋桨、机翼处多画了「Black」箭头标注。</p></div>
+<p><b>Editing Instruction：</b>Create a colorful educational poster for a kindergarten classroom using the toy airplane image as the centerpiece. Add the title: "Let's Learn About Airplanes!" at the top. On the left side, include a fun fact: "Airplanes travel high in the sky and can go really fast!" On the right side, add a safety message: "Always fasten your seatbelt when flying!" At the bottom, write: "Can you name the colors of this plane?" in bold letters.<br>
+<span class="meta">中文：以玩具飞机图为主体，做一张彩色幼儿园科普海报；顶部标题、左侧趣味知识、右侧安全提示、底部粗体问句，四段文字都给定。</span></p>
+<p><b>模型输出（Thinking Process 节，rubric 在这里生成）：</b></p>
+<pre>## [Thinking Process]
+- Task Analysis: The user wants to transform a simple image of a toy airplane into a colorful educational poster
+  for a kindergarten classroom. The instruction includes several strict requirements:
+  1. Style: Colorful, educational poster for a kindergarten classroom.
+  2. Centerpiece: The original toy airplane image.
+  3. Text &amp; Placement: Top / Left side / Right side / Bottom (bold) ...
+- Selected Dimensions &amp; Weights:
+  1. Text Accuracy &amp; Placement (40%): This is the most complex and specific part of the prompt. It evaluates
+     whether all four text elements are present, spelled correctly, and placed in the exact requested locations.
+  2. Thematic Style &amp; Aesthetics (30%): Evaluates whether the overall design successfully captures the
+     "colorful educational poster for a kindergarten classroom" vibe.
+  3. Content Preservation (30%): Evaluates how well the original toy airplane is preserved as the centerpiece,
+     without introducing unwanted artifacts or altering its core identity.</pre>
+<p class="meta">中文：模型先拆出三条硬要求（风格 / 主体 / 四段文字及位置），再选 3 个维度：文字准确与位置 40%（最复杂所以权重最大）、主题风格与美感 30%、原图主体保留 30%，并写明每个维度为什么重要。</p>
+<p><b>模型输出（逐维打分 + 判决）：</b></p>
+<pre>## [Detailed Evaluation]
+- Text Accuracy &amp; Placement (40%)
+  - Image A: All four text elements are present, spelled correctly, and placed exactly where requested (top, left,
+    right, bottom). The bottom text is also bold, as requested. -&gt; Score: 4/4
+  - Image B: All four text elements are present and spelled correctly. The text is placed in the correct
+    locations. The bottom text is bold. -&gt; Score: 4/4
+- Thematic Style &amp; Aesthetics (30%)
+  - Image A: ... bright, colorful, and playful design with clouds, a sunburst background, and kid-friendly
+    graphics. It perfectly captures the requested kindergarten classroom poster aesthetic. -&gt; Score: 4/4
+  - Image B: ... colorful and features a sky background, but the overall aesthetic feels a bit more generic and
+    less cohesive as a kindergarten poster compared to Image A. -&gt; Score: 3/4
+- Content Preservation (30%)
+  - Image A: The original toy airplane is perfectly preserved in the center. ... -&gt; Score: 4/4
+  - Image B: The original toy airplane is preserved, but the model added strange, incorrect text labels ("Black")
+    pointing to the propeller and wings, which detracts from the original image's integrity. -&gt; Score: 2/4
+## [Final Conclusion]
+- Weighted Total Score:
+  - Image A: (4 * 0.40) + (4 * 0.30) + (4 * 0.30) = 1.60 + 1.20 + 1.20 = 4.00
+  - Image B: (4 * 0.40) + (3 * 0.30) + (2 * 0.30) = 1.60 + 0.90 + 0.60 = 3.10
+- Summary: Both images successfully followed the strict text and placement instructions. However, Image A is
+  vastly superior in its overall aesthetic ... Image B introduces unwanted and incorrect text labels pointing to the plane.
+- Preference: \boxed{A}</pre>
+<p class="meta">中文：文字这一项两张图都满分；风格 A 4 对 B 3；保留原图 A 4 对 B 2（B 加了多余的「Black」标注）。加权后 A 4.00、B 3.10，选 A。注意：这份输出里「4 项指令里的文字都做到了」被当成共同项，差别全落在剩下两个维度，这正是 rubric 加权求和的好处——判决理由可以逐项回看。</p>
+
+<h3 id="s3b">生成样例：蔓越莓沼泽</h3>
+<div class="card"><img src="fig/case_t2i.png" style="max-width:700px;width:100%" alt="t2i case"><p class="meta">附录 D.1：Image A（左）、Image B（右）。B 水面是重复的横向条带，大雁姿态扭曲。</p></div>
+<p><b>Prompt：</b>A cranberry bog flooded for harvest with visible red berries, featuring geese flying in V-shaped flocks during autumn.</p>
+<pre>Selected Dimensions &amp; Weights:
+1. Prompt Adherence (Content) (30%)   2. Visual Realism &amp; Detail (30%)
+3. Composition &amp; Aesthetics (20%)    4. Logical Consistency (20%)
+Image A: 4 / 4 / 4 / 4  -&gt; 4.00
+Image B: 2 / 1 / 1 / 0  -&gt; (2*0.30)+(1*0.30)+(1*0.20)+(0*0.20) = 1.10
+Summary: Image A is a closer realization of the prompt ... Image B is weaker in realism and logic, featuring
+repetitive textures, distorted birds, and an illogical "striped" interpretation of a flooded bog.
+Preference: \boxed{A}</pre>
+<p class="meta">中文：生成任务的维度换成了「内容符合 / 真实感 / 构图 / 逻辑一致性」，与编辑任务的「文字位置 / 原图保留」完全不同——这就是动态 rubric 的意义。</p>
+
+<h3 id="s3c">推理提示词（附录 C 概要）</h3>
+<p>提示词很短，固定三步工作流 + 固定输出格式：<b>1. Intent Mining</b>（挖指令意图，编辑任务同时看原图和指令，含「保留原图内容」的要求）；<b>2. Dimension Selection &amp; Weighting</b>（3–5 个原子维度、权重和 100%）；<b>3. Dimension-based Scoring</b>（0–4 分档）。输出分 <code>[Thinking Process]</code> / <code>[Detailed Evaluation]</code> / <code>[Final Conclusion]</code> 三节，末尾必须给 <code>\boxed{A}</code> 或 <code>\boxed{B}</code>，「即使平分也必须二选一」。</p>
+</section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<h3 id="s4a">偏好数据（Table 1）</h3>
+<div class="tw"><table><tr><th></th><th>文生图</th><th>图像编辑</th></tr>
+<tr><td>#Pairs</td><td class="n">31,835</td><td class="n">30,695</td></tr>
+<tr><td>SFT / RL 划分</td><td class="n">16,835 / 15,000</td><td class="n">15,695 / 15,000</td></tr>
+<tr><td>分类体系（一级/二级）</td><td class="n">6 / 42</td><td class="n">12 / 30</td></tr>
+<tr><td>平均标签数 / 多标签占比</td><td class="n">3.3 / 94.9%</td><td class="n">1.4 / 31.8%</td></tr>
+<tr><td>平均 rubric 维度数</td><td class="n">3.9</td><td class="n">3.2</td></tr>
+<tr><td>A 胜 / B 胜</td><td class="n">51.6% / 48.4%</td><td class="n">55.7% / 44.3%</td></tr></table></div>
+<ul class="b">
+<li><b>编辑数据：</b>直接用 EditReward-Data（原图 + 指令 + 两张候选 + 偏好），原文认为它的指令覆盖已经比较均衡，所以<b>不补合成</b>，最终 30,695 条。</li>
+<li><b>生成数据：</b>开源集 HPD v3、Open Image Preferences、EvalMuse-40K，加自己补的数据。补数据流程：DeepSeek-V3.2 针对欠覆盖类别合成 prompt、人工筛 → 十个生图模型（含 GPT-Image、Gemini-3.1-Pro、Seedream-5.0、Wan-2.6）出图 → <b>三位专家按 10 分制逐图打分，只保留分差 &gt; 5 分且三人偏好一致的 pair</b>。</li>
+<li><b>分类驱动的均衡采样：</b>用 DeepSeek-V3.2 给每条 prompt / 编辑指令打多标签（同一张图可能同属「人像」和「特写」），按二级标签做多标签分层采样；长尾类别如文字渲染 6.45%、逻辑推理 8.98%、世界知识 15.83%（生成），推理型编辑 8.70%、文字编辑 11.17%、风格编辑 10.18%（编辑）。</li>
+<li>人工标注的一致性数字（除上面「三人一致」的过滤规则外）：原文未给出。</li></ul>
+<h3 id="s4b">rubric 轨迹合成（标签条件式）</h3>
+<ul class="b">
+<li><b>老师：Gemini 3.1 Pro。</b>关键设计是<b>把人类偏好标签一并喂给老师</b>，让它不当独立裁判，而是「把已有偏好翻译成结构化 rubric 轨迹」，这样轨迹质量不受老师自己判断能力的限制。</li>
+<li>老师产出四个字段：任务意图分析、带权重的评分维度、每个维度的分档描述、两张图的逐维度评语与分数。</li>
+<li><b>质控两步：</b>(1) 结构化解析，丢弃维度缺失、分数越界、权重和不等于 100%、解析不出最终偏好的轨迹；(2) 加权总分得出的偏好方向若与人类标签矛盾，整条丢弃。</li>
+<li>换老师的敏感性（附录 B.3，200 生成 + 200 编辑，Gemini 3.1 Pro / Claude Sonnet 5 / GPT-5.6 Luna）：至少共享一个维度的比例平均 91.5%，覆盖较小 rubric 一半以上的比例 62.0%，平均重合度 0.534；三家各有取舍，但骨架一致。</li></ul>
+</section>
+
+<section id="s5"><h2>五、训练方法</h2>
+<h3 id="s5a">基座与超参</h3>
+<div class="tw"><table><tr><th>项目</th><th>设置（原文 4.1）</th></tr>
+<tr><td>基座</td><td>Qwen3.5-4B、Qwen3.5-9B（Qwen Team, 2026）。生成和编辑<b>各训一个模型</b>：RubricRM-Gen-4B/9B、RubricRM-Edit-4B/9B；具体 HF 版本名（Base / Instruct）原文未给出</td></tr>
+<tr><td>SFT</td><td>lr 5e-6，cosine 衰减，2 epoch</td></tr>
+<tr><td>GRPO</td><td>lr 5e-7，组大小 G = 8，KL 系数 β = 0.05，σ_th = 0.05；RL 划分约 15K / 任务</td></tr>
+<tr><td>算力</td><td>8 × NVIDIA H20；batch size、最大长度、总步数：原文未给出</td></tr>
+<tr><td>开源</td><td>摘要称模型、数据、代码开放，仓库 github.com/zijiankan/RubricRM；开源权重的具体命名与基座仓库：原文正文未给出，需以仓库为准</td></tr></table></div>
+<h3 id="s5b">阶段 1：rubric 轨迹 SFT</h3>
+<p>目标是标准的整条轨迹 next-token 交叉熵（原文式 3）：</p>
+<pre>L_SFT = - Σ_j Σ_t log π_θ( t_j,t | x_j, t_j,&lt;t )
+x_j = (q, I_A, I_B)  t_j = 老师轨迹（意图分析 → 维度与权重 → 分档标准 → 逐维评分 → 偏好）</pre>
+<p>要学的是整套流程：拆意图、选维度配权重、给每维写标准、逐维分析并落到最终偏好。</p>
+<h3 id="s5c">阶段 2：GRPO + 维度级奖励</h3>
+<p><b>为什么不直接奖励最终偏好？</b>只奖励 A/B 对错太稀疏，且「最终选对、但中间某个维度判反」的轨迹会拿同样的奖励。</p>
+<p><b>固定 rubric 的 rollout（只在训练时）：</b>把老师轨迹拆成 rubric 部分 R_j 和打分部分 J_j。训练时 R_j 当作给定协议，模型只 rollout 之后的逐维分析和分数，这样预测分数和参考分数<b>逐维一一对应</b>，才能算维度级奖励。推理时仍是端到端自己写 rubric 再打分。</p>
+<p><b>奖励（式 4–6）：</b></p>
+<pre>每个维度 i:  Δgt_i = sA,gt_i - sB,gt_i       Δpred_i = sA,pred_i - sB,pred_i
+差距大小因子  b_i = 1 - | Δpred_i - Δgt_i | / ( 2 (s_max - s_min) )          # 分制 0–4，分母 = 8
+方向因子      φ_i = 1.0  两者符号一致（含同为 0）
+                    0.6  恰有一个差距为 0（平局不符）
+                    0.1  两者符号相反（整维判反）
+rollout 奖励  R = Σ_i w_i · b_i · φ_i                                           # w_i 为 rubric 权重</pre>
+<p><b>附录 A.4 的三个训练 rollout 例子（Table 10）</b>，帮助理解奖励到底在惩罚什么：</p>
+<div class="tw"><table><tr><th>情形</th><th>维度（权重）</th><th>参考 A/B</th><th>预测 A/B</th><th class="n">b</th><th class="n">φ</th><th class="n">总 R</th></tr>
+<tr><td rowspan="3">Case 1 方向判反<br>（最终偏好仍对）</td><td>Camera Perspective (0.40)</td><td>1 / 4</td><td>0 / 4</td><td class="n">0.875</td><td class="n">1.0</td><td class="n" rowspan="3">0.6313</td></tr>
+<tr><td>Thematic Depiction (0.30)</td><td>4 / 2</td><td>2 / 3</td><td class="n">0.625</td><td class="n">0.1</td></tr>
+<tr><td>Structural Integrity (0.30)</td><td>0 / 1</td><td>0 / 2</td><td class="n">0.875</td><td class="n">1.0</td></tr>
+<tr><td>Case 2 平局不符<br>Rollout 1 → 2</td><td>Anatomical Correctness (0.40)</td><td>0 / 0</td><td>0 / 0 → 1 / 0</td><td class="n">1.0 → 0.875</td><td class="n">1.0 → 0.6</td><td class="n">0.950 → 0.760</td></tr>
+<tr><td>Case 3 方向对但幅度小</td><td>Spatial Obstruction (0.30)</td><td>4 / 0</td><td>1 / 0</td><td class="n">0.625</td><td class="n">1.0</td><td class="n">0.8875</td></tr></table></div>
+<p class="meta">Case 1 里最终偏好是对的，但 Thematic Depiction 一维判反（参考 A 胜、预测 B 胜），该维 r = 0.625 × 0.1 = 0.0625，总奖励被拉到 0.6313；只看最终对错的奖励完全看不出这个错。Case 2 里两个 rollout 都选对 A，仅因后者在应为平局的维度上硬判出 A &gt; B，奖励从 0.950 降到 0.760。</p>
+<p><b>饱和组过滤（式 7–8）：</b>组内 8 个 rollout 的奖励标准差 σ_R &lt; 0.05 时，优势直接置 0（否则组内标准化会把微小波动放大成巨大优势）。这是训练时动态判断的，不是离线删数据。GRPO 目标就是带 PPO clip 和 KL 惩罚的标准形式（附录 A.3，式 9）。</p>
+<div class="card"><img src="fig/fig3.png" style="width:100%" alt="filter curves"><p class="meta">原文 Figure 3：上排无过滤——后期奖励均值崩塌、回复长度骤增、熵先升后塌；下排有过滤——三条曲线都平稳。</p></div>
+<div class="card"><img src="fig/fig1.png" style="width:100%" alt="pipeline"><p class="meta">原文 Figure 1：(A) 推理时一次生成里依次出 rubric → 维度得分 → 偏好；(B) 两阶段训练：先 SFT 学「rubric 再打分」范式，再 GRPO 对齐分差。</p></div>
+</section>
+
+<section id="s6"><h2>六、评测</h2>
+<p><b>对比对象：</b>闭源 MLLM（Claude Sonnet 4.6、GPT-5.4、Gemini 2.5 Pro、Gemini 3.1 Pro）、开源 MLLM（Qwen3-VL-8B / 235B-A22B、Qwen3.5-9B / 397B-A17B），都用 CoT 成对比较提示词；专用奖励模型：生成侧 HPSv2、PickScore、HPSv3、UnifiedReward-9B / Think-9B / Flex-8B，编辑侧 EditReward-7B、EditScore-7B。指标均为成对偏好准确率（%）。</p>
+<h3 id="s6a">编辑 benchmark（原文 Table 3）</h3>
+<p>MMRB2 编辑子集 1,000 条；EditReward-ERB（来自 EditReward）按 K=2/3/4 路排序，Avg 为总分；EditScore-ERB 3,072 对人工标注，13 个子任务，报 PF（指令遵循）/ C（一致性）/ O（整体质量）/ Avg。</p>
+<div class="tw"><table><tr><th>模型</th><th class="n">MMRB2</th><th class="n">ERB K=2</th><th class="n">K=3</th><th class="n">K=4</th><th class="n">ERB Avg</th><th class="n">PF</th><th class="n">C</th><th class="n">O</th><th class="n">ES-ERB Avg</th></tr>
+<tr><td>Claude Sonnet 4.6</td><td class="n">71.7</td><td class="n">79.0</td><td class="n">46.0</td><td class="n">10.8</td><td class="n">44.1</td><td class="n">87.6</td><td class="n">67.4</td><td class="n">81.4</td><td class="n">79.3</td></tr>
+<tr><td>GPT-5.4</td><td class="n">68.5</td><td class="n">78.2</td><td class="n">40.7</td><td class="n">12.2</td><td class="n">42.5</td><td class="n">83.7</td><td class="n">62.8</td><td class="n">76.3</td><td class="n">74.6</td></tr>
+<tr><td>Gemini 3.1 Pro</td><td class="n">74.9</td><td class="n">78.2</td><td class="n">45.3</td><td class="n">14.9</td><td class="n">45.0</td><td class="n">87.7</td><td class="n">71.6</td><td class="n">84.1</td><td class="n">81.6</td></tr>
+<tr><td>Qwen3.5-9B（基座）</td><td class="n">64.4</td><td class="n">75.2</td><td class="n">33.3</td><td class="n">7.4</td><td class="n">37.4</td><td class="n">79.5</td><td class="n">60.6</td><td class="n">74.6</td><td class="n">72.0</td></tr>
+<tr><td>Qwen3.5-397B-A17B</td><td class="n">73.7</td><td class="n">76.7</td><td class="n">43.3</td><td class="n">14.9</td><td class="n">43.9</td><td class="n">88.1</td><td class="n">69.8</td><td class="n">84.2</td><td class="n">81.2</td></tr>
+<tr><td>EditReward-7B</td><td class="n">67.2</td><td class="n">56.5</td><td class="n">42.7</td><td class="n">11.5</td><td class="n">38.4</td><td class="n">85.9</td><td class="n">67.2</td><td class="n">80.4</td><td class="n">78.3</td></tr>
+<tr><td>EditScore-7B</td><td class="n">55.6</td><td class="n">62.4</td><td class="n">23.3</td><td class="n">4.1</td><td class="n">28.8</td><td class="n">59.2</td><td class="n">59.1</td><td class="n">65.9</td><td class="n">61.9</td></tr>
+<tr><td><b>RubricRM-Edit-4B</b></td><td class="n">73.2</td><td class="n">76.7</td><td class="n"><b>48.0</b></td><td class="n">14.9</td><td class="n">45.5</td><td class="n"><b>88.7</b></td><td class="n">77.5</td><td class="n"><b>88.9</b></td><td class="n">85.5</td></tr>
+<tr><td><b>RubricRM-Edit-9B</b></td><td class="n"><b>75.4</b></td><td class="n"><b>81.2</b></td><td class="n">42.0</td><td class="n"><b>19.6</b></td><td class="n"><b>46.4</b></td><td class="n">88.6</td><td class="n"><b>79.7</b></td><td class="n">87.7</td><td class="n"><b>85.6</b></td></tr></table></div>
+<p class="meta">摘自 Table 3（省略了 Gemini 2.5 Pro 与 Qwen3-VL 系列，数字见原表）。加粗 = 奖励模型中最优。</p>
+<ul class="b">
+<li><b>最明显的提升在「一致性 C」：</b>EditScore-ERB 上 C 从 EditReward-7B 的 67.2 / 闭源最强 Gemini 3.1 Pro 的 71.6 升到 79.7，说明按指令生成「保留原图」维度确实让它更会查细节。</li>
+<li>K=3、K=4 的多路排序对所有模型都很难（K=4 最高只有 19.6）；4B 在 K=3 上反而超过 9B（48.0 vs 42.0），原文未解释。</li>
+<li>Gemini 3.1 Pro 作为老师，学生 9B 在 MMRB2 上反超它（75.4 vs 74.9），在 EditScore-ERB Avg 上也超过（85.6 vs 81.6）；但 EditReward-ERB K=3 低于它。</li></ul>
+<h3 id="s6b">文生图 benchmark（原文 Table 2）</h3>
+<div class="tw"><table><tr><th>模型</th><th class="n">MMRB2</th><th class="n">GenAI-Bench</th><th class="n">GenAI-Bench-Verified</th></tr>
+<tr><td>Gemini 3.1 Pro</td><td class="n">74.4</td><td class="n">73.9</td><td class="n">84.8</td></tr>
+<tr><td>GPT-5.4</td><td class="n">67.5</td><td class="n">64.2</td><td class="n">74.2</td></tr>
+<tr><td>Qwen3.5-397B-A17B</td><td class="n">72.7</td><td class="n">66.2</td><td class="n">77.0</td></tr>
+<tr><td>HPSv3</td><td class="n">60.2</td><td class="n">70.9</td><td class="n">81.0</td></tr>
+<tr><td>UnifiedReward-Think-9B</td><td class="n">65.5</td><td class="n">72.8</td><td class="n">81.7</td></tr>
+<tr><td>UnifiedReward-Flex-8B</td><td class="n">69.2</td><td class="n">73.4</td><td class="n">84.2</td></tr>
+<tr><td>RubricRM-Gen-4B</td><td class="n">70.5</td><td class="n">73.2</td><td class="n">83.1</td></tr>
+<tr><td><b>RubricRM-Gen-9B</b></td><td class="n"><b>72.0</b></td><td class="n"><b>74.1</b></td><td class="n"><b>84.5</b></td></tr></table></div>
+<p class="meta">GenAI-Bench-Verified 是作者自建：对 GenAI-Bench（去掉平局 / both-bad，约 1,700 对）请三位专家重标，只留三人一致且与原标签一致的样本。MMRB2 生成子集 1,000 条。</p>
+<h3 id="s6c">消融（Table 4 / 5 / 12）</h3>
+<div class="tw"><table><tr><th>编辑，Qwen3.5-9B</th><th class="n">MMRB2</th><th class="n">EditReward-ERB</th><th class="n">EditScore-ERB</th></tr>
+<tr><td>基座</td><td class="n">64.4</td><td class="n">37.4</td><td class="n">72.0</td></tr>
+<tr><td>+ rubric SFT</td><td class="n">73.8 (+9.4)</td><td class="n">45.0 (+7.6)</td><td class="n">85.1 (+13.1)</td></tr>
+<tr><td>+ GRPO</td><td class="n">75.4 (+1.6)</td><td class="n">46.4 (+1.4)</td><td class="n">85.6 (+0.5)</td></tr>
+<tr><td>标签-only SFT（Table 12，对比 rubric SFT）</td><td class="n">69.2 (-4.6)</td><td class="n">40.8 (-4.2)</td><td class="n">83.9 (-1.2)</td></tr></table></div>
+<ul class="b">
+<li>4B 编辑：64.7 / 37.1 / 72.2 → SFT 71.5 / 43.6 / 83.3 → RL 73.2 / 45.5 / 85.5（Table 5）。生成 9B：66.9 / 63.4 / 72.5 → 70.3 / 73.0 / 83.2 → 72.0 / 74.1 / 84.5（Table 4）。</li>
+<li><b>标签-only SFT</b>（同数据、直接训偏好标签、不要 rubric 轨迹）在生成上比 rubric SFT 低 3.3–5.1（4B）/ 1.9–3.9（9B）；编辑上除 4B 的 EditScore-ERB（85.4，+2.1）外都更低。作者据此说收益不只是多看了数据。</li>
+<li>饱和组过滤只有曲线（Figure 3），没有最终指标的对比表：原文未给出。</li></ul>
+<h3 id="s6d">rubric 本身稳不稳（Table 13）</h3>
+<p>在 MMRB2 上每条采样 5 份 rubric（temperature 0.7, top-p 0.9），按语义匹配维度：</p>
+<div class="tw"><table><tr><th></th><th class="n">同指令</th><th class="n">同类型</th><th class="n">不同类型</th><th class="n">权重差</th></tr>
+<tr><td>生成</td><td class="n">0.763</td><td class="n">0.597</td><td class="n">0.563</td><td class="n">0.102</td></tr>
+<tr><td>编辑</td><td class="n">0.800</td><td class="n">0.651</td><td class="n">0.612</td><td class="n">0.110</td></tr></table></div>
+<p class="meta">维度相似度：同指令 &gt; 同类型 &gt; 不同类型，权重差约 0.10。注意「同类型 vs 不同类型」只差 0.03–0.04，「按类型自适应」的程度并不大。</p>
+</section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<h3>(1) 把人的判断经验蒸馏进模型：标注体系</h3>
+<ul class="b">
+<li><b>「标签条件式」蒸馏可直接用：</b>不让强模型重新判好坏，而是给它人类偏好标签，让它写「为什么」（维度、权重、逐项证据），再用「加权总分方向 = 人类标签」过滤。修图里我们手里的是少量高质量的人工好坏/并排标注，这条路能把标注放大成可训练的推理轨迹。</li>
+<li><b>rubric 维度由指令决定，把「保留原图」做成显式维度：</b>编辑 rubric 里 Source preservation 占 20.9%，EditScore-ERB 上一致性分提升最大。修图判官可以固定「保留」为必选维度、其余维度按指令生成。</li>
+<li><b>消融说明大头在学「评测范式」而不是偏好：</b>label-only 比 rubric SFT 低 1.2–5.1（唯一例外 4B EditScore-ERB），这给「先小规模跑通 rubric SFT，再决定要不要 RL」的排期提供依据。</li>
+<li><b>没解决：</b>全文没有测过 rubric 质量本身的人工评价（只有重合度 / 稳定性）；也没有用它去驱动下游编辑模型的 RL，只是 benchmark 准确率。</li></ul>
+<h3>(2) 能看细节的模型：同时看两张图、看清差别</h3>
+<ul class="b">
+<li><b>结构上是成对 + 逐维打分：</b>A/B 同时在上下文里，每个维度对 A、B 各写一句差别再打分，相当于强制「对着要求逐项比」。判决可读、可核对，坏样例定位到哪个维度错。</li>
+<li><b>维度级奖励直接监督「差别判对没有」：</b>奖励看的是 A−B 的分差方向和幅度，而不是各自的绝对分，适合需要看清小差别的场景；方向判反惩罚 0.1，平局不符 0.6。</li>
+<li><b>没解决：</b>编辑输入里只有原图 + 两张候选的整图，没有局部放大、差异图等对「细小变化」的辅助；整体 K=4 排序准确率仍低（最高 19.6），说明细粒度排序依然难。分数 0–4 的粒度较粗，小差别容易被打成同分。</li></ul>
+</section>
+
+<section id="s8"><h2>八、局限</h2>
+<p><b>原文自己承认的：</b></p>
+<ul class="b">
+<li>rubric 轨迹依赖闭源老师，老师偏差会被学生继承（老师换成 Claude / GPT 后 rubric 重合度平均 0.534，说明有不小的偏差空间）。</li>
+<li>只评静态图，不涉及视频 / 时序编辑；未来工作：不依赖老师的 rubric 改进、人在回路的 rubric 修正、视频评测。</li>
+<li>伦理：监督来自主观偏好和合成轨迹，rubric 不应被当成客观标准或因果解释，用作下游奖励时偏差可能被放大。</li></ul>
+<p><b>我们看到的：</b></p>
+<ul class="b">
+<li>GRPO 阶段<b>固定老师的 rubric</b> 来 rollout，学生自己生成 rubric 的那部分从没被 RL 训练到；rubric 质量只靠 SFT 保证。</li>
+<li>ERB K=3/K=4 和 MMRB2 的结果里不同基线之间的差距不大，且原文未报告置信区间或多次运行方差。</li>
+<li>生成 / 编辑模型各训一个，没有给出通用的单模型；开源权重的命名和基座版本需要看仓库。</li>
+<li>训练偏好数据（EditReward-Data）和 benchmark（EditReward-ERB）同源，需关注分布重叠带来的乐观偏差；原文未讨论。</li></ul>
+</section>
+
+<section id="s9"><h2>附：关键原文摘录</h2>
+<details><summary>展开 8 条支撑上面数字的原句</summary>
+<ul class="b">
+<li>「We train RubricRM on Qwen3.5-4B and Qwen3.5-9B backbone models」（§1，§3.3）。</li>
+<li>「yielding 31.8K text-to-image and 30.7K image-editing training samples」；Table 1：SFT/RL 16,835/15,000（T2I）、15,695/15,000（编辑）。</li>
+<li>「we provide the human preference label y_j to the teacher together with the prompt and candidate images. Thus, the teacher model is not used as an independent preference annotator」（§3.2 Rubric Trajectory Synthesis）。</li>
+<li>「ϕ_i = 1.0 when the signs match, ϕ_i = 0.6 when exactly one gap is zero, and ϕ_i = 0.1 when the two nonzero signs are opposite.」（§3.3.2）；「R = Σ w_i b_i ϕ_i」（式 6）。</li>
+<li>「We use σ_th = 0.05 for rewards in [0, 1].」（§3.3.2）。</li>
+<li>「The SFT stage uses learning rate 5e−6 with cosine decay and runs for 2 epochs. The GRPO stage uses learning rate 5e−7, group size G = 8, and KL coefficient β = 0.05 ... Training is performed on 8 NVIDIA H20 GPUs.」（§4.1 Implementation Details）。</li>
+<li>「RubricRM-Edit-9B achieves the highest reward-model scores on MMRB2 (75.40), EditReward-ERB Avg (46.40), and EditScore-ERB Avg (85.64).」（§4.2，Table 3）。</li>
+<li>「Rubric-trajectory SFT accounts for most of the improvement.」（§4.3，Tables 4–5）；「label-only SFT is lower than rubric-based SFT by 3.3–5.1 points for the 4B backbone and 1.9–3.9 points for the 9B backbone」（附录 B.1，Table 12）。</li>
+<li>「First, rubric trace synthesis relies on a proprietary teacher model, so teacher biases may be inherited by the student models.」（Limitations）。</li>
+</ul></details></section>
+</div></div>
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

@@ -1,0 +1,11 @@
+{
+ "id": "2508.20751",
+ "short": "Pref-GRPO",
+ "title": "Pref-GRPO: Pairwise Preference Reward-based GRPO for Stable Text-to-Image Reinforcement Learning",
+ "pub": "2025-08",
+ "venue": "原文未给出",
+ "task": "文生图 GRPO 的成对偏好奖励（组内胜率）+ UniGenBench 细粒度评测",
+ "base_model": "被训模型 FLUX.1-dev；成对 RM 为 UnifiedReward-Think（基座版本原文未给出）；评测 judge Gemini-2.5-Pro",
+ "benchmarks": "UniGenBench（600 prompt）、GenEval、T2I-CompBench",
+ "key_result": "UniGenBench 61.30→69.46（最强点分基线 63.62）；GenEval 70.53；点分转胜率已缓解 reward hacking"
+}

@@ -1,0 +1,330 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>ReasonEdit 精读</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<style>/* 样式基准：20261201-iter-page（用户 12-02 指定）。冷灰底 + 青蓝强调色、IBM Plex、左侧固定目录、单栏。 */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#17212b;--sub:#5d6b78;--line:#dbe2e8;--accent:#0f6e8c;--accent-soft:#e1f0f5;
+--ok:#2f7d4f;--ok-soft:#e3f2e8;--bad:#b4442f;--bad-soft:#f8e6e1;--warn:#a46a10;--warn-soft:#f8eedb;--code:#eef2f5;
+--c0:#0f6e8c;--c1:#c2410c;--c2:#2f7d4f;--c3:#7c4dbd;--c4:#a46a10;--c5:#b4442f;--c6:#3a9bb5;--c7:#7a8794;
+--sans:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#11171d;--card:#18212a;--ink:#e3e9ee;--sub:#93a2b0;--line:#2a3642;--accent:#4fb3d4;--accent-soft:#16323e;
+--ok:#5cc086;--ok-soft:#173326;--bad:#ec7d66;--bad-soft:#3a1f19;--warn:#e0a548;--warn-soft:#3a2c14;--code:#1e2832;
+--c0:#4fb3d4;--c1:#f08a5a;--c2:#5cc086;--c3:#b794f4;--c4:#e0a548;--c5:#ec7d66;--c6:#6cc4dd;--c7:#a8b3bd;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}
+.layout{display:flex;max-width:1480px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:184px;flex:none;padding:32px 8px 24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+nav.toc .toct{font-size:12px;color:var(--sub);margin-bottom:6px;letter-spacing:.05em}
+nav.toc a{color:var(--ink);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:6px;line-height:1.4}
+nav.toc a.s{padding-left:20px;font-size:12px;color:var(--sub)}
+nav.toc a:hover{background:var(--accent-soft)}
+nav.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrap{flex:1;min-width:0;max-width:1240px;padding:28px 24px 80px;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:26px;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.meta{color:var(--sub);font-size:13px}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0;font-weight:600}h3{font-size:14px;margin:10px 0 0;font-weight:600}h4{margin:0 0 4px;font-size:14px;font-weight:600}
+.concl{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:14.5px;line-height:1.75}
+.concl ul.b li{margin:3px 0}
+.warnbox{padding:10px 14px;border:1px solid var(--bad);border-radius:8px;color:var(--bad);background:var(--bad-soft)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}.tag.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.tag.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative;min-width:0}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .axis{stroke:var(--sub);stroke-width:1}
+.chart .tick{fill:var(--sub);font-size:10px;font-family:var(--mono)}.chart .cross{stroke:var(--sub);stroke-dasharray:3 3}
+.chart .line{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.c0{stroke:var(--c0);fill:var(--c0)}.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}
+.c4{stroke:var(--c4);fill:var(--c4)}.c5{stroke:var(--c5);fill:var(--c5)}.c6{stroke:var(--c6);fill:var(--c6)}.c7{stroke:var(--c7);fill:var(--c7)}
+.chart .line{fill:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--sub)}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}
+.b0{border-color:var(--c0)}.b1{border-color:var(--c1)}.b2{border-color:var(--c2)}.b3{border-color:var(--c3)}.b4{border-color:var(--c4)}.b5{border-color:var(--c5)}.b6{border-color:var(--c6)}.b7{border-color:var(--c7)}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);z-index:20}
+.empty{color:var(--sub);padding:12px 14px;background:var(--card);border:1px dashed var(--line);border-radius:8px}
+ul.b{margin:0;padding-left:20px}ul.b li{margin:2px 0}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:13px}
+dl.kv dt{color:var(--sub)}dl.kv dd{margin:0;word-break:break-all}
+code,pre{font-family:var(--mono);font-size:12px}
+pre{white-space:pre-wrap;background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;margin:6px 0;color:var(--sub)}
+details{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details>summary{cursor:pointer;color:var(--sub)}details[open]>summary{margin-bottom:8px}
+details .tw,details dl.kv{border:0;padding:0}
+a{color:var(--accent)}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.fine{color:var(--sub);font-size:12px}
+.note{color:var(--sub);font-size:12px}
+
+/* 图片卡片、工具条、大图（看 case 区） */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.bar .grp{display:flex;gap:4px;align-items:center}.bar .lbl{color:var(--sub);font-size:12px;margin-right:2px}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.stat{font-size:12px;color:var(--sub)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:14px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.imgs figure{margin:0}.imgs figcaption{font-size:11px;color:var(--sub);margin-top:2px}
+.imgs img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:4px;display:block;cursor:zoom-in}
+.info{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{font:600 20px var(--mono)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border-color:transparent}.chip.b{background:var(--bad-soft);color:var(--bad);border-color:transparent}.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12.5px}.kv span:nth-child(odd){color:var(--sub)}
+.kv .n{font-family:var(--mono)}
+.pid{font:11px var(--mono);color:var(--sub);word-break:break-all}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center}
+#lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
+#lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
+</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>
+<a href="#s1">一、一句话看懂</a>
+<a href="#s2">二、任务：判什么</a>
+<a href="#s3">三、输入输出样例</a>
+<a href="#s4">四、数据与标注</a>
+<a class="s" href="#s4a">两个子集怎么造</a><a class="s" href="#s4b">SFT 用的 CoT-12K</a><a class="s" href="#s4c">对推理文本的人工打分</a>
+<a href="#s5">五、训练方法</a>
+<a class="s" href="#s5a">三个模型与基座</a><a class="s" href="#s5b">RE-Reward</a><a class="s" href="#s5c">ReasonEdit 第一阶段 SFT</a><a class="s" href="#s5d">第二阶段 GRPO</a>
+<a href="#s6">六、评测</a>
+<a class="s" href="#s6a">奖励模型</a><a class="s" href="#s6b">评分（域内）</a><a class="s" href="#s6c">OOD 基准</a><a class="s" href="#s6d">CoT 质量与消融</a>
+<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s8">八、局限</a>
+<a href="#s9">附：原文摘录</a>
+</nav><div class="wrap">
+<header><h1>ReasonEdit：用「推理文本奖励模型」+ GRPO，训出会写理由的图像编辑评测器</h1>
+<div class="sub meta">ReasonEdit: Towards Interpretable Image Editing Evaluation via Reinforcement Learning · <a href="https://arxiv.org/abs/2605.07477">arXiv 2605.07477</a> · 2026-05 · NeurIPS 2026（原文首页页脚为 40th NeurIPS 2026 模板）</div></header>
+
+<section id="s1"><h2>一、一句话看懂</h2>
+<div class="concl"><ul class="b">
+<li><b>判什么：</b>输入「原图 + 编辑图 + 指令」，一次前向同时输出一段结构化推理（先描述两张图，再按视觉质量、指令对齐、内容保持三维写理由）和三个连续分数。</li>
+<li><b>怎么训：</b>第一阶段用 12K 条人工精修的推理文本（CoT-12K）+ 4K 条只有分数的样本做 SFT（交叉熵 + Huber 回归）；第二阶段 GRPO 的奖励不是「分数对不对」，而是另一个 4B 奖励模型 RE-Reward 给「这段推理本身」打的逻辑性 / 准确性 / 有用性（权重 0.3 / 0.4 / 0.3）。RE-Reward 用 113K 条推理文本 × 4 位专家的 1.3M 个人工评分训练。</li>
+<li><b>最该记住：</b>评分端 ReasonEdit（Qwen3.5-9B）在 EBench-18K 上三维 SRCC 0.9272 / 0.9209 / 0.9466，OOD 的 GenAI-Bench 83.90%、AURORA-Bench 72.22%（EditReward 为 65.72 / 63.62）。但要注意：分数由「prefill 隐状态 + MLP 头」回归得到，GRPO 只优化文本；原文消融也说 score-only 模式性能与开 CoT 完全相同，即理由并没有参与打分。</li>
+</ul></div></section>
+
+<section id="s2"><h2>二、任务：这个 judge 判什么</h2>
+<p><b>大白话：</b>别的编辑评测器只吐一个数，不知道为什么低。ReasonEdit 要像人类专家一样，先说「原图是什么、编辑图是什么」，再逐条讲哪里做得好、哪里没做到，最后给分。同时，论文还单独训了一个「评论家的评论家」RE-Reward，专门判断这段理由写得好不好，当作 RL 奖励。</p>
+<ul>
+<li><b>ReasonEdit 输入：</b>源图、编辑图、文本指令（原文 5 节：multimodal triplet）。</li>
+<li><b>ReasonEdit 输出：</b>CoT 文本（<code>[Original Image Description]</code> / <code>[Edited Image Description]</code> / <code>[Evaluation Rationale]</code> / <code>[Final Assessment]</code>）+ 回归头给出的 3 个连续分。</li>
+<li><b>RE-Reward 输入：</b>源图、编辑图、指令、候选推理文本；输出 3 个连续分（logicality / accuracy / usefulness）。</li></ul>
+<div class="tw"><table><thead><tr><th>层面</th><th>维度</th><th>原文定义（节选）</th></tr></thead><tbody>
+<tr><td rowspan="3">编辑质量（ReasonEdit 输出）</td><td>Visual Quality</td><td>Naturalness of the edit and image：光照、清晰度、颜色、细节、真实感</td></tr>
+<tr><td>Editing Alignment</td><td>Adherence to editing instructions：指令是否完全 / 部分执行及执行效果</td></tr>
+<tr><td>Content Preservation</td><td>Content consistency：主体结构、未编辑区域、风格是否保持</td></tr>
+<tr><td rowspan="3">推理文本质量（RE-Reward 输出）</td><td>Logicality</td><td>assesses the soundness of its reasoning（推理是否自洽）</td></tr>
+<tr><td>Accuracy</td><td>verifies it is factually correct and free of hallucinations（有没有幻觉）</td></tr>
+<tr><td>Usefulness</td><td>measures whether it provides valuable, evidence-based insights（有没有诊断价值）</td></tr></tbody></table></div>
+<p>编辑任务覆盖高层语义编辑（添加、删除、替换、颜色、纹理、风格、动作、天气季节、表情、背景、计数、位置、大小、光照、身份、外扩、裁剪缩放、复合多编辑）和低层复原增强（去模糊、去雾、去噪、去雨、去雪、低光增强、阴影去除、超分），高层占 53.9%、低层占 46.1%（Figure 5）。</p></section>
+
+<section id="s3"><h2>三、输入输出样例</h2>
+<p>论文只在附录 Figure 8 给了 5 个真实样例（左原图右编辑图，附指令、回归头三维分和 CoT 节选，原文自己也只放了节选）；Figure 4 给了完整输出格式。下面先看完整输出结构，再看 Figure 8。</p>
+<h3 id="s3a">输出格式（Figure 4 中的 Model Output 1，节选）</h3>
+<div class="card"><p style="margin:0;font-family:var(--mono);font-size:12px;white-space:pre-wrap">[Original Image Description]
+A person standing in profile on a stage, wearing ......
+[Edited Image Description]
+The person has been converted into ......
+[Evaluation Rationale]
+1. Visual Quality ......
+[Final Assessment]
+Visual Quality Score: 71.23
+Editing Alignment Score: 56.90
+Content Preservation: 66.04</p></div>
+<p class="meta">注：Figure 4 示意图里的分数是 0–100 量纲；附录 prompt 要求的是 <code>X.XX, X.XX, X.XX</code> 且示例为 0.58, 0.36, 0.50。两处量纲不一致，原文未解释。另外正文说最终分数来自回归头，不是解析文本里的数。</p>
+<h3 id="s3b">真实样例（附录 Figure 8）</h3>
+<div class="card"><img src="fig/fig8_examples.png" style="width:100%" alt="Figure 8"><p class="meta">论文 Figure 8：5 个样例。列依次为 Image pair（原图 / 编辑图）、Instruction、回归头预测分、CoT excerpt。</p></div>
+<div class="tw"><table><thead><tr><th>指令</th><th>回归头预测 VQ / Align / Preserve / Overall</th><th>CoT 节选（英文原文）</th><th>中文翻译</th></tr></thead><tbody>
+<tr><td>Add a bird under the plane</td><td class="n">0.56 / 0.35 / 0.37 / 0.43</td><td>"A different airplane flying over a misty lake scene with silhouetted vegetation; no visible bird under the plane. - However, it appears heavily regenerated rather than minimally edited; scene style and composition differ significantly from..."</td><td>画面是另一架飞机飞过有薄雾的湖面，剪影植被；飞机下方没有看到鸟。而且更像整体重新生成，而不是最小改动；场景风格和构图差异很大……</td></tr>
+<tr><td>Transform the weather from cloudy to sunny</td><td class="n">0.51 / 0.39 / 0.56 / 0.49</td><td>"A similar silver sedan in the same outdoor autumn setting, but the image appears altered with softer details, a different front grille/logo, and no clear sunny weather transformation. Editing Alignment - The instruction was to change cloudy..."</td><td>同款银色轿车、同样的秋季户外，但画面细节变软、前格栅/车标不同，且没有明显的转晴效果。编辑对齐：指令是把多云改成……</td></tr>
+<tr><td>Remove the haze</td><td class="n">0.46 / 0.42 / 0.63 / 0.50</td><td>"The same waterfront cityscape, but the image remains heavily hazy; contrast and visibility are only slightly altered, with some tonal shifts and minor structural inconsistencies. Editing Alignment - The instruction was to remove haze, but..."</td><td>同一个滨水城市，但画面仍然雾蒙蒙；对比度和能见度只有轻微变化，伴随色调偏移和轻微结构不一致。编辑对齐：指令是去雾，但……</td></tr>
+<tr><td>Transform the image to a Pop art style painting</td><td class="n">0.61 / 0.70 / 0.61 / 0.64</td><td>"- Image is clear and readable, but fine facial/hair details are heavily simplified and somewhat distorted. Editing Alignment - The edit successfully applies a pop-art aesthetic with vivid colors and graphic abstraction."</td><td>图像清晰可读，但面部/头发细节被大幅简化且略有扭曲。编辑对齐：成功应用波普艺术美感，色彩鲜明、图形抽象。</td></tr></tbody></table></div>
+<p class="meta">另有两例（turn tiled tunnel into concreted tunnel：0.60/0.56/0.55/0.57，节选为 "The instruction is partially fulfilled: walls and ceiling are changed toward concrete."）见原图。原文只给节选，没有给完整的一段推理文本，也没有写出 RE-Reward 对这些文本的打分。</p></section>
+
+<section id="s4"><h2>四、数据与标注</h2>
+<h3 id="s4a">两个子集怎么造</h3>
+<div class="card"><img src="fig/fig4_pipeline.png" style="width:100%" alt="Figure 4"><p class="meta">论文 Figure 4：两阶段训练（Stage 1 双任务 SFT；Stage 2 GRPO + 辅助 Huber 损失，奖励来自冻结的 RE-Reward）。</p></div>
+<p>ReasonEdit-22K = 1.5K 张原图、22K 个图像-编辑对，拆成两个子集（Figure 1）：</p>
+<div class="tw"><table><thead><tr><th>子集</th><th>规模（原文）</th><th>用途</th></tr></thead><tbody>
+<tr><td>ReasonEdit-CoT-12K</td><td>12K 条高质量推理文本，来自 7 个 MLLM，覆盖全部原图和 67.13% 的 source-edited 对；带 EBench-18K 的人工 MOS</td><td>训练 ReasonEdit（SFT）</td></tr>
+<tr><td>ReasonEdit-Reward-113K</td><td>113,898 条候选推理文本（原文也写作「113K MLLM-generated evaluation texts」），每条 4 位专家 × 3 维打分，共 1,366,776 个人工评分</td><td>训练 RE-Reward</td></tr></tbody></table></div>
+<p>图像来源：CoT-12K 的图全部来自 EBench-18K（1K 原图、412 条指令、17 个生成模型的 18K 输出；8K+ 对属 8 类高层任务，9K+ 对属 13 类低层任务）。Reward-113K 取 520 张原图 + 9K 对来自 EBench-18K，另从专业摄影网站采集 430 张原图，用 9 个 TIE 模型（如 Qwen-Image-Edit、NanoBanana）配 354 条指令（26 类需求）造出约 4K 对。原文写「520 × 17 + 430 × 9 = 114,390 source-edited pairs」，但这个算式等于 12,710 对；114,390 恰好等于 12,710 × 9，应是候选推理文本数（每对由 9 个 MLLM 各写一条）——原文此处口径笔误。</p>
+<p>候选推理文本由 9 个 MLLM 生成（Table 5）：GPT-5 Mini、Gemini 3 Flash、InternVL3.5-8B、LLaVA-1.6-7B、Llama-3.2-Vision-11B、MiniCPM-V-2.6、Ovis2.5-9B、Qwen3-VL-8B、mPLUG-Owl3-7B，每个模型约 12.6K 条。</p>
+
+<h3 id="s4b">SFT 用的 CoT-12K 怎么造（重点）</h3>
+<ol>
+<li><b>开源小模型来源（约 8K）：</b>从 Reward-113K 里筛：人工打分在每个维度都 &gt; 0.7（后处理后的量纲），且模型自己给的三维分与 EBench-18K 人工 MOS 偏差在每个维度 ≤ 0.3。筛完得 8K 条，来自 6 个 MLLM（含 Qwen、Intern、Gemini）。</li>
+<li><b>大模型补写（约 5K）：</b>开源小模型能力有限，所以用 ChatGPT-5.4 等大模型补写；先人工手写 50 条高质量 CoT 随机抽作 few-shot；生成后过滤分数偏差大的样本 + 人工复核，选出 5K 条。附录 B.5：若模型打分与人工偏差超过 0.15（归一化后）自动触发重采样，并往 prompt 里注入针对性提示（例如编辑维度「任何细节不符都算失败，即使图好看也要降分」、画质维度「以专业摄影为标准，模糊、光照不一致、手指畸形都要扣分」）；8K 通过采样阶段，经人工筛选得 5K。</li>
+<li><b>合并：</b>两路合并，做结构不匹配过滤和图像编辑评测专家的全面人工复核，得 12K 条。</li>
+<li><b>人力：</b>4 位合格标注员约 900 小时给推理文本打分，约 10 小时写 few-shot 示例，再用约 150 小时验收、微调这 12K 条。</li>
+</ol>
+<p>生成用的 prompt 就是推理时的模板：先描述原图和编辑图，再按三维各至少写两点，最后一行输出 <code>X.XX, X.XX, X.XX</code> 三个分。SFT 时另外加了 4,000 条只有 MOS、没有 CoT 的样本（来自 EBench-18K）。</p>
+
+<h3 id="s4c">对推理文本的人工打分（RE-Reward 的监督）</h3>
+<ul>
+<li><b>标注对象是推理文本而不是图：</b>标注员看到原图、编辑图、指令和一条候选 CoT，给 logicality / accuracy / usefulness 各打 1–5 分 Likert（附录 Table 6 给了每分的细则，如 Accuracy 5 分 = 「无幻觉地反映指令与两张图」，1 分 = 「重大事实错误、幻觉或明显误读」）。</li>
+<li><b>人员：</b>5 位受训专家打分，1 位因严重结构性偏差（几乎都给高分、方差极小）被剔除，所以每条 4 位有效评分；正式标注前有校准阶段（成功编辑、明显失败、边界样例、含幻觉的推理）。</li>
+<li><b>一致性：</b>Kendall's W 0.69–0.80（排序一致性强），ICC 0.56–0.69（绝对一致性中到好）。</li>
+<li><b>分数后处理（原文 Equation 1–3）：</b>原始 1–5 分不是正态分布，不适合 Z-score，于是：按标注员各自分布算 ECDF（P_i(x) = C(x)/N）→ 中点平滑（P'_i(x) = P_i(x-1) + [P_i(x) - P_i(x-1)]/2）→ 多标注员平均得 P̄ → 概率单位变换 Reward = Φ⁻¹(P̄)，得到近似正态的连续回归目标。原文说该流程在 leave-one-out PLCC/SRCC 上略优于直接平均和标准 Z-score。</li></ul></section>
+
+<section id="s5"><h2>五、训练方法</h2>
+<h3 id="s5a">三个模型与基座</h3>
+<div class="tw"><table><thead><tr><th>模型</th><th>基座（原文）</th><th>训练方式</th><th>算力（附录 Table 13）</th></tr></thead><tbody>
+<tr><td>RE-Reward</td><td>Qwen3.5-4B（多模态）</td><td>AdaLoRA + 多头 MLP 回归</td><td>4×RTX 4090，11.4 h</td></tr>
+<tr><td>ReasonEdit SFT</td><td>Qwen3.5-9B（多模态；原文有时写 Qwen-3.5-9B / Qwen3.5-VL-9B）</td><td>4-bit QLoRA，CE + Huber</td><td>4×RTX 4090，14.6 h</td></tr>
+<tr><td>ReasonEdit GRPO</td><td>由 SFT 检查点初始化的 Qwen3.5-9B</td><td>LoRA + GRPO + 辅助 Huber</td><td>4×RTX A6000（48G），110 h</td></tr></tbody></table></div>
+<p>推理开销：RTX 4090 上 score-only 约 1 s/样本，开 CoT 约 20 s/样本。训练和推理的图像像素上限都是 262,144（512×512）。</p>
+
+<h3 id="s5b">RE-Reward：给「推理文本」打分的奖励模型</h3>
+<ul>
+<li><b>结构：</b>取最后一个 prompt token 的末层隐状态（prefill 输出），接一个 MLP：Linear(h, h/4) → SiLU → Dropout(0.15) → Linear(h/4, 3)。</li>
+<li><b>损失（Equation 4）：</b>L_RM = λ_huber·L_huber + λ_rank·L_rank + λ_plcc·L_plcc。Huber 做抗噪绝对回归；rank 是基于 margin 的 Softplus 成对排序损失（在历史样本队列上做）；PLCC 损失让整体线性相关最大化。权重 λ_huber = 4.0，λ_rank = 0.05，λ_plcc = 0.05。</li>
+<li><b>动态分层采样：</b>113K 条文本只来自很少的原图，随机采样会反复看到同一张图而过拟合。每个 epoch 里，同一张原图派生的图像对至多出现 6 次，同一图像对的评测文本至多出现 3 次；验证集连续 2 个 epoch 无提升则早停，最终训练 9 epoch。</li>
+<li><b>超参（Table 7）：</b>AdaLoRA 初始 rank 64 → 目标 32，α=32，dropout 0.05；bf16；最大序列 1536；batch 1 × 梯度累积 8；AdamW，lr 1e-4，weight decay 0.01，warmup 0.08 + cosine。</li></ul>
+
+<h3 id="s5c">ReasonEdit 第一阶段 SFT</h3>
+<ul>
+<li><b>双头输出：</b>语言模型头自回归生成 CoT；同时在 prefill 输出上接回归头 Linear(h, h/2) → SiLU → Dropout(0.1) → Linear(h/2, 3)，预测视觉质量 / 指令对齐 / 内容保持三个分。</li>
+<li><b>损失（Equation 5）：</b>L_total = λ_CE·L_CE + λ_Huber·L_Huber，λ_Huber = 10，λ_CE = 1。</li>
+<li><b>分阶段数据混合（Table 8）：</b></li></ul>
+<div class="tw"><table><thead><tr><th>阶段</th><th>Epoch</th><th>数据</th><th>损失</th></tr></thead><tbody>
+<tr><td>双任务热身</td><td class="n">1</td><td>10K score+CoT</td><td>CE + Huber</td></tr>
+<tr><td>混入只有分数的样本</td><td class="n">2–4</td><td>10K score+CoT + 4K score only</td><td>CE（有 CoT 的样本）+ Huber</td></tr>
+<tr><td>双任务回收</td><td class="n">5–6</td><td>10K score+CoT</td><td>CE + Huber</td></tr></tbody></table></div>
+<p class="meta">最后回到双任务，是为防止权重被只有分数的样本带偏。超参：LoRA rank 64、α=128、dropout 0.05，覆盖视觉塔、注意力、MLP；最大序列 3072；batch 1 × 累积 4；LoRA lr 1e-5，回归头 lr 2e-5。注意 10K + 4K 与正文说的「12K CoT」不完全对应，原文未解释 10K 的由来。</p>
+
+<h3 id="s5d">第二阶段：GRPO 奖励设计</h3>
+<ul>
+<li><b>动机：</b>SFT 后模型文本和格式已经不错，但对具体编辑任务「评得过严、与人感受不一致」。</li>
+<li><b>每个 prompt 采样 G = 4 条输出</b>，每条由 RE-Reward 打 3 个分，终端奖励（Equation 6）：R_RM = 0.3·s_log + 0.4·s_acc + 0.3·s_use。accuracy 权重最高，原文理由：事实正确是逻辑性和有用性的前提，且 MLLM 在另外两项上本来更强。</li>
+<li><b>刻意不加的奖励：</b>不加格式奖励（SFT 已经学会）、不加分数回归奖励（给定 prompt 回归输出是确定的，加了没意义）。</li>
+<li><b>总损失（Equation 7）：</b>L = λ_grpo·L_GRPO + λ_mos·L_Huber，其中 L_GRPO 是 GRPO 替代目标加参考模型 KL 惩罚；辅助 Huber 用来防止 RL 破坏回归头。两个 λ 的具体值原文未给出。</li>
+<li><b>数据：</b>4,000 条 triplet prompt，来自 ReasonEdit-22K，「有人工 MOS 的样本」与「新增的纯编辑对」按 7:3 采样。</li>
+<li><b>超参（Table 10）：</b>LoRA rank 32、α=64；lr 1e-5，cosine，warmup 0.03；采样温度 0.9、top-p 0.95；最大 prompt 3072、最大生成长度 768；KL 系数 β = 0.04；batch 1 × 累积 4；RE-Reward 以本地 HTTP 服务（批量 FastAPI）形式在线给奖励。</li></ul></section>
+
+<section id="s6"><h2>六、评测</h2>
+<h3 id="s6a">RE-Reward 对人工评分的相关性（Table 1，Reward-113K 测试集）</h3>
+<p>对手包括视觉语言指标（PAC-S++、FLEUR、CLIPScore）以及小/中/闭源 MLLM（零样本，5 分 Likert 先推理再输出 JSON）。以下节选：</p>
+<div class="tw"><table><thead><tr><th>方法</th><th>Logicality SRCC / PLCC</th><th>Accuracy SRCC / PLCC</th><th>Usefulness SRCC / PLCC</th></tr></thead><tbody>
+<tr><td>Qwen3-VL-8B</td><td class="n">0.5386 / 0.5913</td><td class="n">0.3947 / 0.4175</td><td class="n">0.3487 / 0.3617</td></tr>
+<tr><td>Qwen-3.5-35B-A3B</td><td class="n">0.5728 / 0.5956</td><td class="n">0.7761 / 0.7797</td><td class="n">0.7884 / 0.7916</td></tr>
+<tr><td>Gemma-4-31B</td><td class="n">0.7035 / 0.7177</td><td class="n">0.8264 / 0.8251</td><td class="n">0.8371 / 0.8417</td></tr>
+<tr><td>Gemini-3-Flash</td><td class="n">0.8438 / 0.8173</td><td class="n">0.8587 / 0.8411</td><td class="n">0.8676 / 0.8609</td></tr>
+<tr><td>ChatGPT-5.4</td><td class="n">0.7539 / 0.7572</td><td class="n">0.8532 / 0.8535</td><td class="n">0.8660 / 0.8657</td></tr>
+<tr><td><b>RE-Reward（4B）</b></td><td class="n"><b>0.8958 / 0.9027</b></td><td class="n"><b>0.9323 / 0.9316</b></td><td class="n"><b>0.9428 / 0.9439</b></td></tr></tbody></table></div>
+<h3 id="s6b">评分的域内测试（Table 2，EBench-18K）</h3>
+<div class="tw"><table><thead><tr><th>方法</th><th>Visual quality SRCC / PLCC</th><th>Instruction alignment SRCC / PLCC</th><th>Content preservation SRCC / PLCC</th></tr></thead><tbody>
+<tr><td>AHIQ*（FR IQA）</td><td class="n">0.8183 / 0.8324</td><td class="n">0.5249 / 0.5452</td><td class="n">0.8365 / 0.8515</td></tr>
+<tr><td>DeepSeekVL2 (small)*</td><td class="n">0.8674 / 0.8665</td><td class="n">0.8280 / 0.8390</td><td class="n">0.8778 / 0.8819</td></tr>
+<tr><td>InternVL2.5 (8B)*</td><td class="n">0.8836 / 0.8861</td><td class="n">0.8207 / 0.8387</td><td class="n">0.8841 / 0.8949</td></tr>
+<tr><td>LMM4Edit*（此前 SOTA）</td><td class="n">0.9136 / 0.9189</td><td class="n">0.8830 / 0.8898</td><td class="n">0.9048 / 0.9176</td></tr>
+<tr><td><b>ReasonEdit</b></td><td class="n"><b>0.9272 / 0.9311</b></td><td class="n"><b>0.9209 / 0.9291</b></td><td class="n"><b>0.9466 / 0.9524</b></td></tr>
+<tr><td>相对提升 SRCC</td><td class="n">+1.49%</td><td class="n">+4.29%</td><td class="n">+4.62%</td></tr></tbody></table></div>
+<p class="meta">原文 * 标记的含义（应为在 EBench 上训练过）此处未在节选里说明；表中 SSIM、LPIPS、CLIPScore、ImageReward 等其余行省略，Qwen2-VL (7B) 在指令对齐 SRCC 仅 0.1937。</p>
+<h3 id="s6c">OOD 基准（Table 3，零样本）</h3>
+<div class="tw"><table><thead><tr><th>方法</th><th>GenAI-Bench Acc.%</th><th>AURORA-Bench Acc.%</th><th>EditScore-Bench Acc.%</th><th>ImagenHub SRCC</th><th>IEQA SRCC</th></tr></thead><tbody>
+<tr><td>GPT-5</td><td class="n">59.61</td><td class="n">47.27</td><td class="n">75.24</td><td class="n">0.4085</td><td class="n">0.4175</td></tr>
+<tr><td>Gemini-2.5-Flash</td><td class="n">57.01</td><td class="n">47.63</td><td class="n">70.26</td><td class="n">0.4162</td><td class="n">0.4258</td></tr>
+<tr><td>Qwen3-VL (7B)</td><td class="n">44.58</td><td class="n">34.28</td><td class="n">42.51</td><td class="n">0.2426</td><td class="n">0.3860</td></tr>
+<tr><td>EditScore (Qwen3)</td><td class="n">50.24</td><td class="n">42.18</td><td class="n">72.30</td><td class="n">0.3062</td><td class="n">0.3805</td></tr>
+<tr><td>EditReward (MiMo)</td><td class="n">65.72</td><td class="n">63.62</td><td class="n">71.25</td><td class="n">0.3520</td><td class="n">0.4643</td></tr>
+<tr><td>LMM4Edit</td><td class="n">63.27</td><td class="n">65.21</td><td class="n">70.64</td><td class="n">0.3726</td><td class="n">0.5012</td></tr>
+<tr><td><b>ReasonEdit</b></td><td class="n"><b>83.90</b></td><td class="n"><b>72.22</b></td><td class="n"><b>78.48</b></td><td class="n"><b>0.7566</b></td><td class="n"><b>0.5830</b></td></tr></tbody></table></div>
+<p>协议：三个偏好基准用成对准确率；ImagenHub 把三维预测平均成总分后报 SRCC；IEQA 三维逐维算 SRCC 再平均。原文还说，Table 3 里「-」表示该方法训练用过该数据集、不报结果，实际展示的各行均有数。</p>
+<h3 id="s6d">CoT 文本质量与消融（Table 4，五次推理均值）</h3>
+<p>CoT 质量用 SimCSE、Word2Vec、METEOR、ROUGE-1 与 CoT-12K 测试集的参考文本比（即相似度，不是人评）。「MOS SRCC」列是分数与 MOS 的相关。</p>
+<div class="tw"><table><thead><tr><th>方法</th><th>MOS SRCC</th><th>SimCSE</th><th>Word2Vec</th><th>METEOR</th><th>ROUGE</th></tr></thead><tbody>
+<tr><td>GPT 5 Zero-Shot</td><td class="n">0.4826</td><td class="n">0.6812</td><td class="n">0.6087</td><td class="n">0.1583</td><td class="n">0.1015</td></tr>
+<tr><td>Gemini-2.5 Pro Zero-Shot</td><td class="n">0.5024</td><td class="n">0.6765</td><td class="n">0.6121</td><td class="n">0.1610</td><td class="n">0.1042</td></tr>
+<tr><td>Qwen3.5-VL-9B（未微调）</td><td class="n">0.4960</td><td class="n">0.6517</td><td class="n">0.5978</td><td class="n">0.1526</td><td class="n">0.1708</td></tr>
+<tr><td>+ 仅 GRPO</td><td class="n">0.8435</td><td class="n">0.7893</td><td class="n">0.8354</td><td class="n">0.1637</td><td class="n">0.0941</td></tr>
+<tr><td>+ 仅 SFT</td><td class="n">0.9027</td><td class="n">0.8631</td><td class="n">0.8586</td><td class="n">0.3229</td><td class="n">0.4704</td></tr>
+<tr><td><b>Ours（SFT + GRPO）</b></td><td class="n"><b>0.9316</b></td><td class="n"><b>0.9164</b></td><td class="n"><b>0.9724</b></td><td class="n"><b>0.3508</b></td><td class="n"><b>0.5470</b></td></tr></tbody></table></div>
+<p>同样的消融在 Ovis2.5-9B（SFT+GRPO 0.9079）和 InternVL3.5-8B（0.9215）上结论一致。注意：「仅 GRPO」在基座上直接训，分数 SRCC 也能从约 0.5 涨到 0.84，原文自己说这「几乎翻倍」，但原文没分析为什么只优化文本奖励会提升分数相关（见七、八节我们的疑问）。</p>
+<h4>回归头池化位置消融（附录 Table 12）</h4>
+<div class="tw"><table><thead><tr><th>池化锚点</th><th>格式稳定率</th><th>Score SRCC</th></tr></thead><tbody>
+<tr><td>&lt;SCORE_ANCHOR&gt;</td><td class="n">98.07%</td><td class="n">0.907</td></tr>
+<tr><td>[Final Assessment]</td><td class="n">99.89%</td><td class="n">0.915</td></tr>
+<tr><td>Prefill output（采用）</td><td class="n">100%</td><td class="n">0.932</td></tr></tbody></table></div>
+<p class="meta">原文：prefill 输出还让「score-only 模式」成为可能，省大量时间，适合当在线奖励模型，且性能与开 CoT「exactly the same」。</p></section>
+
+<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<h3>(1) 怎么把人的判断经验蒸馏进模型</h3>
+<ul>
+<li><b>「评审文本」也能被标注、被当奖励：</b>它不让人直接给图打分，而是让人给「模型写的理由」打分，再训奖励模型。修图判官若想带理由，可以照做：先让多个 MLLM 各写理由，标注员只判「理由对不对、有没有幻觉」，成本比从零写理由低很多（原文 900 小时标 113K 条）。</li>
+<li><b>CoT 数据的筛选配方可直接借用：</b>人工评分过阈值 + 模型自己的分数与人工 MOS 偏差在阈值内（0.3），再用旗舰模型 + 50 条手写 few-shot 补写，偏差大就带着针对性提示重采样（偏差 &gt; 0.15）。这是一个「用已有 MOS 校验理由」的便宜办法。</li>
+<li><b>标注员偏差处理：</b>剔除全打高分的标注员；按标注员自己的 ECDF + 中点平滑 + 概率单位变换，把 1–5 分变成近似正态的回归目标。适合我们打分档位很少的场景。</li>
+<li><b>RL 奖励别只看一维：</b>三维加权、accuracy（有无幻觉）权重最大，这个先后顺序和「看不清可接受、说错不行」的取舍一致。</li>
+<li><b>这篇没解决的：</b>奖励模型只评「文本好不好」，没有把「最终分数是否贴近人」纳入 RL；人工只标文本不标图的好坏，图的好坏标签仍然靠 EBench 现成 MOS。</li></ul>
+<h3>(2) 能看细节的模型：同时看两张图、看清差别</h3>
+<ul>
+<li><b>让模型先把两张图各描述一遍再比较：</b>输出模板强制先写 [Original Image Description] 和 [Edited Image Description]，再分三维写至少两点。这是把「对照看两张图」显式写进输出结构的做法，对修图（保持 / 没改 / 改多了）很对口。</li>
+<li><b>图像分辨率是瓶颈：</b>训练只用 512×512 的像素预算，原文承认小文字、细微身份变化、局部伪影仍难；修图的细节判断需要更高分辨率或局部放大，这篇没有做。</li>
+<li><b>分数不依赖 CoT：</b>回归头取 prefill 隐状态，所以打分的精度并不来自「想清楚再打」。如果修图判官想让理由真正影响判断，要换成先推理后给分（或让分数从推理结尾 token 读出），这篇的结论反而说明那样没有额外收益（Table 12 的 [Final Assessment] 锚点 0.915 &lt; prefill 0.932）。</li>
+<li><b>这篇没解决的：</b>没有评「理由是否真的指出了差异位置」的专门测试（Table 4 只用与参考文本的相似度）；没有消融奖励权重 0.3/0.4/0.3。</li></ul></section>
+
+<section id="s8"><h2>八、局限</h2>
+<h3>原文自己承认的（附录 I）</h3>
+<ul>
+<li>依赖标注质量：歧义指令和文化差异仍会造成合理分歧。</li>
+<li>依赖候选生成器覆盖：继承了生成候选 CoT 的 MLLM 的语言和推理模式，未来编辑模型出现新失败模式时可能解释不足。</li>
+<li>细粒度视觉失败：因显存限制训练像素上限 262,144（512×512），推理用更高像素会分布偏移、略降精度；极小文字编辑、细微身份变化、局部伪影、细粒度物理不一致仍难。</li>
+<li>CoT 偏严：即使经 GRPO，模型对编辑得好的图在文字里有时仍过于苛刻。</li>
+<li>数据集「最终整理仍在进行」，LoRA 权重和推理脚本将在投稿后开源（H.2）。</li></ul>
+<h3>我们看到的</h3>
+<ul>
+<li><b>RL 优化的是文本，打分靠回归头：</b>RL 奖励刻意去掉了分数项，分数头由 SFT 的 Huber 和辅助 Huber 维护。因此「GRPO 提升了评分」的证据只有 Table 4 的消融，没有解释机制，也没有排除「是 SFT/回归头在起作用」的可能。</li>
+<li><b>OOD 对比不完全可比：</b>Table 3 里 GPT-5、Gemini 等是零样本提示，ReasonEdit 在偏好基准上的成对准确率是由标量分数比较得来；原文没有写明细节（如平局、各维如何合成总分）。ImagenHub 0.7566 相对其他方法差距很大，原文没有分析。</li>
+<li><b>文本质量评估偏弱：</b>Table 4 用的是 SimCSE/ROUGE 等与参考文本的相似度，而参考文本又来自同一流程的精修结果，容易「自己和自己比」；没有给出独立人评对比 GPT-5 的结果。</li>
+<li><b>训练-评测同源风险：</b>RE-Reward 和 CoT-12K 都以 EBench-18K 为主，该基准的原作者与本文作者团队重叠（引用 [59] 为同组工作），域内 SRCC 0.92–0.95 要结合 OOD 结果看。</li>
+<li><b>口径和写作瑕疵：</b>114,390 的口径、Figure 4 的分数量纲、6.3 节误写 RE-Reward 为评分模型、Table 7/9 标题还留着「Update ... before release」，说明稿件仍在整理中。</li>
+<li><b>面向修图的缺口：</b>数据以通用编辑任务为主，低层任务含去噪去雾超分等，没有人像精修、画质修复的细分维度；评分是 3 维粗粒度，没有逐操作拆分。</li></ul></section>
+
+<section id="s9"><h2>附：关键原文摘录</h2>
+<details><summary>展开 9 条</summary>
+<ul>
+<li>"ReasonEdit-22K, the first dataset that combines 22K edited images with 113K Chain-of-Thought (CoT) samples, along with 1.3M human judgments assessing these interpretations in terms of logicality, accuracy, and usefulness." （Abstract）</li>
+<li>"Finally, we obtained 113,898 × 4 × 3 = 1,366,776 valid human scores." （3.2.2）</li>
+<li>"(1) The human-labelled scores on every dimension surpass 0.7; (2) The generated scores evaluating the source-edited pairs have the deviation from the EBench-18K human MOS is within 0.3 on every dimension." （3.2.3）</li>
+<li>"50 hand-written high-quality CoT texts were randomly sampled as few-shot prompts. Finally, 5K CoT texts were selected" （3.2.3）</li>
+<li>"We constructed this reward model using the Qwen3.5-4B backbone, utilizing Adaptive Low-Rank Adaptation (AdaLoRA)" （4）</li>
+<li>"We adopt Qwen-3.5-9B model as our MLLM backbone." （5.1）；"In our training, λHuber = 10 while λCE = 1." （5.2）</li>
+<li>"R_RM = 0.3 s_log + 0.4 s_acc + 0.3 s_use"；"we sample a group of G = 4 distinct output responses"；"4,000 different triplet prompts were used in our GRPO training." （5.3，7:3 比例见同节）</li>
+<li>"Furthermore, we omit format-following and score-regression rewards, as the SFT model already handles formatting effectively, and the regression outputs are deterministic for a given prompt." （5.3）</li>
+<li>"Although we have undergone RLHF with GRPO, the model is sometimes too strict with well-edited images in the output CoT texts." （Appendix I.4）；Table 12："Prefill output  100%  0.932"。</li></ul></details></section>
+</div></div>
+<script>/* 工作页面通用交互：左侧目录高亮 + 悬停出图按住空格看原图 + 大图（大图里同样按空格）。
+   约定：目录 <nav class="toc"> 里的 a[href="#id"]；出图 <img class="out" data-raw="原图URL" data-full="出图大图" data-raw-full="原图大图">。 */
+(function () {
+  var L = [].slice.call(document.querySelectorAll('nav.toc a')),
+      S = [].slice.call(document.querySelectorAll('.wrap section[id], .wrap h3[id]'));
+  function spy() { var c = S[0]; S.forEach(function (s) { if (s.getBoundingClientRect().top < 120) c = s; });
+    L.forEach(function (a) { a.classList.toggle('on', !!c && a.getAttribute('href') === '#' + c.id); }); }
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  var lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; lb.innerHTML = '<img><div></div>';
+  document.body.appendChild(lb); var li = lb.querySelector('img'), lt = lb.querySelector('div'), hover = null;
+  lb.onclick = function () { lb.hidden = true; };
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('img.out,img.src');
+    if (!im) return; var out = im.classList.contains('out');
+    lb.dataset.fin = out ? (im.dataset.full || im.src) : ''; lb.dataset.raw = out ? (im.dataset.rawFull || im.dataset.raw || '') : '';
+    li.src = out ? lb.dataset.fin : (im.dataset.full || im.src);
+    lt.textContent = out ? '出图（按住空格看原图，Esc 或点击关闭）' : '原图（Esc 或点击关闭）'; lb.hidden = false; });
+  document.addEventListener('mouseover', function (e) { hover = e.target.closest ? e.target.closest('img.out') : null; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lb.hidden = true; return; }
+    if (e.code !== 'Space' || e.target.closest('input,textarea')) return;
+    if (!lb.hidden && lb.dataset.raw) { e.preventDefault(); li.src = lb.dataset.raw; lt.textContent = '原图（松开空格回到出图）'; return; }
+    if (hover && hover.dataset.raw) { e.preventDefault(); if (!hover.dataset.o) { hover.dataset.o = hover.src; hover.src = hover.dataset.raw; } } });
+  document.addEventListener('keyup', function (e) { if (e.code !== 'Space') return;
+    if (!lb.hidden && lb.dataset.fin) { li.src = lb.dataset.fin; lt.textContent = '出图（按住空格看原图，Esc 或点击关闭）'; return; }
+    if (hover && hover.dataset.o) { hover.src = hover.dataset.o; delete hover.dataset.o; } });
+})();
+</script></body></html>

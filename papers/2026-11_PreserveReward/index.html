@@ -118,7 +118,7 @@ button:disabled{opacity:.45;cursor:default}
 <li><b>输出：</b>先生成推理轨迹 r（thinking），再从离散分数空间 S = {0, …, 25} 里给出一个一致性分。</li>
 <li><b>维度：</b>只有一个——non-edited subject consistency。原文把一致性拆成两类证据：(A) 局部细节不一致（雕花、纹理、身份线索），(B) 全局空间不一致（物体数量、空间关系、场景布局）。</li>
 </ul>
-<div class="card"><img src="fig/fig1.jpg" style="width:100%" alt="Fig1"><p class="meta">原文 Figure 1：指令「把酒保换成一个抱大束花的人」。(A) 局部细节：杯子上的雕花变了；(B) 全局空间：物体从「在吧台垫上」变成「在吧台垫前面」。</p></div>
+<div class="card"><img src="fig/fig1.jpg" style="width:60%;display:block;margin:0 auto" alt="Fig1"><p class="meta">原文 Figure 1：指令「把酒保换成一个抱大束花的人」。(A) 局部细节：杯子上的雕花变了；(B) 全局空间：物体从「在吧台垫上」变成「在吧台垫前面」。</p></div>
 <p class="meta">原文 Task Formulation：assess how faithfully the edited image preserves the source content that should remain unchanged。关键难点是同一个像素变化，是「指令要求的」还是「不该有的」，要结合指令和全局判断。</p></section>
 
 <section id="s3"><h2>三、输入输出样例</h2>
@@ -235,7 +235,7 @@ L_total = L_score + λ_dist · Σ_j 1[j = j*] · L_dist^j</pre>
 <tr><td>w/o Gradient Routing</td><td class="n">67.10</td><td class="n">78.40</td><td class="n">79.30</td><td class="n">78.20</td><td class="n">75.90</td></tr>
 <tr><td><b>PreserveReward-9B</b></td><td class="n">78.30</td><td class="n">81.40</td><td class="n">79.50</td><td class="n">82.00</td><td class="n"><b>80.60</b></td></tr></tbody></table></div>
 <ul>
-<li>从 Score-MSE only 到全模型，+13.3：任一老师 +5.1 / +6.2，两个老师去掉校准 74.20，去掉路由 75.90，各自再补 +4.7 / +6.4（按 80.60 反推）。</li>
+<li>从 Score-MSE only 到全模型，+13.3：任一老师 +5.1 / +6.2，两个老师去掉校准 74.20、去掉路由 75.90，补回校准 / 路由分别再 +6.4 / +4.7 到 80.60。</li>
 <li>局部老师在 Scene、Advanced 强，联合老师在 Appearance 强（原文），互补。</li>
 <li>Object 一列受益最大：54.30 → 78.30。</li>
 </ul>
