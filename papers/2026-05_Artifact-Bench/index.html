@@ -86,7 +86,7 @@ button:disabled{opacity:.45;cursor:default}
 .pager{display:flex;gap:8px;align-items:center;justify-content:center}
 #lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
 #lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
-</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div><a href="#s1">一、一句话看懂</a><a href="#s2">二、任务：这个 benchmark 判什么</a><a class="s" href="#s2a">三个任务</a><a class="s" href="#s2b">30 类瑕疵体系（列全）</a><a href="#s3">三、输入输出样例</a><a href="#s4">四、数据与标注</a><a class="s" href="#s4a">构建流程</a><a class="s" href="#s4b">标注方式</a><a class="s" href="#s4c">规模与难度分层</a><a href="#s5">五、评测协议（无训练）</a><a href="#s6">六、评测结果</a><a class="s" href="#s6a">主表</a><a class="s" href="#s6b">逐项发现</a><a href="#s7">七、对修图 judge 的启发</a><a href="#s8">八、局限</a><a href="#s9">附：原文摘录</a></nav><div class="wrap">
+</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div><a href="#s1">一、一句话看懂</a><a href="#s2">二、任务：这个 benchmark 判什么</a><a class="s" href="#s2a">三个任务</a><a class="s" href="#s2b">30 类瑕疵体系（列全）</a><a href="#s3">三、输入输出样例</a><a href="#s4">四、数据与标注</a><a class="s" href="#s4a">构建流程</a><a class="s" href="#s4b">标注方式</a><a class="s" href="#s4c">规模与难度分层</a><a href="#s5">五、评测协议（无训练）</a><a href="#s6">六、评测结果</a><a class="s" href="#s6a">主表</a><a class="s" href="#s6b">逐项发现</a><a href="#s7">七、对图像编辑 judge 的启发</a><a href="#s8">八、局限</a><a href="#s9">附：原文摘录</a></nav><div class="wrap">
 <header><h1>Artifact-Bench：给 AI 视频「挑毛病」的 MLLM 考卷，30 类瑕疵逐一考</h1>
 <div class="sub meta">Artifact-Bench: Evaluating MLLMs on Detecting and Assessing the Artifacts of AI-Generated Videos · <a href="https://arxiv.org/abs/2605.18984">arXiv 2605.18984</a> · 2026-05 · 会议：原文未给出（arXiv v1，CVPR 模板）</div></header>
 
@@ -166,19 +166,19 @@ button:disabled{opacity:.45;cursor:default}
 <div class="card"><img src="fig/fail.png" style="width:100%;display:block"><div class="meta" style="margin-top:6px">原文 Figure 5：需要细粒度和跨帧感知的失败案例。</div></div>
 </section>
 
-<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<section id="s7"><h2>七、对图像编辑 judge 的启发</h2>
 <h3>(1) 如何把人的判断经验蒸馏进模型（标注体系）</h3>
 <ul class="b">
-<li><b>先建瑕疵体系，再谈打分。</b>「3 域 → 12 家族 → 30 类」按<b>检测所需的感知深度</b>分层（局部外观 → 结构 → 跨帧推理），同一个体系同时用来标数据、造选项、做诊断。修图可照搬思路：把「脸变形、皮肤塑料感、边缘伪影、光影不一致、背景被改」列成带一句定义的类型表，标注员只选类型，不打自由分。</li>
+<li><b>先建瑕疵体系，再谈打分。</b>「3 域 → 12 家族 → 30 类」按<b>检测所需的感知深度</b>分层（局部外观 → 结构 → 跨帧推理），同一个体系同时用来标数据、造选项、做诊断。图像编辑可照搬思路：把「脸变形、皮肤塑料感、边缘伪影、光影不一致、背景被改」列成带一句定义的类型表，标注员只选类型，不打自由分。</li>
 <li><b>多标签 + 红框 + 线索文字</b>的标注形式，比单一分数信息量大，后续可直接转成逐类瑕疵的监督信号或判官评测的真值。</li>
-<li><b>多人一致才收、不一致再扩大复审、专家终审</b>，把难度也同样走多人评定。这套流程可借来做修图金标集，但原文没给一致性数字，不能照搬当可靠性证据。</li>
-<li><b>没解决：</b>体系是为视频、真假感设计的，缺少「是否按指令编辑」「保持原图」这类修图最关键的维度；也没有把标注蒸馏成模型，只是评测。</li></ul>
+<li><b>多人一致才收、不一致再扩大复审、专家终审</b>，把难度也同样走多人评定。这套流程可借来做图像编辑金标集，但原文没给一致性数字，不能照搬当可靠性证据。</li>
+<li><b>没解决：</b>体系是为视频、真假感设计的，缺少「是否按指令编辑」「保持原图」这类图像编辑最关键的维度；也没有把标注蒸馏成模型，只是评测。</li></ul>
 <h3>(2) 能看细节的模型：看清差别、对照要求判断</h3>
 <ul class="b">
-<li><b>这篇是反面教材：</b>瑕疵只占很小区域时，MLLM 容易被「视觉 token 压缩或全局聚合」淹没（原文推测）。修图判官如果只吃缩小的整图，会同样漏掉局部瑕疵，应考虑局部放大或差异图作为额外输入。</li>
+<li><b>这篇是反面教材：</b>瑕疵只占很小区域时，MLLM 容易被「视觉 token 压缩或全局聚合」淹没（原文推测）。图像编辑判官如果只吃缩小的整图，会同样漏掉局部瑕疵，应考虑局部放大或差异图作为额外输入。</li>
 <li><b>AID 的「候选选项 + 定义」格式</b>让 judge 对照明确定义逐项核对，而不是自由发挥；干扰项取自易混类型，可以拿来测 judge 是否真的区分得开细类。</li>
-<li><b>PVRC 的两两比较</b>（两个同语义、仅真实感不同的视频）是和修图「同一指令多个出图排序」同构的任务，但这里闭源模型也只有 50% 左右，提醒我们两两比较并不比单点判断更容易。</li>
-<li><b>验证 judge 时看「是否随难度单调下降」</b>：模型分数不随难度变化，说明它没真看。修图判官评估也可以按难度分层，检查曲线形状而不只是总体准确率。</li>
+<li><b>PVRC 的两两比较</b>（两个同语义、仅真实感不同的视频）是和图像编辑「同一指令多个出图排序」同构的任务，但这里闭源模型也只有 50% 左右，提醒我们两两比较并不比单点判断更容易。</li>
+<li><b>验证 judge 时看「是否随难度单调下降」</b>：模型分数不随难度变化，说明它没真看。图像编辑判官评估也可以按难度分层，检查曲线形状而不只是总体准确率。</li>
 <li><b>没解决：</b>全是视频，不涉及「原图 vs 出图」的双图对照；也没有给出提升细节感知的方案。</li></ul>
 </section>
 

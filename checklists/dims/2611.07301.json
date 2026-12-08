@@ -13,7 +13,7 @@
   "detail": "Original: 'we employ Gemini-2.5-Pro and Qwen3-VL-32B as independent inspectors... DeepSeek-V4-Flash as a text-based consolidator' (Sec 3.1)。数据底座为 VideoGen-RewardBench（26.5K 三元组，含人工偏好标签），最终保留 22,640 个视频对，核验后平均 6.11 条/视频。标注员看的是视频本身而非仅指令。"
  },
  "dims": {
-  "summary": "清单基本只有视频的画质和运动瑕疵，平铺不分维度；用到修图评测要自己映射。",
+  "summary": "清单基本只有视频的画质和运动瑕疵，平铺不分维度；用到图像编辑评测要自己映射。",
   "points": [
    "数据按人工标的三个方面（Visual Quality 画质、Motion Quality 运动、Text Alignment 文本对齐）做偏好对齐，但清单本身是一个平铺列表，不分类。",
    "清单条目多是画质瑕疵（变形、融合、纹理、饱和度过曝）和运动瑕疵（静止、突变），也含少量指令遗漏（如没做出提示词要求的动作）。",

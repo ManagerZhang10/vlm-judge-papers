@@ -96,7 +96,7 @@ button:disabled{opacity:.45;cursor:default}
 <a class="s" href="#s5a">基座与老师/学生</a><a class="s" href="#s5b">阶段一 SFT</a><a class="s" href="#s5c">阶段二 CR-OPSD</a><a class="s" href="#s5d">奖励读出</a><a class="s" href="#s5e">超参</a>
 <a href="#s6">六、评测</a>
 <a class="s" href="#s6a">主表</a><a class="s" href="#s6b">成本与精度</a><a class="s" href="#s6c">消融</a><a class="s" href="#s6d">下游 RL</a>
-<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s7">七、对图像编辑 judge 的启发</a>
 <a href="#s8">八、局限</a>
 <a href="#s9">附：原文摘录</a>
 </nav><div class="wrap">
@@ -105,7 +105,7 @@ button:disabled{opacity:.45;cursor:default}
 
 <section id="s1"><h2>一、一句话看懂</h2>
 <div class="concl"><ul class="b">
-<li><b>判什么：</b>输入「原图（可多张）+ 编辑指令 + 编辑后的图」，逐点（一次一张）输出 4 个 0–9 的分：指令遵循 IF、属性保持 AP、上下文保持 CP、感知质量 PQ，再加权成一个标量奖励，给修图模型做在线 RL。</li>
+<li><b>判什么：</b>输入「原图（可多张）+ 编辑指令 + 编辑后的图」，逐点（一次一张）输出 4 个 0–9 的分：指令遵循 IF、属性保持 AP、上下文保持 CP、感知质量 PQ，再加权成一个标量奖励，给图像编辑模型做在线 RL。</li>
 <li><b>怎么训：</b>先用 Gemini-3.0-Flash 针对每条「原图+指令」生成一份<b>实例专属的原子化检查清单</b>，逐条核对每张候选图，得到分数、逐条判断和理由；再用 SFT 初始化，最后让「看得到清单和判断的老师」去教「只看原输入的学生」（CR-OPSD，带可靠度加权的 on-policy 自蒸馏）。部署时学生不要清单、不写推理，只输出约 10 个 token。</li>
 <li><b>最该记住：</b>Qwen3.5-9B 版在 MMRB2 / MER-Bench / EditReward-Bench 上 72.30 / 56.67 / 82.90，三项都超过所比的开源 baseline；输出 token 约为「SFT 后写清单+推理」那条路的 1/70（约 10 vs 约 700），MMRB2 准确率还高 4.6 个点。老师特权信息里<b>不放标准分数</b>反而更好。</li>
 </ul></div></section>
@@ -247,16 +247,16 @@ button:disabled{opacity:.45;cursor:default}
 <p>用 CheckDistill-9B 作奖励，DiffusionNFT + LoRA 后训练 Qwen-Image-Edit：ImgEdit-Bench 4.29→4.46，REDEdit-Bench 4.10→4.26，GEdit-EN 8.18→8.28；对 UniWorld-Qwen-Image-Edit（4.30 / 4.06 / 8.12）也更高。</p>
 <img src="fig/fig3_overview.png" style="width:100%" alt="fig3"><p style="font-size:12px;color:var(--sub)">图 3（原文）：数据构建、两阶段训练、奖励反馈对齐总览。</p></section>
 
-<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<section id="s7"><h2>七、对图像编辑 judge 的启发</h2>
 <h3>(1) 如何高效把人的判断经验蒸馏进模型</h3>
 <ul>
 <li><b>可直接用：</b>把「判断经验」写成每条样本自己的原子清单（对象+位置+框+一句话要求），而不是只靠几条固定维度的话。标注侧人只管偏好，清单判分交给强模型，再用人的偏好过滤，标注成本落在「人给排序、模型给细节」上。</li>
 <li><b>可直接用：</b>清单只在训练时当特权信息；部署的小模型直接出分数。适合在线 RL 要求高吞吐的场景（约 10 token）。</li>
 <li><b>可直接用：</b>不要把标准分数喂给老师（70.10 vs 72.30）；分数位置按老师与标注是否吻合降权，防止老师幻觉污染学生。</li>
-<li><b>没解决：</b>清单本身由 Gemini 生成，错了没有被独立验证；人类偏好的规模、标注者一致性未披露，无法判断标签天花板；样本是编辑模型出图，没有分层看修图小幅改动的难例。</li></ul>
+<li><b>没解决：</b>清单本身由 Gemini 生成，错了没有被独立验证；人类偏好的规模、标注者一致性未披露，无法判断标签天花板；样本是编辑模型出图，没有分层看图像编辑小幅改动的难例。</li></ul>
 <h3>(2) 能看细节、同时看两张图、对照要求判断</h3>
 <ul>
-<li><b>可直接用：</b>清单里带 bbox，让判官先在原图定位再去编辑图对应区域比对（SC 模板规则 2）；对修图的「局部改动」尤其合适。</li>
+<li><b>可直接用：</b>清单里带 bbox，让判官先在原图定位再去编辑图对应区域比对（SC 模板规则 2）；对图像编辑的「局部改动」尤其合适。</li>
 <li><b>可直接用：</b>AP/CP 拆开：被编辑物体的属性 vs 其他物体/背景/色调光照；CP 条目统一写「保持不变」，天然成为一份「没让改就不许改」的逐物体检查表。</li>
 <li><b>可参考：</b>输入为原图+指令+出图，但是逐点打分，并非把两张候选并排看；它对细节的敏感来自训练期清单而不是模型结构。</li>
 <li><b>没解决：</b>学生看不到清单，细小差别（如数字错一位）是否真的内化，只能从总体基准准确率间接看；论文未提供逐类细节错误的召回数据。</li></ul></section>
@@ -266,7 +266,7 @@ button:disabled{opacity:.45;cursor:default}
 <p><b>我们看到的：</b></p>
 <ul>
 <li>训练和标签高度依赖 Gemini-3.0-Flash，上限和偏差被它框住；换老师需重做。</li>
-<li>基准是三个公开偏好基准，没有给「小幅修图」专用的评测；人类偏好标注细节未披露。</li>
+<li>基准是三个公开偏好基准，没有给「小幅图像编辑」专用的评测；人类偏好标注细节未披露。</li>
 <li>MER-Bench 3/4 候选排序仍只有 60.50 / 27.50 左右，多候选细粒度排序依然难。</li>
 <li>只有 4B / 8B / 9B 三个小模型的结果，没和更大学生比；也没有延迟吞吐的实测数字。</li>
 <li>下游收益是 ImgEdit / REDEdit / GEdit 的小幅提升（如 GEdit-EN +0.10），没有和其他奖励模型在同一 RL 设置下对比。</li></ul></section>

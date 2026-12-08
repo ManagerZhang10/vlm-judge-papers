@@ -98,7 +98,7 @@ button:disabled{opacity:.45;cursor:default}
 <a class="s" href="#s5c">自动指标与人的相关性</a>
 <a class="s" href="#s5d">协议设计的消融</a>
 <a href="#s6">六、评测结果</a>
-<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s7">七、对图像编辑 judge 的启发</a>
 <a href="#s8">八、局限</a>
 <a href="#s9">附：关键原文摘录</a>
 </nav>
@@ -243,7 +243,7 @@ button:disabled{opacity:.45;cursor:default}
 <p><b>原文对编辑任务的定性观察（5.1 节）：</b>文本引导编辑的关键是「edit the image precisely and keep the background untouched」；Prompt-to-Prompt、Pix2PixZero、SDEdit 图好看但背景常被整个换掉；Text2Live 常直接返回输入图。掩码编辑里 SD、GLIDE 在掩码边界有明显伪影，Blended Diffusion 和 SDXL 则常出不可识别的内容，填充区域很难与背景协调。</p>
 <p><b>比较对象：</b>自动指标（Table 5/6）；已发表论文的排名主张（Table 4 对照 InstructPix2Pix、MagicBrush、Prompt-to-Prompt、DiffEdit、CycleDiffusion 等：一致；Pix2PixZero：不一致，因为其论文只测了词替换类编辑）。</p></section>
 
-<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<section id="s7"><h2>七、对图像编辑 judge 的启发</h2>
 <h3>(1) 如何把人的判断经验高效蒸馏进模型（标注体系）</h3>
 <ul class="b">
 <li><b>清单式规则 + 取最小值：</b>每个条件单独判一档，SC 取最小，等于“有一处没做到就直接 0”。这和“指令里有多个 op，逐个看是否完成，再聚合”的做法对得上，且让不同评分员的判断路径一致，是论文能拿到较高 alpha 的主因（原文自己的归因是 unambiguous checklist）。</li>

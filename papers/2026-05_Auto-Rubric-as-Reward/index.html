@@ -90,13 +90,13 @@ button:disabled{opacity:.45;cursor:default}
 <a href="#s1">一、一句话看懂</a>
 <a href="#s2">二、任务：判什么</a>
 <a href="#s3">三、输入输出样例</a>
-<a class="s" href="#s3a">样例 1：修图 rubric 原文</a><a class="s" href="#s3b">样例 2：T2I rubric</a><a class="s" href="#s3c">样例 3：判官提示词与输出</a><a class="s" href="#s3d">定性效果图</a>
+<a class="s" href="#s3a">样例 1：图像编辑 rubric 原文</a><a class="s" href="#s3b">样例 2：T2I rubric</a><a class="s" href="#s3c">样例 3：判官提示词与输出</a><a class="s" href="#s3d">定性效果图</a>
 <a href="#s4">四、数据与标注</a>
 <a href="#s5">五、训练方法</a>
 <a class="s" href="#s5a">从偏好到 rubric</a><a class="s" href="#s5b">rubric 到二值奖励</a><a class="s" href="#s5c">RPO 与超参</a>
 <a href="#s6">六、评测</a>
 <a class="s" href="#s6a">判官准确率</a><a class="s" href="#s6b">位置偏差</a><a class="s" href="#s6c">rubric 迁移与条数</a><a class="s" href="#s6d">生成效果</a>
-<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s7">七、对图像编辑 judge 的启发</a>
 <a href="#s8">八、局限</a>
 <a href="#s9">附：原文摘录</a>
 </nav><div class="wrap">
@@ -105,7 +105,7 @@ button:disabled{opacity:.45;cursor:default}
 
 <section id="s1"><h2>一、一句话看懂</h2>
 <div class="concl"><ul class="b">
-<li><b>判什么：</b>给一条 prompt（修图则还有原图）和两张候选图，输出「哪张更好」的二选一排序（rank + reason）。判官本身不训练，是现成 VLM（Qwen3-VL-8B / GPT-5 / Gemini 3.1 Pro）加一份自动生成的 rubric（评分清单）。</li>
+<li><b>判什么：</b>给一条 prompt（图像编辑则还有原图）和两张候选图，输出「哪张更好」的二选一排序（rank + reason）。判官本身不训练，是现成 VLM（Qwen3-VL-8B / GPT-5 / Gemini 3.1 Pro）加一份自动生成的 rubric（评分清单）。</li>
 <li><b>怎么来：</b>拿带人工偏好的图对，让 VLM 写「为什么好图更好」的 rubric，再用另一次调用验证「按这份 rubric 能不能判回原来的偏好」，不过就改（最多 5 轮），最后把一堆验证过的 rubric 合并成一份分层清单，塞进判官的 system prompt。RL 训练时，判官对同一 prompt 采样的两张图二选一，赢的 +1.0、输的 −0.1，这就是二值奖励（RPO）。</li>
 <li><b>最该记住：</b>加 rubric 后三个 VLM 在四个偏好基准上准确率都涨 1.7–6.3 个点（Gemini 3.1 Pro + ARR 四项全最高，EditReward-Bench 63.27）；调换两张图顺序的正反差（位置偏差）从 30 多点只降到 28 左右，加上人工偏好样例（w/ guide）才降到 9 左右。原文承认：纯自动 rubric 的精度和领域细节可能不如人工策划的。</li>
 </ul></div></section>
@@ -114,9 +114,9 @@ button:disabled{opacity:.45;cursor:default}
 <p><b>大白话：</b>不训判官，而是让强模型先把「评判标准」说清楚写下来，判官照着标准一条条比两张图。标准来自人工标的偏好对，所以相当于把人的偏好「翻译」成文字规范。</p>
 <div class="tw"><table><tr><th>项</th><th>内容</th></tr>
 <tr><td>输入（T2I）</td><td>caption + 两张候选图 + rubric</td></tr>
-<tr><td>输入（修图）</td><td>caption（编辑指令）+ 原图 Image BASE + 两张编辑结果 + rubric</td></tr>
+<tr><td>输入（图像编辑）</td><td>caption（编辑指令）+ 原图 Image BASE + 两张编辑结果 + rubric</td></tr>
 <tr><td>输出</td><td>JSON：<code>rank</code>=[rank_of_Image1, rank_of_Image2]（1 更好、2 更差，不许并列）+ <code>reason</code> 理由</td></tr>
-<tr><td>判哪些维度</td><td>没有固定几个维度；由 rubric 自动生成，主题如：Architectural and Structural Fidelity、Lighting/Shadow/Reflection Realism、Texture and Material Fidelity、Anatomical and Object Plausibility、Visual Coherence and Composition、AI Artifact Detection、Background Realism、Text/Typography Legibility、Color/Aesthetic Harmony、Micro-Texture（见第三节）。修图 rubric 额外强调编辑后的保真、与原图融合</td></tr>
+<tr><td>判哪些维度</td><td>没有固定几个维度；由 rubric 自动生成，主题如：Architectural and Structural Fidelity、Lighting/Shadow/Reflection Realism、Texture and Material Fidelity、Anatomical and Object Plausibility、Visual Coherence and Composition、AI Artifact Detection、Background Realism、Text/Typography Legibility、Color/Aesthetic Harmony、Micro-Texture（见第三节）。图像编辑 rubric 额外强调编辑后的保真、与原图融合</td></tr>
 <tr><td>原文设计要求</td><td>每条 criterion 写成「可以不看另一张图、独立验证」的二值判据，避免整体性、比较性措辞（附录 B.1.1）</td></tr>
 </table></div>
 <p class="note">原文把 rubric 要求写成：<i>"Formulate each axis as a binary criterion that can be evaluated without reference to the paired candidate."</i></p>
@@ -124,7 +124,7 @@ button:disabled{opacity:.45;cursor:default}
 
 <section id="s3"><h2>三、输入输出样例</h2>
 <p>说明：论文没有给出「某一对图 + 判官具体输出 reason」的逐例展示，只给了提示词模板、生成的 rubric 原文和定性对比图。以下均为论文附录原文（图 7 / 图 9 / 图 8 / 图 10、图 3）。</p>
-<h3 id="s3a">样例 1：修图 rubric（Gemini 3.1 Pro 生成，图 9，节选 Rubric 1、2、8）</h3>
+<h3 id="s3a">样例 1：图像编辑 rubric（Gemini 3.1 Pro 生成，图 9，节选 Rubric 1、2、8）</h3>
 <div class="card"><pre style="background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;font-size:12.5px">Rubric 2:
 Theme: Physically Plausible Illumination Adjustments
 - Tip 1: Ensure that edited lighting direction, intensity, exposure, and color temperature remain physically plausible and align with the original illumination setup or the newly introduced light source.
@@ -141,7 +141,7 @@ Rubric 8:
 Theme: Clarity of Edited Text Elements
 - Tip 1: Ensure all text remains clearly legible after editing, with crisp edges and consistent, recognizable font styles.</pre>
 <p><b>中文：</b>Rubric 2「物理上合理的光照调整」：编辑后的光向、强度、曝光、色温要合理并与原光照或新光源一致；增删改的阴影在方向、柔和度、尺度、遮挡上全局一致；水面、玻璃、金属的反光随新光照更新；避免平光、人工光晕、不一致的高光。Rubric 6「消除 AI 与编辑痕迹」：编辑区与原图交界处的纹理、光、色平滑过渡；成片要像拍出来的而不是改出来的。Rubric 8「编辑后文字清晰」：文字清晰可读、边缘锐利、字体一致。</p>
-<p class="note">全文共 10 条 rubric，每条 4 个 Tip，主题还有 Fidelity of Built Structures After Editing、Material Integrity During Editing、Realism of Subjects and Objects Post-Edit、Cohesion and Aesthetic Integrity、Background and Context Integrity、Harmonized Color Adjustments、Micro-Detail Integrity in Editing。注意：这份修图 rubric 几乎没有「指令是否做到」这一类条目，大多是画质和保真（指令遵循主要靠判官提示词里的 caption + Image BASE 约束）。</p></div>
+<p class="note">全文共 10 条 rubric，每条 4 个 Tip，主题还有 Fidelity of Built Structures After Editing、Material Integrity During Editing、Realism of Subjects and Objects Post-Edit、Cohesion and Aesthetic Integrity、Background and Context Integrity、Harmonized Color Adjustments、Micro-Detail Integrity in Editing。注意：这份图像编辑 rubric 几乎没有「指令是否做到」这一类条目，大多是画质和保真（指令遵循主要靠判官提示词里的 caption + Image BASE 约束）。</p></div>
 <h3 id="s3b">样例 2：T2I rubric（图 7，节选 Rubric 8）</h3>
 <div class="card"><pre style="background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;font-size:12.5px">Rubric 8:
 Theme: Text, Typography, and Detail Legibility
@@ -150,7 +150,7 @@ Theme: Text, Typography, and Detail Legibility
 - Tip3: Check for clean, well-defined typography with appropriate contrast and alignment against background elements.
 - Tip4: Prioritize images with crisp, readable text and no garbled, pixelated, or AI-generated text artifacts.</pre>
 <p><b>中文：</b>评估文字清晰度和易读性（字体一致、间距、无糊/变形）；评估拼写、语法、语义连贯；检查字形干净、对比度和对齐合适；优先选文字清晰、无乱码和 AI 文字伪影的图。</p></div>
-<h3 id="s3c">样例 3：判官提示词与输出格式（图 10 修图版，节选）</h3>
+<h3 id="s3c">样例 3：判官提示词与输出格式（图 10 图像编辑版，节选）</h3>
 <div class="card"><pre style="background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;font-size:12.5px">Please perform a pairwise comparison between the two edited versions (Image 1 and Image 2) based on the given rubrics and caption, using the original image (Image BASE) as the reference benchmark. Determine which edited result is superior.
 Evaluation Rubrics: {rubrics}
 caption: {sample_content}
@@ -175,7 +175,7 @@ Output: {"rank": [rank of Image 1, rank of Image 2], "reason": "Detailed explana
 </ul></section>
 
 <section id="s5"><h2>五、训练方法</h2>
-<p><b>基座：</b>判官不训练。判官用 Qwen3-VL-8B（消融里写 Qwen3-VL-8B-Instruct）、GPT-5、Gemini 3.1 Pro 三档。被优化的生成模型：T2I 用 FLUX.1-dev，修图用 Qwen-Image-Edit-2509，均为 LoRA；另有 BAGEL 的附加实验（表 9）。</p>
+<p><b>基座：</b>判官不训练。判官用 Qwen3-VL-8B（消融里写 Qwen3-VL-8B-Instruct）、GPT-5、Gemini 3.1 Pro 三档。被优化的生成模型：T2I 用 FLUX.1-dev，图像编辑用 Qwen-Image-Edit-2509，均为 LoRA；另有 BAGEL 的附加实验（表 9）。</p>
 <img src="fig/methods.png" style="width:100%" alt="framework"><p class="note">图 1：ARR-RPO 总览，(1) 从偏好对生成并验证 rubric，分层整理；(2) 把 rubric 条件下的判断变成二值奖励；(3) 用冻结判官的奖励优化生成策略。</p>
 <h3 id="s5a">1. 从隐式偏好到显式 rubric（离线，无梯度）</h3>
 <ol>
@@ -192,7 +192,7 @@ Output: {"rank": [rank of Image 1, rank of Image 2], "reason": "Detailed explana
 <h3 id="s5c">3. RPO（Rubric Policy Optimization）与超参</h3>
 <p>每次迭代：采 prompt，从当前策略生成 2 个候选，冻结 ARR 判官一次调用选胜者，胜者优势 A_w=+λ，败者 A_l=−γ，把这个优势均匀分摊到所有去噪步，用 PPO 风格裁剪目标加 KL 惩罚更新。</p>
 <pre style="background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;font-size:12.5px">J_i = (1/T) Σ_t min( ratio_t · A_i, clip(ratio_t, 1-ε, 1+ε) · A_i ) - β · KL(π_θ || π_ref)</pre>
-<div class="tw"><table><tr><th>超参（附录表 3）</th><th>T2I（FLUX.1-dev）</th><th>修图（Qwen-Image-Edit-2509）</th></tr>
+<div class="tw"><table><tr><th>超参（附录表 3）</th><th>T2I（FLUX.1-dev）</th><th>图像编辑（Qwen-Image-Edit-2509）</th></tr>
 <tr><td>学习率</td><td class="n">5e-5</td><td class="n">1e-5</td></tr>
 <tr><td>batch size</td><td class="n">32</td><td class="n">16</td></tr>
 <tr><td>每 prompt 候选数</td><td class="n">2</td><td class="n">2</td></tr>
@@ -217,7 +217,7 @@ Output: {"rank": [rank of Image 1, rank of Image 2], "reason": "Detailed explana
 <tr><td>+ ARR</td><td class="n">76.1 (+3.7)</td><td class="n">74.7 (+4.2)</td><td class="n">77.5 (+3.7)</td><td class="n">61.01 (+3.48)</td></tr>
 <tr><td>Gemini 3.1 Pro</td><td class="n">76.6</td><td class="n">75.1</td><td class="n">77.4</td><td class="n">61.23</td></tr>
 <tr><td>+ ARR</td><td class="n"><b>78.3 (+1.7)</b></td><td class="n"><b>78.9 (+3.8)</b></td><td class="n"><b>79.2 (+1.8)</b></td><td class="n"><b>63.27 (+2.04)</b></td></tr></table></div>
-<p>读法：修图判官 EditReward-Bench 上，最强的 Gemini 3.1 Pro 加 ARR 也只有 63.27%，离「好用」仍远；HPSv3 这类训练的奖励模型跨基准掉得很厉害（HPDv3 76.9 到 MM-RB2 T2I 60.2）。</p>
+<p>读法：图像编辑判官 EditReward-Bench 上，最强的 Gemini 3.1 Pro 加 ARR 也只有 63.27%，离「好用」仍远；HPSv3 这类训练的奖励模型跨基准掉得很厉害（HPDv3 76.9 到 MM-RB2 T2I 60.2）。</p>
 <h3 id="s6b">位置偏差（原文表 5，HPDv3，正序/反序准确率）</h3>
 <div class="tw"><table><tr><th>方法</th><th>正序</th><th>反序</th><th>平均</th><th>差 Δ</th></tr>
 <tr><td>Qwen3-VL-8B</td><td class="n">84.5</td><td class="n">49.9</td><td class="n">67.2</td><td class="n">34.6</td></tr>
@@ -244,21 +244,21 @@ Output: {"rank": [rank of Image 1, rank of Image 2], "reason": "Detailed explana
 <tr><td>RPO + Qwen3-VL-8B ARR</td><td class="n">0.74</td><td class="n">85.03</td><td class="n">74.92</td><td class="n">64.17</td><td class="n">7.66</td><td class="n">4.38</td></tr>
 <tr><td>RPO + GPT-5 ARR</td><td class="n">0.78</td><td class="n">85.41</td><td class="n">76.18</td><td class="n">65.36</td><td class="n">7.72</td><td class="n">4.40</td></tr>
 <tr><td>RPO + Gemini 3.1 Pro ARR</td><td class="n">0.80</td><td class="n">85.76</td><td class="n">76.85</td><td class="n">65.89</td><td class="n">7.85</td><td class="n">4.43</td></tr></table></div>
-<p>修图提升幅度很小：GEdit-Bench 7.54 到 7.85，ImgEdit 4.35 到 4.43（ImgEdit 只涨 0.08），且 GEdit 本身是 GPT-5 打分，与 ARR 判官同属 VLM 判官体系。表 9：BAGEL 上 GenEval 0.82 到 0.92（Gemini 3.1 Pro ARR），并列出不带 ARR 的 RPO 行（如 Gemini 3.1 Pro 直判 0.87），说明 rubric 本身贡献约 +0.05。</p>
+<p>图像编辑提升幅度很小：GEdit-Bench 7.54 到 7.85，ImgEdit 4.35 到 4.43（ImgEdit 只涨 0.08），且 GEdit 本身是 GPT-5 打分，与 ARR 判官同属 VLM 判官体系。表 9：BAGEL 上 GenEval 0.82 到 0.92（Gemini 3.1 Pro ARR），并列出不带 ARR 的 RPO 行（如 Gemini 3.1 Pro 直判 0.87），说明 rubric 本身贡献约 +0.05。</p>
 <img src="fig/performance.png" style="width:70%" alt="perf"><p class="note">图 2：ARR-RPO 与各基线在各生成基准上的对比。</p>
 </section>
 
-<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<section id="s7"><h2>七、对图像编辑 judge 的启发</h2>
 <h3>(1) 如何高效地把人的判断经验蒸馏进模型（标注体系）</h3>
 <ul class="b">
 <li><b>用「偏好对 + 为什么」的流程反推标准：</b>让强 VLM 看人已经标好的好/差对，写出「为什么 A 更好」，再用「按此标准能否判回人的结论」做自动验证，这条回路可以直接搬来：不必人工逐条写标准，而是把人的标注结论当真值去检验和修剪 rubric。87% 一次通过、丢弃不到 4% 说明这个回路成本低。</li>
-<li><b>标准写成可独立验证的二值判据：</b>每条 Tip 不依赖另一张图、能单独回答是/否，方便人和判官对同一条逐项核对，也方便定位判官错在哪条标准。修图可按「改动是否做到、保持区是否不变、融合是否自然」拆成这种清单。</li>
+<li><b>标准写成可独立验证的二值判据：</b>每条 Tip 不依赖另一张图、能单独回答是/否，方便人和判官对同一条逐项核对，也方便定位判官错在哪条标准。图像编辑可按「改动是否做到、保持区是否不变、融合是否自然」拆成这种清单。</li>
 <li><b>人工偏好样例当「锚」比自动 rubric 更值钱：</b>w/ guide 把位置偏差 Δ 从约 30 降到 9 左右，纯自动只降 3–5 点。落到标注体系：少量高质量的「图对 + 偏好理由」四元组，比大量打分标注更能校准判官；标注时要求标注员写一句理由，本身就是 rubric 种子。</li>
-<li><b>没解决的问题：</b>rubric 验证只检验「能判回原偏好」，没有检验是否真的抓住了人看的点（可以过拟合到图对的表面线索）；种子数据量、标注者间一致性原文未给出；修图 rubric 里关于「指令遵循」的条目很少，画质保真类为主，对我们关心的「做没做到、改过没改过」覆盖不足。</li>
+<li><b>没解决的问题：</b>rubric 验证只检验「能判回原偏好」，没有检验是否真的抓住了人看的点（可以过拟合到图对的表面线索）；种子数据量、标注者间一致性原文未给出；图像编辑 rubric 里关于「指令遵循」的条目很少，画质保真类为主，对我们关心的「做没做到、改过没改过」覆盖不足。</li>
 </ul>
 <h3>(2) 能看细节的模型：同时看两张图、看清差别、对照要求判断</h3>
 <ul class="b">
-<li><b>判官提示词的结构值得照抄：</b>修图版同时输入原图（BASE）+ 两张编辑图 + 指令 + rubric，要求「所有判断必须明确引用 Image BASE」，输出 rank 和对比 reason。这就是在逼模型做差异对照而不是各自打印象分。</li>
+<li><b>判官提示词的结构值得照抄：</b>图像编辑版同时输入原图（BASE）+ 两张编辑图 + 指令 + rubric，要求「所有判断必须明确引用 Image BASE」，输出 rank 和对比 reason。这就是在逼模型做差异对照而不是各自打印象分。</li>
 <li><b>必须做正反序双评：</b>该文的核心数据是基础 VLM 反序准确率会掉到 50% 附近（Qwen3-VL-8B 49.9%）。任何用 VLM 两两比图的流程都应每对判两次、交换顺序，只在两次一致时才算有结论。</li>
 <li><b>两两比较的强度有限：</b>即使 Gemini 3.1 Pro + ARR，在专做指令遵循的 EditReward-Bench 上也只有 63.27%，说明「看清细小差别」仍是瓶颈；rubric 只是把注意力方向说清，不能替代视觉分辨能力。这篇没有给出局部放大、差异图之类的细节增强手段。</li>
 <li><b>没解决的问题：</b>判官输出只有二选一，没有「差多少」「哪里错了」的结构化诊断，也没有逐 op 的完成度；无法直接用于逐样本的好/坏判定。</li>
@@ -276,9 +276,9 @@ Output: {"rank": [rank of Image 1, rank of Image 2], "reason": "Detailed explana
 <ul>
 <li>表 1 的 ARR 一列没有说明是 zero-shot 还是 w/ guide；表 5 的 w/ guide 准确率远高于表 1，二者口径不一致，实际可复现的收益边界不清楚。</li>
 <li>种子数据来源、规模、标注质量、判官提示词的 rubric 与测试集是否同源，原文未给出。</li>
-<li>生成端的修图提升很小（ImgEdit +0.08），且用 GPT-5 当 GEdit 的评测者，存在「判官和评测者同类」的风险；没有人工盲测。</li>
+<li>生成端的图像编辑提升很小（ImgEdit +0.08），且用 GPT-5 当 GEdit 的评测者，存在「判官和评测者同类」的风险；没有人工盲测。</li>
 <li>rubric 是一份通用清单（固定 10 条左右主题），所谓「prompt-specific」在最终缓存里其实被合并成每个任务一份固定 rubric。</li>
-<li>修图任务只做两两比较，不输出绝对判定。</li>
+<li>图像编辑任务只做两两比较，不输出绝对判定。</li>
 </ul></section>
 
 <section id="s9"><h2>附：关键原文摘录</h2>

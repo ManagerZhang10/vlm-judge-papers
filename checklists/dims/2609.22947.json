@@ -13,7 +13,7 @@
   "detail": "原文：'the generator takes only the query q as input without seeing the video y. This decoupling prevents the generator from producing biased, video-dependent rubrics'（出题部分只看查询、不看视频，避免清单随视频好坏偏松或偏严）。出处 §4.1 Module 1、§4.2 Seed Rubric Self-Evolving。每次生成5个theme、各至少2条tips。"
  },
  "dims": {
-  "summary": "评价维度全是视频生成的，没有图像编辑里的指令遵循或保持；和修图最接近的是画质和美感。",
+  "summary": "评价维度全是视频生成的，没有图像编辑里的指令遵循或保持；和图像编辑最接近的是画质和美感。",
   "points": [
    "EvalVerse 16 维分6大轴：视觉概念设计(角色、场景)、表演(一致性、动作、表情)、摄影(构图、镜头、节奏)、美学、情感、多镜头剪辑。",
    "对照统一分类：画质瑕疵≈D9 Visual Quality；美感≈D10色彩/D11材质/D12光照；指令遵循无专门维度（文本对齐 TA 只在 VGRB 上直接零样本测，即不给示例、不微调）；非编辑区保持无对应。",

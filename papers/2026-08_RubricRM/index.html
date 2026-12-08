@@ -97,7 +97,7 @@ button:disabled{opacity:.45;cursor:default}
 <a class="s" href="#s5a">基座与超参</a><a class="s" href="#s5b">SFT</a><a class="s" href="#s5c">GRPO 与奖励</a>
 <a href="#s6">六、评测</a>
 <a class="s" href="#s6a">编辑 benchmark</a><a class="s" href="#s6b">生成 benchmark</a><a class="s" href="#s6c">消融</a><a class="s" href="#s6d">rubric 稳定性</a>
-<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s7">七、对图像编辑 judge 的启发</a>
 <a href="#s8">八、局限</a>
 <a href="#s9">附：原文摘录</a>
 </nav><div class="wrap">
@@ -290,11 +290,11 @@ rollout 奖励  R = Σ_i w_i · b_i · φ_i                                     
 <p class="meta">维度相似度：同指令 &gt; 同类型 &gt; 不同类型，权重差约 0.10。注意「同类型 vs 不同类型」只差 0.03–0.04，「按类型自适应」的程度并不大。</p>
 </section>
 
-<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<section id="s7"><h2>七、对图像编辑 judge 的启发</h2>
 <h3>(1) 把人的判断经验蒸馏进模型：标注体系</h3>
 <ul class="b">
-<li><b>「标签条件式」蒸馏可直接用：</b>不让强模型重新判好坏，而是给它人类偏好标签，让它写「为什么」（维度、权重、逐项证据），再用「加权总分方向 = 人类标签」过滤。修图里我们手里的是少量高质量的人工好坏/并排标注，这条路能把标注放大成可训练的推理轨迹。</li>
-<li><b>rubric 维度由指令决定，把「保留原图」做成显式维度：</b>编辑 rubric 里 Source preservation 占 20.9%，EditScore-ERB 上一致性分提升最大。修图判官可以固定「保留」为必选维度、其余维度按指令生成。</li>
+<li><b>「标签条件式」蒸馏可直接用：</b>不让强模型重新判好坏，而是给它人类偏好标签，让它写「为什么」（维度、权重、逐项证据），再用「加权总分方向 = 人类标签」过滤。图像编辑里我们手里的是少量高质量的人工好坏/并排标注，这条路能把标注放大成可训练的推理轨迹。</li>
+<li><b>rubric 维度由指令决定，把「保留原图」做成显式维度：</b>编辑 rubric 里 Source preservation 占 20.9%，EditScore-ERB 上一致性分提升最大。图像编辑判官可以固定「保留」为必选维度、其余维度按指令生成。</li>
 <li><b>消融说明大头在学「评测范式」而不是偏好：</b>label-only 比 rubric SFT 低 1.2–5.1（唯一例外 4B EditScore-ERB），这给「先小规模跑通 rubric SFT，再决定要不要 RL」的排期提供依据。</li>
 <li><b>没解决：</b>全文没有测过 rubric 质量本身的人工评价（只有重合度 / 稳定性）；也没有用它去驱动下游编辑模型的 RL，只是 benchmark 准确率。</li></ul>
 <h3>(2) 能看细节的模型：同时看两张图、看清差别</h3>

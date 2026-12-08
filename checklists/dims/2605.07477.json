@@ -70,7 +70,7 @@
    "Table 12 池化锚点:prefill 输出 SRCC 0.932、输出格式稳定 100%,优于 [Final Assessment] 0.915 和 <SCORE_ANCHOR> 0.907。",
    "成本(Table 13):RE-Reward 训练 4×4090 11.4h;ReasonEdit SFT 14.6h;GRPO 4×A6000 110h;推理 1s/样本(score-only)对 20s/样本(带 CoT)。"
   ],
-  "detail": "Table 4 与 Table 12 为原文数字;Table 1 对比对象均零样本评语打分。注意 Table 4 的 MOS 列是评语与人工的相关性,不是修图任务的最终指标。"
+  "detail": "Table 4 与 Table 12 为原文数字;Table 1 对比对象均零样本评语打分。注意 Table 4 的 MOS 列是评语与人工的相关性,不是图像编辑任务的最终指标。"
  },
  "trains": "判官",
  "trains_note": "RE-Reward 当奖励训 ReasonEdit(也是评图判官),不训编辑模型",

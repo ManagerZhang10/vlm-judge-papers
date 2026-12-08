@@ -90,10 +90,10 @@ button:disabled{opacity:.45;cursor:default}
 <a href="#s1">一、一句话看懂</a><a href="#s2">二、任务：审计什么</a><a href="#s3">三、输入输出样例</a><a href="#s4">四、数据与标注</a>
 <a href="#s5">五、审计/探针设计</a><a class="s" href="#s5a">5.1 基本设计</a><a class="s" href="#s5b">5.2 十三个 cue</a><a class="s" href="#s5c">5.3 保真验证</a><a class="s" href="#s5d">5.4 三条噪声基线</a><a class="s" href="#s5e">5.5 被审的 judge</a>
 <a href="#s6">六、各 judge 被翻转的数字</a><a class="s" href="#s6a">6.1 打分（Table 1）</a><a class="s" href="#s6b">6.2 两两比较</a><a class="s" href="#s6c">6.3 位置互换</a><a class="s" href="#s6d">6.4 对人类一致性</a><a class="s" href="#s6e">6.5 排名与聚合</a>
-<a href="#s7">七、对修图 judge 的启发</a><a class="s" href="#s7a">7.1 规避偏差清单</a><a class="s" href="#s7b">7.2 标注与蒸馏</a><a class="s" href="#s7c">7.3 看细节</a>
+<a href="#s7">七、对图像编辑 judge 的启发</a><a class="s" href="#s7a">7.1 规避偏差清单</a><a class="s" href="#s7b">7.2 标注与蒸馏</a><a class="s" href="#s7c">7.3 看细节</a>
 <a href="#s8">八、局限</a><a href="#s9">附：关键原文摘录</a></nav>
 <div class="wrap">
-<h1>EditJudgeBias：给修图 MLLM judge 做“反事实体检”，量化它们被无关线索带偏多少</h1>
+<h1>EditJudgeBias：给图像编辑 MLLM judge 做“反事实体检”，量化它们被无关线索带偏多少</h1>
 <div class="sub">Do MLLM Judges Judge the Edit? Auditing Bias in Image Editing Evaluation with Verified Quality Preservation · arXiv <a href="https://arxiv.org/abs/2610.01670">2610.01670</a> · 2026-10 · 会议：原文未给出（标注 preprint）</div>
 
 <h2 id="s1">一、一句话看懂</h2>
@@ -102,7 +102,7 @@ button:disabled{opacity:.45;cursor:default}
 <p><b>怎么审：</b>变化量必须超过 judge 自己的“零剂量（JPEG 重编码）”和“同输入重问”两条噪声底线才算偏差，而不是和 0 比。</p>
 <p><b>最该记住：</b>所有 judge 都会被无关线索带偏。虚构的多数意见抬高所有 judge 的三项评分；不超过画面 4% 的无关贴纸比任何整图操作影响都大；两两比较里仅交换 A/B 顺序就能翻转最多 <b>60.9%</b> 的判决（重复询问只翻 1.0–10.5%）。“和人对齐得好”不等于“稳”。</p>
 </div>
-<p>大白话：这篇没有训练新 judge，它是一份“judge 体检报告”，告诉你拿 MLLM 评修图时哪些地方会被糊弄、有多严重。</p>
+<p>大白话：这篇没有训练新 judge，它是一份“judge 体检报告”，告诉你拿 MLLM 评图像编辑时哪些地方会被糊弄、有多严重。</p>
 
 <h2 id="s2">二、任务：审计什么</h2>
 <p><b>被审对象：</b>给“指令式图像编辑”打分的 MLLM judge。输入：原图 + 编辑指令 + 编辑后图（打分协议）；或同一请求的两张编辑图（两两协议）。</p>
@@ -231,7 +231,7 @@ button:disabled{opacity:.45;cursor:default}
 <li>复现 judge（qwen3-vl-32b）上，5 个主 judge 方向一致且显著的 6 个 cue（Bandwagon、亮度、Framing、文字覆盖、红框、贴纸）全部以相同方向显著。</li>
 </ul>
 
-<h2 id="s7">七、对修图 judge 的启发</h2>
+<h2 id="s7">七、对图像编辑 judge 的启发</h2>
 <p>“依据”是原文数字；“建议”是我据此的推论，原文没有验证过。</p>
 <h3 id="s7a">7.1 如何规避这些偏差（重点）</h3>
 <ol>
@@ -274,7 +274,7 @@ button:disabled{opacity:.45;cursor:default}
 <li>judge 均经第三方中转调用，版本不可核实。</li>
 <li>Figure 4b 只给倍数和个别绝对值，多数 judge 的具体翻转率只在图上。</li>
 <li>cue 都是编辑完成后施加的；真实场景里黑边、水印往往是生成模型自带的，可能同时改变真实质量。</li>
-<li>没有针对修图常见的局部精修类别（磨皮、瘦身等）分层分析。</li>
+<li>没有针对图像编辑常见的局部精修类别（磨皮、瘦身等）分层分析。</li>
 </ul>
 
 <h2 id="s9">附：关键原文摘录</h2>

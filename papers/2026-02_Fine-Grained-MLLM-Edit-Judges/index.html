@@ -87,8 +87,8 @@ button:disabled{opacity:.45;cursor:default}
 #lb{position:fixed;inset:0;background:rgba(10,14,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:50;cursor:zoom-out}
 #lb img{max-width:94vw;max-height:88vh;object-fit:contain}#lb div{color:#cfd8df;font-size:13px}
 </style></head><body>
-<div class="layout"><nav class="toc"><div class="toct">目录</div><a href="#s1">一、一句话看懂</a><a href="#s2">二、任务:这个 judge 判什么</a><a class="s" href="#s2a">12 个因子全表</a><a class="s" href="#s2b">打分 rubric 与输出格式</a><a href="#s3">三、输入输出样例</a><a href="#s4">四、数据与标注</a><a class="s" href="#s4a">标注协议</a><a class="s" href="#s4b">一致性:原文给了什么</a><a href="#s5">五、训练方法</a><a href="#s6">六、评测</a><a class="s" href="#s6a">人类 vs Judge 分数</a><a class="s" href="#s6b">相关性与误差</a><a class="s" href="#s6c">换模型 / 换提示</a><a class="s" href="#s6d">传统指标</a><a href="#s7">七、对修图 judge 的启发</a><a href="#s8">八、局限</a><a href="#s9">附:关键原文摘录</a></nav><div class="wrap">
-<header><h1>Fine-Grained MLLM Edit Judges:把「修图好不好」拆成 12 个小问题,让 GPT-5-mini 逐项打 1-7 分</h1>
+<div class="layout"><nav class="toc"><div class="toct">目录</div><a href="#s1">一、一句话看懂</a><a href="#s2">二、任务:这个 judge 判什么</a><a class="s" href="#s2a">12 个因子全表</a><a class="s" href="#s2b">打分 rubric 与输出格式</a><a href="#s3">三、输入输出样例</a><a href="#s4">四、数据与标注</a><a class="s" href="#s4a">标注协议</a><a class="s" href="#s4b">一致性:原文给了什么</a><a href="#s5">五、训练方法</a><a href="#s6">六、评测</a><a class="s" href="#s6a">人类 vs Judge 分数</a><a class="s" href="#s6b">相关性与误差</a><a class="s" href="#s6c">换模型 / 换提示</a><a class="s" href="#s6d">传统指标</a><a href="#s7">七、对图像编辑 judge 的启发</a><a href="#s8">八、局限</a><a href="#s9">附:关键原文摘录</a></nav><div class="wrap">
+<header><h1>Fine-Grained MLLM Edit Judges:把「图像编辑好不好」拆成 12 个小问题,让 GPT-5-mini 逐项打 1-7 分</h1>
 <div class="sub">Human-Aligned MLLM Judges for Fine-Grained Image Editing Evaluation: A Benchmark, Framework, and Analysis · <a href="https://arxiv.org/abs/2602.13028">arXiv 2602.13028</a> · 2026-02 · 会议:原文未给出</div></header>
 
 <section id="s1"><h2>一、一句话看懂</h2>
@@ -96,7 +96,7 @@ button:disabled{opacity:.45;cursor:default}
 <li><b>它判什么:</b>输入「原图 + 编辑后图 + 一句指令」,输出 12 个因子(分三组:图像保持 3 个、编辑质量 6 个、指令忠实 3 个)各自的 1-7 分和一句 10-25 词的理由;人类另外多打一个 Overall 分(共 13 个分)。</li>
 <li><b>怎么「训」出来:</b>没有训练。就是写提示词让现成的 GPT-5-mini(也试了 Gemini-2.5-pro)直接打分;论文的工作量在「因子体系」和「100 条样例 × 5 人 × 13 项」的人工评分集。</li>
 <li><b>最该记住:</b>总体均分上 Judge 6.236 vs 人类 5.652,<b>Judge 系统性偏宽松(+0.58)</b>;单样本相关性很弱(全因子汇总 Pearson 0.249、Spearman 0.206),只有 Alignment / Completeness 两项相关性较像样(Pearson 0.46 左右)。论文的「高度对齐」主要指「分组均值接近」,不是「逐张判得准」。</li></ul></div>
-<p>大白话:这篇不是「训练一个更强的裁判」,而是「把评分拆细 + 收一份细粒度人评」。拆细的思路对修图评测有用;但它自己给的数字显示,Judge 在「未编辑区域、身份保持、纹理细节」这类需要看细节的因子上,和人几乎没有逐张相关性。</p>
+<p>大白话:这篇不是「训练一个更强的裁判」,而是「把评分拆细 + 收一份细粒度人评」。拆细的思路对图像编辑评测有用;但它自己给的数字显示,Judge 在「未编辑区域、身份保持、纹理细节」这类需要看细节的因子上,和人几乎没有逐张相关性。</p>
 <div class="note fine">注:文中摘要说 12 个因子,正文 Introduction 一处写「13 个细粒度因子」(把 Overall 算上);本页以 12 + Overall 为准。</div>
 <img src="fig/figure_1.jpg" style="max-width:100%"><div class="fine">Figure 1:传统指标把编辑压成一个可能误导的分数(左),Judge 把它拆成可解释因子(右)。</div>
 </section>
@@ -184,7 +184,7 @@ button:disabled{opacity:.45;cursor:default}
 <p>原文结论:传统指标与 12 个因子的相关性「uniformly weak」;LPIPS 在像素类里最接近(与 Texture and Detail 相关最强),L1 与 Unchanged Regions 相关最强,SSIM 与全局一致性相关较强,DINO Image 是语义类里最好。<b>表 8 比的是归一化均值是否接近人类均值,不是逐样本相关</b>,这是一种较弱的比较方式(均值接近不代表逐张判对);且 SSIM / Mask SSIM / Background Consistency 三行数值一致,疑似同一实现重复计算。具体相关系数表(Table 14-31)本页未展开。</p>
 </section>
 
-<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<section id="s7"><h2>七、对图像编辑 judge 的启发</h2>
 <h3>(1) 怎么把人的判断经验蒸馏进模型(标注体系)</h3>
 <ul class="b"><li><b>可直接用:</b>三层因子体系(保持 / 编辑质量 / 指令忠实)+ 每因子一句「是/否式」问题,标注员和 Judge 共用同一份题,天然可以对齐;一张图 13 个分,诊断性强,可做「哪个因子拖了总分」的归因。</li>
 <li><b>可直接用:</b>每因子 1/4/7 三个锚点(Table 10)是低成本的 rubric 写法,标注指南和 Judge 提示词可共用;每人每单附一句理由,方便后面蒸馏成带理由的监督。</li>

@@ -92,7 +92,7 @@ button:disabled{opacity:.45;cursor:default}
 <a href="#s4">四、数据与标注</a><a class="s" href="#s4a">数据构成</a><a class="s" href="#s4b">标注规则</a>
 <a href="#s5">五、训练方法</a><a class="s" href="#s5a">基座与结构</a><a class="s" href="#s5b">BT / BTT / 回归</a><a class="s" href="#s5c">分token取分</a><a class="s" href="#s5d">超参</a>
 <a href="#s6">六、评测</a><a class="s" href="#s6a">奖励模型准确率</a><a class="s" href="#s6b">消融</a><a class="s" href="#s6c">对齐实验</a>
-<a href="#s7">七、对修图 judge 的启发</a><a class="s" href="#s7a">能借鉴 vs 借鉴不了</a><a href="#s8">八、局限</a><a href="#s9">附：关键原文摘录</a></nav>
+<a href="#s7">七、对图像编辑 judge 的启发</a><a class="s" href="#s7a">能借鉴 vs 借鉴不了</a><a href="#s8">八、局限</a><a href="#s9">附：关键原文摘录</a></nav>
 <div class="wrap">
 <header><h1>VideoAlign（VideoReward）：用 18.2 万条「视觉/动作/文本对齐」成对人类偏好训一个 2B 视频奖励模型，再拿它对齐视频生成</h1>
 <div class="sub meta">Improving Video Generation with Human Feedback · <a href="https://arxiv.org/abs/2501.13918">arXiv 2501.13918</a> · 2025-01 首发（v2 为 2025-10）· NeurIPS 2025</div></header>
@@ -240,21 +240,21 @@ BTT：   P(c | y, A, B) =
 <div class="card"><img src="fig/videogen_eval_win_tie_lose.png" style="width:100%"><p class="meta">Fig. 5：VideoGen-Eval 上 Flow-DPO 对齐模型 vs 预训练模型的人评胜/平/负（具体百分比原文只给图）。</p></div></div>
 </section>
 
-<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<section id="s7"><h2>七、对图像编辑 judge 的启发</h2>
 <p><b>(1) 如何高效把人的判断经验蒸馏进模型（标注体系）</b></p>
 <ul class="b">
-<li><b>成对标注 + 显式平局。</b>BT 比回归好，BTT 在含平局口径上又明显更好（VQ 52.33 → 60.52）。修图 judge 同样会遇到「两张差不多」，应保留「同好 / 同差」选项并用 BTT 建模，而不是丢掉或强行二分。</li>
+<li><b>成对标注 + 显式平局。</b>BT 比回归好，BTT 在含平局口径上又明显更好（VQ 52.33 → 60.52）。图像编辑 judge 同样会遇到「两张差不多」，应保留「同好 / 同差」选项并用 BTT 建模，而不是丢掉或强行二分。</li>
 <li><b>维度拆开标，标注员同批给单个打分和成对。</b>这样能在同一批人身上对比标注范式（原文 Fig. 2 就是这么做的）。</li>
-<li><b>评测集和训练集的「时代」要一致。</b>旧数据训出的 VideoScore 在现代视频上掉到随机。对修图：评测集要覆盖当前在线模型的输出，别用老模型的数据。</li>
+<li><b>评测集和训练集的「时代」要一致。</b>旧数据训出的 VideoScore 在现代视频上掉到随机。对图像编辑：评测集要覆盖当前在线模型的输出，别用老模型的数据。</li>
 <li><b>没解决：</b>标注员一致率没有报告；三维标签是否独立、维度间相关性没分析；没有逐条理由类监督，只有偏好。</li></ul>
 <p><b>(2) 能看细节的模型：同时看两张图、看清差别、对照要求判断</b></p>
 <ul class="b">
-<li><b>用 token 位置控制「该看什么」。</b>[VQ]/[MQ] 放 prompt 之前，只能看内容；[TA] 放 prompt 之后。对修图可类比：「画质/保真」类 token 只看图，「指令遵循」类 token 才看指令；这是不改模型规模就能解耦维度的便宜办法。</li>
-<li><b>输入分辨率与采样：</b>原文发现提高分辨率、更多帧有帮助。对修图应让关键区域有足够分辨率。</li>
+<li><b>用 token 位置控制「该看什么」。</b>[VQ]/[MQ] 放 prompt 之前，只能看内容；[TA] 放 prompt 之后。对图像编辑可类比：「画质/保真」类 token 只看图，「指令遵循」类 token 才看指令；这是不改模型规模就能解耦维度的便宜办法。</li>
+<li><b>输入分辨率与采样：</b>原文发现提高分辨率、更多帧有帮助。对图像编辑应让关键区域有足够分辨率。</li>
 <li><b>没解决：</b>VideoReward 是<b>逐个打分再比大小</b>，评测时一次只看一个视频；它不让模型同时对比两张图，不能直接学到「两个都对但细节有差」的判断。也没有「原图 + 指令」的条件输入。</li></ul>
 <h3 id="s7a">能借鉴 vs 借鉴不了</h3>
 <div class="tw"><table><thead><tr><th>能借鉴到图像编辑 judge</th><th>视频特有、借鉴不了</th></tr></thead><tbody>
-<tr><td><b>BTT 损失（含平局）和平局阈值校准评测：</b>修图里「差不多」很多，直接可用。</td><td><b>动作质量 MQ 维度及其子项</b>（帧间稳定、物理合理、动态幅度）：图像编辑没有时间轴。</td></tr>
+<tr><td><b>BTT 损失（含平局）和平局阈值校准评测：</b>图像编辑里「差不多」很多，直接可用。</td><td><b>动作质量 MQ 维度及其子项</b>（帧间稳定、物理合理、动态幅度）：图像编辑没有时间轴。</td></tr>
 <tr><td><b>成对 + 同批逐条打分</b>的标注设计，用来检验标注范式。</td><td><b>固定采样间隔 / fps 对 MQ 的影响</b>、视频 token 处理。</td></tr>
 <tr><td><b>多维度专用 token + token 位置</b>：把「只看图」与「看指令」的维度解耦。</td><td><b>噪声潜空间奖励模型</b>和 Flow-NRG 推理引导：针对 rectified flow 视频模型，judge 本身不需要。</td></tr>
 <tr><td><b>奖励当 DPO 的偏好对来源</b>，且<b>常数 β 防奖励作弊</b>：若用 judge 去后训练编辑模型，值得参考。</td><td><b>以单个生成结果 + prompt 为输入的假设：</b>编辑 judge 还需要原图，要「两张图 + 指令」，这篇没有这个设计。</td></tr>

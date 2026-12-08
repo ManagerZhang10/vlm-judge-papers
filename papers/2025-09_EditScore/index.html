@@ -94,7 +94,7 @@ button:disabled{opacity:.45;cursor:default}
 <a href="#s4">四、数据与标注</a><a class="s" href="#s4a">EditReward-Bench</a><a class="s" href="#s4b">训练数据</a>
 <a href="#s5">五、训练方法</a><a class="s" href="#s5a">奖励模型</a><a class="s" href="#s5b">自集成</a><a class="s" href="#s5c">在线 RL</a>
 <a href="#s6">六、评测</a><a class="s" href="#s6a">主表</a><a class="s" href="#s6b">分类别</a><a class="s" href="#s6c">自集成效率</a><a class="s" href="#s6d">下游 RL</a><a class="s" href="#s6e">显著性</a>
-<a href="#s7">七、对修图 judge 的启发</a>
+<a href="#s7">七、对图像编辑 judge 的启发</a>
 <a href="#s8">八、局限</a>
 <a href="#s9">附：原文摘录</a>
 </nav><div class="wrap">
@@ -226,14 +226,14 @@ output score = [score1, score2] ... Editing instruction: &lt;instruction&gt;
 <figure><img src="fig/qualitative_results.jpg" alt="qualitative" style="width:40%;border:1px solid var(--line);border-radius:6px"><figcaption class="fine">附录 Figure：RL 后 OmniGen2 的编辑效果示例（原文仅一张定性图，无逐例说明）。</figcaption></figure>
 </section>
 
-<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<section id="s7"><h2>七、对图像编辑 judge 的启发</h2>
 <h3 id="s7a">(1) 如何高效把人的判断经验蒸馏进模型（标注体系）</h3>
 <ul>
 <li><b>可直接用：</b>训练用强 VLM 蒸馏（GPT-4.1 打分 + 理由），人工只用来做小而精的测试集，这样标注成本只花在「评测」上。EditScore 的规模：训练 7 万条 GPT-4.1 标注 vs 测试 3072 对专家偏好。</li>
 <li><b>可直接用：</b>两人实时讨论共识 + 分档排序（同档不比），再拆成偏好对。原文实测 Consistency 一致率 82.88% → 95.00%，一对专家与全体多数票一致率 &gt; 97%，所以单对即可。</li>
 <li><b>可直接用：</b>训练前按组内最高分、组内标准差过滤样本：丢掉做不到的任务和区分度低的组。</li>
 <li><b>可直接用：</b>分值范围宜细（0–25 优于 0–10）、推理在分数前（+0.038）。</li>
-<li><b>这篇没解决：</b>训练标签没经过人工校准，上限被 GPT-4.1 限制（教师在基准上 0.705）；Table 6 说明教师更准反而 RL 更差，原因只是一次对比，机制没验证；没有任何「人像精修」专项标注体系。</li>
+<li><b>这篇没解决：</b>训练标签没经过人工校准，上限被 GPT-4.1 限制（教师在基准上 0.705）；Table 6 说明教师更准反而 RL 更差，原因只是一次对比，机制没验证；没有任何「人像编辑」专项标注体系。</li>
 </ul>
 <h3 id="s7b">(2) 能看细节的模型：同时看两张图、看清差别、对照要求判断</h3>
 <ul>
@@ -260,7 +260,7 @@ output score = [score1, score2] ... Editing instruction: &lt;instruction&gt;
 <li>正文说 Qwen2.5-VL-72B「0.612」，Table 2 里是 0.621，数字前后不一致（本页引用表中数字）。</li>
 <li>附录里还有一张未被正文引用的、数字不同的 EditReward-Bench 表（如 Overall PF：GPT-4.1 0.654、GPT-5 0.750），没有说明口径，本页未采用。</li>
 <li>RL 实验只在 OmniGen2 和 Flux-Kontext-dev 上、评分主要靠 VIEScore（判官同源于 GPT-4.1 家族，只有 Table 6 加了 GPT-5 评），缺人工评测；Table 6 方差结论是单次对比。</li>
-<li>没有人像精修专项、没有多轮编辑、没有强度控制，也未做身份保持评测。</li>
+<li>没有人像编辑专项、没有多轮编辑、没有强度控制，也未做身份保持评测。</li>
 </ul>
 </section>
 

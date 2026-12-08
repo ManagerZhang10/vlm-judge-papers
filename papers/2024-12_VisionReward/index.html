@@ -91,7 +91,7 @@ button:disabled{opacity:.45;cursor:default}
 <a href="#s3">三、输入输出样例</a><a href="#s4">四、数据与标注</a>
 <a href="#s5">五、训练方法</a><a class="s" href="#s5a">VLM 答是/否</a><a class="s" href="#s5b">线性加权</a><a class="s" href="#s5c">MPO</a>
 <a href="#s6">六、评测</a><a class="s" href="#s6a">偏好准确率</a><a class="s" href="#s6b">判断题准确率</a><a class="s" href="#s6c">DPO 效果与 MPO 消融</a>
-<a href="#s7">七、对修图 judge 的启发</a><a href="#s8">八、局限</a><a href="#s9">附：关键原文摘录</a></nav>
+<a href="#s7">七、对图像编辑 judge 的启发</a><a href="#s8">八、局限</a><a href="#s9">附：关键原文摘录</a></nav>
 <div class="wrap">
 <header><h1>VisionReward：把「好不好看」拆成几十道是/否题，让 VLM 答题再线性加权出分</h1>
 <div class="sub meta">VisionReward: Fine-Grained Multi-Dimensional Human Preference Learning for Image and Video Generation · <a href="https://arxiv.org/abs/2412.21059">arXiv 2412.21059</a> · 2024-12 首发（v4 为 2026-01，版权页标 AAAI 2026）</div></header>
@@ -250,10 +250,10 @@ MPO：  在此基础上额外要求 R_i dominates R_j，再做 DPO</pre>
 <li>文生图 SDXL（Table 12/13，DrawBench / MonetBench）：VisionReward MPO 在 CLIP 0.279、Aes 5.612、PickScore 22.61 上最好；HPSv2 分数 0.289 低于 HPSv2 DPO 的 0.292。四个维度 Composition 0.894 / Quality 0.670 / Fidelity 0.017 / Safety -0.001 全面高于 Original、Pick-a-Pic、HPSv2。</li></ul>
 </section>
 
-<section id="s7"><h2>七、对修图 judge 的启发</h2>
+<section id="s7"><h2>七、对图像编辑 judge 的启发</h2>
 <h3>(1) 如何把人的判断经验蒸馏进模型（标注体系）</h3>
 <ul class="b">
-<li><b>可直接用：</b>「维度 → 子维度 → 递进是/否题」。让标注员选一个程度档（very rich / rich / ordinary / monotonous），再自动展开成「至少达到这档吗」的多道二值题，一次标注得到多条监督，标注员一致率仍有约 89%。修图可以把「改对了吗 / 保持住了吗 / 有没有副作用」各拆成递进题。</li>
+<li><b>可直接用：</b>「维度 → 子维度 → 递进是/否题」。让标注员选一个程度档（very rich / rich / ordinary / monotonous），再自动展开成「至少达到这档吗」的多道二值题，一次标注得到多条监督，标注员一致率仍有约 89%。图像编辑可以把「改对了吗 / 保持住了吗 / 有没有副作用」各拆成递进题。</li>
 <li><b>可直接用：</b>VLM 只负责答题，权重由偏好对回归得到，4k 左右偏好对就够（Table 11）。这样人的整体偏好只需要少量成对标注，不用重训 VLM；权重可读，可以直接看哪个维度被抬高、哪个题没用（权重 0）。</li>
 <li><b>可直接用：</b>门控题（有没有脸 / 手）用 mask，避免对不存在的东西扣分；回归时屏蔽负权重避免题间共线造成不可解释。</li>
 <li><b>可直接用：</b>MPO 的「各维度都不退步才选作正样本」可用来筛编辑数据对，避免训出「改对了但背景/一致性变差」的模型。</li>
