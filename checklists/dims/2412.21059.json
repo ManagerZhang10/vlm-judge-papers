@@ -1,0 +1,75 @@
+{
+ "id": "2412.21059",
+ "short": "VisionReward",
+ "one_line": "人工定一份固定的多档分类法，拆成二元问题，训VLM答、线性回归加权",
+ "source": {
+  "summary": "清单是作者人工设计的固定分类法，不按样本现写；训练和推理用的是同一份问题。",
+  "points": [
+   "训练时：作者人工设计多维度、多子维度、档位逐级递进的选项，再拆成二元是/否问题（Tables 15-18）。",
+   "标注：外包专业标注公司按标注文档给每张图选档位，档位转成二元标签（档位大于等于该问对应档位为正例）。",
+   "推理时：同一套固定问题，由微调后的 CogVLM2 逐条回答 yes/no，不再生成清单。",
+   "写问题时只依据任务对象（生成图/视频）的视觉属性；问题与具体样本无关，原文未提编辑任务的原图。"
+  ],
+  "detail": "原文 3.1: \"we develop a fine-grained multi-dimensional framework... For each sub-dimension, we set options that vary gradually in degree, and decompose these options into a series of binary questions\"（为每个子维度设渐进档位并拆成二元问题）。标注文档对每个判断给出 10 个以上示例；图像 48k 张、300 万问答对，视频 33k、200 万对（3.1）。"
+ },
+ "dims": {
+  "summary": "主要是画质/美感/构图/保真（含手脸身体），另有安全情绪和视频动态；没有编辑任务的指令遵循与非编辑区保持。",
+  "points": [
+   "图像 5 维：Composition、Quality、Fidelity、Safety & Emotion，加 Alignment（仅 1 条，用 VQAScore，ID 60 权重 2.354）。",
+   "图像共 18 子维度、61 条问题；构图约 13 条，画质约 13 条（清晰度 4、色彩 4、光照 5），保真约 24 条（身体/脸/手各 5、细节精细 6、细节真实 4），安全情绪 8 条。",
+   "视频 9 维 20 子维度 64 条：增加 Stability、Dynamic、Physics、Preservation、Letters（文字）。",
+   "指令遵循：图像用外部 VQAScore，视频有 4 条 Alignment 问题；非编辑区保持：无（视频的 Preservation 指前后帧形状保持，不是编辑区外保持）。"
+  ],
+  "detail": "条数来自 data/2412.21059.json 的分组统计与 Table 7；构图/画质/保真的条数是按分组数出的近似值，未在原文逐类给出。身体/脸/手/背景的「是否存在」问题作为 mask，不直接计分。"
+ },
+ "usage": {
+  "summary": "上线前由训练好的 VLM 逐条答 yes/no，线性加权成总分；既当评测指标，也当偏好优化的奖励信号。",
+  "points": [
+   "推理时：微调 VLM 逐条回答二元问题，不是把清单当 prompt 喂给学生。",
+   "训练时：用人工标注的二元问答（约百万级）监督微调 CogVLM2（image）/ CogVLM2-Video，batch 64，lr 1e-6，1500 步（图像）。",
+   "奖励用法：作为 Diffusion-DPO 的偏好打分器，并提出 MPO，在每个维度上都占优才构成偏好对（Sec 3.3）。",
+   "也用于按维度诊断（Table 4 用它给 CogVideoX 各维度打分）。"
+  ],
+  "detail": "R = sum w_i * 1[A_i=yes]（式 4），维度分 R(dim_k)（式 6）。MPO：只保留各维度之间平衡的偏好对，避免像普通 DPO 那样牺牲某些维度（如 alignment）。原文报告 MPO 对视频的胜率比 VideoScore 高 31.6%（摘要）。"
+ },
+ "judge_agg": {
+  "summary": "每条是/否二元，最后用从人类偏好对学来的线性权重求和，负权重置零。",
+  "points": [
+   "单条：yes/no，由微调 VLM 回答；档位题用递进拆分保证同维度题目一致。",
+   "汇总：加权求和，权重由偏好对特征差 dX 做逻辑回归得到（式 5）。",
+   "迭代回归并把负权重置 0（Algorithm 1），保证可解释；图像对齐项权重 2.354。",
+   "存在性问题（有无人体/脸/手/背景）作 mask，只在存在时计相应子维度。"
+  ],
+  "detail": "同维度多问一致性 Table 9：Composition 97.9、Quality 98.2、Fidelity 98.3、Safety 99.1、Stability 97.4、Dynamic 99.9、Physics 88.2、Preservation 99.8。回归训练集超过 4000 条后精度趋稳（Table 11：200 条 77.6，4k 条 81.3，8k 条 81.3，HPDv2-test）。"
+ },
+ "grounding": {
+  "summary": "没有。每条只有 yes/no，不指位置、不给证据文字。",
+  "points": [
+   "只输出二元答案，无 bbox、区域、理由。",
+   "唯一的空间相关机制是「是否存在手/脸/身体/背景」的 mask 问题，只做门控。",
+   "可解释性来自哪几条问题答了 yes 与对应权重，而非图上定位。"
+  ],
+  "detail": "原文未给出任何区域级或证据级输出；解释性体现为按问题/维度的分数分解。"
+ },
+ "quality_ctrl": {
+  "summary": "靠标注管理和报告标注一致率、判断准确率，没有对清单本身做修订循环。",
+  "points": [
+   "标注由专业公司管理，做培训、筛选合格标注员、质检；标注文档每个判断给 10 个以上示例。",
+   "二元标注一致率：图像 89.29%，视频 89.33%（3.1）。",
+   "权重表逐条给 VLM 判断准确率 Acc 与 Spearman 相关；例如「图像是否不空洞」Acc 99.67，「背景是否漂亮」Acc 72.70。",
+   "用回归把负权重置零，等于自动淘汰无用或冗余问题（如 ID 6、7、14、15 权重 0.000）。"
+  ],
+  "detail": "另给 Table 10 在 1364 个图像测试用例上与其他 VLM 比较判断准确率：Composition 78.8、Quality 81.1、Fidelity 80.9、Safety 83.9，高于 GPT-4o 的 73.1/62.7/61.9/70.1。"
+ },
+ "worth": {
+  "summary": "消融证明问题越多越准，且明显胜过 GPT-4o 直接打分；但没有「完全不用清单」的对照，成本也没报。",
+  "points": [
+   "问题规模消融（Fig. 5）：问题数 4、8、16、32、64，偏好准确率随之上升；加权重 mask 后基本不掉。具体数值原文只给图，未给表。",
+   "Table 2：VisionReward 在 MonetBench 的 tau 为 51.8，GPT-4o 为 38.9；HPDv2 为 81.7 对 77.5；GenAI-Bench 为 59.5 对 52.7（视列对应）。",
+   "视频 MonetBench：VisionReward diff 72.1，VideoScore 54.9，摘要称准确率高 17.2%。",
+   "MPO 消融（Table 4，CogVideoX-5B，VisionReward 打分）：Overall 原始 4.303，DPO 4.515，DPO+MPO 4.573。",
+   "成本：推理 token、延迟、调用次数原文未给出；每个样本需要答几十条二元问题。"
+  ],
+  "detail": "Table 2 完整对比含 ImageReward、PickScore、HPSv2、MPS、GPT-4o、Gemini、VQAScore、VideoScore。「用清单 vs 不用清单」的直接对照，只有 Fig. 5 里问题数增加的趋势（含 4 题的少清单版本）。注意 Table 2 的列对应关系（tau/diff 与数据集）是从抽取文本还原的，横向引用时建议回查原 PDF。"
+ }
+}

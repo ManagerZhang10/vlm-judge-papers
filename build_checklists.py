@@ -16,6 +16,16 @@ cks = []
 for f in D.glob("*.json"):
     try: cks.append(json.load(open(f)))
     except Exception as ex: print("bad json", f, ex)
+DM = R / "checklists" / "dims"
+dims = {}
+for f in DM.glob("*.json"):
+    try: d = json.load(open(f)); dims[d["id"]] = d
+    except Exception as ex: print("bad dims", f, ex)
+DIMS = [("source","① 清单怎么来"),("dims","② 分哪几类"),("usage","③ 怎么用"),("judge_agg","④ 怎么判·怎么汇总"),("grounding","⑤ 指到位置吗"),("quality_ctrl","⑥ 质量怎么保证"),("worth","⑦ 值不值")]
+def cell(x):
+    if not isinstance(x, dict): return '<span class="fine">原文未给出</span>'
+    pts = "".join(f"<li>{e(t)}</li>" for t in (x.get("points") or []))
+    return f'<div class="sm">{e(x.get("summary"))}</div>' + (f'<ul class="bl">{pts}</ul>' if pts else "")
 cks.sort(key=lambda c: papers.get(c["id"], {}).get("pub", "0000"), reverse=True)
 cn = "一二三四五六七八九十"
 def anchor(c): return "p" + c["id"].replace(".", "_")
@@ -26,7 +36,12 @@ rows = "".join(
     f'<tr><td class="n">{e(papers.get(c["id"],{}).get("pub"))}</td><td><a href="#{anchor(c)}"><b>{e(c.get("short"))}</b></a></td>'
     f'<td>{bl(c.get("who_writes"))}</td><td>{bl(c.get("size"))}</td><td>{bl(c.get("item_format"))}</td>'
     f'<td>{bl(c.get("judge_format"))}</td><td>{bl(c.get("aggregate"))}</td><td>{bl(c.get("usage"))}</td></tr>' for c in cks)
-secs, toc = [], ['<a href="#ov">一、总对比表</a>']
+dcks = [c for c in cks if c["id"] in dims]
+drows = "".join(
+    f'<tr><td><a href="#{anchor(c)}"><b>{e(dims[c["id"]].get("short") or c.get("short"))}</b></a><div class="fine">{e(papers.get(c["id"],{}).get("pub"))}</div><div class="ol">{e(dims[c["id"]].get("one_line"))}</div></td>'
+    + "".join(f"<td>{cell(dims[c['id']].get(k))}</td>" for k, _ in DIMS) + "</tr>" for c in dcks)
+dhead = "".join(f"<th>{t}</th>" for _, t in DIMS)
+secs, toc = [], ['<a href="#dm">一、七维对比表</a>', '<a href="#ov">附：原文要素表</a>']
 for c in cks:
     p = papers.get(c["id"], {})
     items = c.get("items") or []
@@ -55,9 +70,16 @@ for c in cks:
     meta = (f'<span class="chip">{e(p.get("pub"))}</span> <span class="chip a">{e(p.get("venue") or "")}</span> '
             f'<span class="chip">引用 {e(p.get("cites"))}</span> <a href="{plink(c)}">精读页 / arXiv →</a>')
     sid = anchor(c)
+    dd = dims.get(c["id"])
+    dim_html = ""
+    if dd:
+        dim_html = '<h4>七维展开</h4>' + "".join(
+            f'<details class="dd"><summary><b>{t}</b>：{e((dd.get(k) or {}).get("summary"))}</summary>{cell(dd.get(k))}<div class="dt">{e((dd.get(k) or {}).get("detail"))}</div></details>'
+            for k, t in DIMS)
     toc.append(f'<a href="#{sid}" class="s">{e(c.get("short"))}</a>')
     secs.append(f'''<section id="{sid}"><h3>{e(c.get("short"))}</h3><div>{meta}</div>
 <p class="concl-s"><b>最值得抄：</b>{bl(c.get("takeaway"))}</p>
+{dim_html}
 <div class="kv"><b>谁写清单</b><div>{bl(c.get("who_writes"))}</div><b>粒度与条数</b><div>{bl(c.get("size"))}</div>
 <b>每条结构</b><div>{bl(c.get("item_format"))}</div><b>每条怎么判</b><div>{bl(c.get("judge_format"))}</div>
 <b>聚合</b><div>{bl(c.get("aggregate"))}</div><b>用途</b><div>{bl(c.get("usage"))}</div></div>
@@ -73,10 +95,12 @@ out = f'''<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>Chec
 table.items{{table-layout:fixed}}table.items th:first-child{{width:36px}}table.items td.en{{font-family:var(--mono);font-size:12px;width:52%;overflow-wrap:anywhere}}
 tr.grp td{{background:var(--bg)}}section>h3{{font-size:20px;margin-top:36px;padding-top:12px;border-top:2px solid var(--line)}}
 .concl-s{{margin:10px 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--bg)}}
-#ov td{{overflow-wrap:anywhere}}.tw{{overflow:visible}}.tw thead th{{position:sticky;top:0;z-index:3;background:var(--card);box-shadow:0 1px 0 var(--line)}}.figs{{display:flex;flex-direction:column;gap:14px;margin:8px 0}}.figs figure{{margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}}.figs img{{max-width:100%;display:block;margin:0 auto}}.figs figcaption{{margin-top:6px;font-size:13px}}ul.bl{{margin:0;padding-left:16px}}ul.bl li{{margin:2px 0}}</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>{"".join(toc)}<a href="#papers">二、各篇原文</a></nav><div class="wrap">
+#ov td{{overflow-wrap:anywhere}}.tw{{overflow:visible}}.tw thead th{{position:sticky;top:0;z-index:3;background:var(--card);box-shadow:0 1px 0 var(--line)}}.figs{{display:flex;flex-direction:column;gap:14px;margin:8px 0}}.figs figure{{margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}}.figs img{{max-width:100%;display:block;margin:0 auto}}.figs figcaption{{margin-top:6px;font-size:13px}}.dmt{{table-layout:fixed;font-size:12.5px}}.dmt td{{overflow-wrap:anywhere}}.dmt .sm{{font-weight:600;margin-bottom:4px;line-height:1.5}}.dmt .ol{{margin-top:6px;font-size:12px;color:var(--sub)}}.dmw{{margin-right:-120px}}details.dd{{margin:6px 0;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card)}}details.dd .dt{{margin-top:6px;font-size:13px;color:var(--sub)}}ul.bl{{margin:0;padding-left:16px}}ul.bl li{{margin:2px 0}}</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>{"".join(toc)}<a href="#papers">二、各篇展开与原文</a></nav><div class="wrap">
 <header><h1>Checklist / Rubric 原文对照</h1><div class="sub">{len(cks)} 篇论文的评分清单、检查问题、rubric、标注细则原文（英文逐字照抄 + 中文翻译），找不到的写「原文未给出」。<a href="../roadmap/index.html">← 路线图</a> · <a href="../index.html">索引</a></div></header>
-<section id="ov"><h2>一、总对比表</h2><p class="fine">谁写清单、多细、每条怎么判、怎么汇总。点论文名跳到原文。</p><div class="tw"><table style="table-layout:fixed"><thead><tr><th style="width:70px">首发</th><th style="width:120px">论文</th><th>谁写清单</th><th>粒度与条数</th><th>每条结构</th><th>每条怎么判</th><th>聚合</th><th>用途</th></tr></thead><tbody>{rows}</tbody></table></div></section>
-<section id="papers"><h2>二、各篇原文</h2>{"".join(secs)}</section>
+<section id="dm"><h2>一、七维对比表</h2><p class="fine">只收给模型用的清单（模型输入或输出），{len(dcks)} 篇，从新到旧。每格先一句结论，再分点；点论文名跳到七维展开和原文。</p>
+<div class="tw dmw"><table class="dmt"><thead><tr><th style="width:150px">论文</th>{dhead}</tr></thead><tbody>{drows}</tbody></table></div></section>
+<section id="ov"><h2>附：原文要素表（全部 {len(cks)} 篇，含人工标注细则类）</h2><p class="fine">谁写清单、多细、每条怎么判、怎么汇总。点论文名跳到原文。</p><div class="tw"><table style="table-layout:fixed"><thead><tr><th style="width:70px">首发</th><th style="width:120px">论文</th><th>谁写清单</th><th>粒度与条数</th><th>每条结构</th><th>每条怎么判</th><th>聚合</th><th>用途</th></tr></thead><tbody>{rows}</tbody></table></div></section>
+<section id="papers"><h2>二、各篇展开与原文</h2>{"".join(secs)}</section>
 </div></div><script>{js}</script></body></html>'''
 (R / "checklists" / "index.html").write_text(out)
 print("checklists:", len(cks))

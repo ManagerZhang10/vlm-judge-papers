@@ -1,0 +1,77 @@
+{
+ "id": "2605.08354",
+ "short": "ARR（Auto-Rubric as Reward）",
+ "one_line": "从偏好对反推并验证 rubric，归并成一份固定层级清单，成对判官+RL奖励",
+ "source": {
+  "summary": "训练前离线、由大模型从人工偏好对里反推出来，归并成全局一份固定清单；推理时不再现写，整份当 system prompt。",
+  "points": [
+   "训练时（离线构建）：VLM 对每个带人工偏好标签的 (输入, 胜图, 负图) 生成 K=5 条候选 rubric，解释「为什么胜者更好」，即从偏好数据反推；看了输入 prompt 加两张图（编辑任务另有原图）。",
+   "然后由另一次验证调用检查 rubric 能否复现原偏好，不过则最多精修 Tmax=5 轮，仍不过丢弃，再由 LLM 归并成一份层级化 rubric。",
+   "推理时：不逐样本生成，整份 Rstructured 缓存后作 system prompt 复用（评测与 RL 奖励都一样）。",
+   "生成模型：Qwen3-VL-8B、GPT-5、Gemini 3.1 Pro 三选；论文展示的编辑/T2I rubric 样例由 Gemini 3.1 Pro 生成。",
+   "另有 ARR w/ guide 变体：生成提示里额外嵌入一组固定的人工偏好样例（含偏好理由）作 in-context 示范。"
+  ],
+  "detail": "原文 §3.2：\"an VLM is prompted to produce a detailed natural language rubric ri that explains why y+ is preferred over y−\"（让 VLM 写出解释为何胜者更优的 rubric）。\"We therefore prompt an LLM to consolidate DR into a single, hierarchically organized rubric ... directly reused as a system-prompt component for the judge ... removing the need for per-instance rubric regeneration at deployment.\" 附录 A.3：guide 变体用来自各基准训练集 held-out 子集的 (prompt, 胜图, 负图, 偏好理由) 作 in-context 示例，不微调。原文未明确写出「归并步骤用哪个具体模型」，也未明确 RPO 训练时 rubric 由哪家生成与哪家当判官的对应关系（Fig.2 以 Qwen/GPT-5/Gemini 三个 ARR 变体表示）。"
+ },
+ "dims": {
+  "summary": "归并后的编辑清单约 10 个主题×4 条=40 条，以非编辑区保持与画质瑕疵为主，美感和文字各占一两个主题，没有单独的「指令遵循」主题。",
+  "points": [
+   "非编辑区保持/可控：约 3 个主题（建筑结构保真、背景与上下文完整、微细节完整）≈12 条。",
+   "画质瑕疵/真实感：约 4 个主题（材质完整、主体物体后期真实感、AI/编辑伪影消除、光照物理合理）≈16 条。",
+   "美感/色彩：约 2 个主题（整体协调与美感、色彩调整协调）≈8 条。",
+   "其他：1 个主题「编辑文字清晰度」（文字渲染）4 条。指令遵循不是独立主题，仅在整体评价里隐含，条数以上按主题名我自行归类，原文未给分类标签。"
+  ],
+  "detail": "Fig.9 编辑 rubric 样例（Gemini 3.1 Pro）共 10 个 Theme：Fidelity of Built Structures After Editing；Physically Plausible Illumination Adjustments；Material Integrity During Editing；Realism of Subjects and Objects Post-Edit；Cohesion and Aesthetic Integrity；Elimination of AI and Editing Artifacts；Background and Context Integrity；Clarity of Edited Text Elements；Harmonized Color Adjustments；Micro-Detail Integrity in Editing，每个 4 条 Tip。附录 B 称结构按语义层级分三层：粗（整体对齐）/中（组成属性）/细（局部细节与编辑精度）。以上到统一分类的映射是人工归类，不是原文标签。T2I 样例同为 10×4。"
+ },
+ "usage": {
+  "summary": "训练期用偏好对离线造清单；用时整份当 prompt 喂给大模型判官做成对比较，再把判官的胜负直接当 RL 奖励（RPO）。",
+  "points": [
+   "推理/评测：①整份 rubric 作 system prompt 喂给 VLM 判官（Qwen3-VL-8B、GPT-5、Gemini 3.1 Pro），零样本成对比较。",
+   "训练生成模型：④直接当 RL 奖励——冻结的 rubric 判官对同一 prompt 采样的 2 张图比较，胜者 +λ、负者 −γ，通过 RPO（类 GRPO 的扩散策略梯度）训练 FLUX.1-dev 与 Qwen-Image-Edit-2509。",
+   "不涉及学生自己生成清单，也不蒸馏判官；判官始终是冻结的外部 VLM。",
+   "清单构建本身只在训练前离线做一次，不在每个样本上重做。"
+  ],
+  "detail": "原文 §3.3：\"evaluates them in one call to the frozen rubric judge using the cached Rstructured\"；奖励式 (11)：r = +λ 若判官偏好 y，否则 −γ。优势均匀分摊到所有去噪时间步。超参见 Table 3（编辑：lr 1e-5、batch 16、每 prompt 2 个候选、LoRA rank 32、Clip 0.2）。论文称冻结 VLM 判官加显式 rubric 有助于缓解奖励 hacking（原文论断，未见专门实验）。"
+ },
+ "judge_agg": {
+  "summary": "每次只做两图成对比较、不许平局，不逐条打分，也不加权；模型读完整份清单直接给整体胜负，作奖励时是二值常数。",
+  "points": [
+   "判官输入：原图 + 图1 + 图2 + caption + rubrics，输出 JSON {rank:[r1,r2], reason}，rank 必须是 1 和 2。",
+   "清单里每条只是一句 Tip，无分值、无权重，没有逐条判是/否的聚合公式。",
+   "奖励：胜者 +λ，负者 −γ（二值常数）；论文还提到多轴奖励聚合时噪声轴被平均稀释，但原文未给出明确的逐轴加权公式。",
+   "提示词里写了「不要让图像顺序影响判断」的防位置偏差提醒；评测时正反两种顺序都测。"
+  ],
+  "detail": "Fig.8/10 的系统提示：\"The two rank values must be different --- ties are not allowed.\"（两个 rank 必须不同，不许平局）。评测指标为 forward 与 reverse 两种顺序准确率的平均（附录 A.2），gap Δ=正向准确率−反向准确率，用来量化位置偏差。"
+ },
+ "grounding": {
+  "summary": "没有。清单是自然语言检查要点，不指区域；判官只输出一段整体 reason。",
+  "points": [
+   "rubric 的每条 Tip 只描述检查对象（如建筑立面、阴影、文字），无 bbox/区域坐标。",
+   "判官输出只有整体 rank 加一段 reason，不对每条 Tip 给证据或位置。",
+   "提示词要求 rubric 不使用「需同时看两图才成立」的比较措辞（见附录 B.1.1 要点之一），属于措辞约束，不是定位。"
+  ],
+  "detail": "原文未见任何 bbox、区域标注或逐条证据字段。附录 B.1.1 的生成提示含 \"Avoid holistic or comparative language that presupposes knowledge of both outputs\"，让每条 rubric 可独立使用。"
+ },
+ "quality_ctrl": {
+  "summary": "有：验证加精修加丢弃，报告了通过率；没有人工复核清单，也没有报告最终清单本身的准确率。",
+  "points": [
+   "验证：另起一次冻结 VLM 调用，检查按该 rubric 能否复现原偏好标签；不过则最多精修 5 轮，仍不过丢弃。",
+   "报告：约 87% 初始 rubric 不经精修即通过，不足 4% 最终被丢弃。",
+   "去重/归并：由 LLM 做层级归并（隐含去重），按估计诊断价值排序；未见独立的去重算法或人工复核。",
+   "原文自己承认验证只是「弱保护」；高 K 会带入噪声/冗余条目（K=20 的边际 rubric 比 K=1 的更不具判别力）。"
+  ],
+  "detail": "原文 §3.2：the verifier \"acts as a weak safeguard against self-reinforcing errors\"。附录 B.1.2：\"87% of initial rubrics pass verification without refinement, and fewer than 4% are ultimately discarded\"。注意验证用的是生成该 rubric 的同一偏好对，容易偏乐观；原文未报告 rubric 在新样本上的准确率，也无人工审核环节。"
+ },
+ "worth": {
+  "summary": "有对比：加清单后各判官在各基准上涨 1.7 到 6.3 个点，编辑 RL 下游 GEdit 7.54 到 7.85；但未量化推理成本，且编辑数据上单独的 rubric 消融较少。",
+  "points": [
+   "EditReward-Bench（Table 1）：Qwen3-VL-8B 54.01 → 57.22（+3.21）；GPT-5 57.53 → 61.01（+3.48）；Gemini 3.1 Pro 61.23 → 63.27（+2.04）。",
+   "MM-RewardBench2 Edit（Table 1）：Qwen3-VL-8B 59.2 → 65.5（+6.3）；GPT-5 73.8 → 77.5（+3.7）；Gemini 3.1 Pro 77.4 → 79.2（+1.8）。HPDv3：Gemini 76.6 → 78.3。",
+   "位置偏差（Table 5，HPDv3）：直接判官 Δ=30.2 到 34.6；ARR 零样本降到 27.8 到 31.6；ARR w/ guide 降到 8.9 到 10.3（Qwen3-VL-8B 反向准确率 49.9 → 79.8）。",
+   "下游 RL（Table 2）：GEdit-Bench Qwen-Image-Edit-2509 基线 7.54 → RPO-Gemini 3.1 Pro-ARR 7.85；ImgEdit 4.35 → 4.43；对比无 ARR 的 RPO-Gemini 7.79 / 4.39，ARR 额外贡献约 +0.06 / +0.04。",
+   "清单数量（Table 7，HPDv3，Qwen3-VL-8B 零样本）：K=1 69.8、K=5 70.2、K=10 72.1、K=20 74.4；Table 6：固定 Gemini 判官，无 rubric 75.9，Qwen 生成 rubric 77.5，GPT-5 78.3，Gemini 79.2。",
+   "成本：原文只说 K 越大离线生成与验证成本越高，每次比较一次判官调用；未给 token、延迟、调用数的具体数字。"
+  ],
+  "detail": "所有数字来自原文 Table 1/2/5/6/7（含附录 Table 10 的 ±std）。需注意：Table 1 的「w/o ARR」基线是直接让 VLM 判，不是「同一判官用不同清单」；Table 7 的 K 消融在 HPDv3（T2I）而非编辑任务上做；guide 变体用了人工偏好样例，增益主要来自它而非零样本清单（Δ 27.8 到 31.6 对 8.9 到 10.3）。"
+ }
+}

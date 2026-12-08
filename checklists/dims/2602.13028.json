@@ -1,0 +1,76 @@
+{
+ "id": "2602.13028",
+ "short": "Fine-grained MLLM Judge (12 因子)",
+ "one_line": "作者人工写死 12 因子 + 1-7 分 + 证据理由，纯评测不训练",
+ "source": {
+  "summary": "12 个因子是作者人工定的，全局一份，所有样本共用；没有训练阶段，推理时也不现写清单。",
+  "points": [
+   "训练时：原文未给出——论文不训练模型，只做评测与人工对齐 benchmark（原文称数据集可供后续微调/训练奖励模型，但未做）。",
+   "推理时：作者人工写死 3 类 12 因子，每因子一句问题 + 一句定义（Sec 3.2、Table 3），所有样本共用同一份。",
+   "judge 同时看原图、编辑后图、编辑指令（online 设置，无 GT）；offline 设置另加 GT 图。",
+   "因子写法来自「经典艺术与图像分析标准」（原文称 Edit Quality 一组 inspired by classic artistic and image analysis criteria）；其余因子来源原文未给出依据。",
+   "prompt 形式经人工试过三种（一次出全部/按类别带例子/一次出全部+1/4/7 锚点），由人工评审员试用后选定。"
+  ],
+  "detail": "原文 Sec 3.2：「we introduce a set of twelve key judge factors ... organized into three fundamental, high-level categories」（我们提出 12 个关键因子，分三大类）。Appendix G：人工评估者试了三种 prompt 格式，认为第一种（无评分细则）信息不足、第二种（按类别带示例）太啰嗦，最终选第三种（一次出全部因子 + Table 10 评分细则，Fig.8）。注意：第 1 节还写过「13 fine grained factors」，与全文 12 因子不一致，应是笔误（12 因子 + 1 个人工 overall 分）。"
+ },
+ "dims": {
+  "summary": "三大类共 12 条：保留 3、画质/编辑质量 6、指令遵循 3；没有美感和文字渲染。",
+  "points": [
+   "指令遵循 3 条：Alignment（做了指定编辑）、Completeness（指令全做完）、Plausibility（结果在现实中说得通）。",
+   "非编辑区保持 3 条：Unchanged Regions、Global Consistency（风格/布局/色彩）、Identity Preservation（主体身份）。",
+   "画质瑕疵/编辑质量 6 条：Scale Realism、Spatial Relationship、Texture and Detail、Image Quality（噪点/模糊/畸变）、Color and Lighting、Seamlessness。",
+   "美感：无单独维度；其他（文字渲染、安全、事实性）：无。"
+  ],
+  "detail": "Table 3 与 Sec 3.2.1-3.2.3。Image Preservation = Unchanged Regions / Global Consistency / Identity Preservation；Edit Quality = Scale Realism / Spatial Relationship / Texture and Detail / Image Quality / Color and Lighting / Seamlessness；Instruction Fidelity = Alignment / Completeness / Plausibility。Plausibility 放在指令遵循里，实际更接近「合理性/真实感」，与 Edit Quality 有语义重叠；Appendix G 的 prompt 约束里要求各因子边界清晰。人工另给一个 overall 质量分（1-7），共 13 个分数/图。"
+ },
+ "usage": {
+  "summary": "只用于评测和人工对齐：闭源模型按 12 因子零样本打分，再与人工比；不训练、不当奖励。",
+  "points": [
+   "训练时：原文未给出（无训练）。",
+   "推理时：把清单直接写进 prompt 喂给闭源 MLLM（默认 GPT-5-mini，对比 Gemini-2.5-pro），一次调用输出全部 12 因子的 JSON。",
+   "用途：①评测编辑模型的细粒度表现；②与 25 名人工标注对齐的 benchmark；③与传统指标（L1/L2/SSIM/PSNR/LPIPS/CLIP/DINO）对比。",
+   "作者只在文中建议数据集可用于 SFT、训练奖励模型、偏好学习（Appendix F），原文未实际做。"
+  ],
+  "detail": "对应选项⑤只用于评测/标注，兼带①推理时当 prompt 喂给（闭源）模型。原文 Sec 1：「we release a high-quality benchmark for others to leverage for fine-tuning」；Appendix F：人工分数或偏好信号「can be used to train reward models」。均为展望，没有对应实验。"
+ },
+ "judge_agg": {
+  "summary": "每因子 1-7 分整数 + 一句理由，一次出 12 个；没有汇总公式，按因子/编辑类型报均值。",
+  "points": [
+   "单条：7 点 Likert（Table 9：1 Strongly Disagree … 7 Strongly Agree），整数，禁小数。",
+   "理由：每因子 10-25 词，必须引用可见证据，不复述定义、不写推理链（Fig.7 CONSTRAINTS）。",
+   "汇总：原文未给出统一加权公式；Table 1/2 分别按因子、按三大类对 100 张图取均值，并按 6 类编辑类型拆开。",
+   "与人对齐指标：MSE、MAE、ACC、ACC±1、Pearson/Spearman/Kendall、成对偏好准确率（仅取人工分差>2 的对）。"
+  ],
+  "detail": "Fig.7 EVALUATION STEPS：「Assign a score between 1 and 7 (integers only) ... Provide a concise justification (10–25 words)」。单图 pointwise 打分，不做成对对比（成对只用于事后算偏好准确率）。Table 2 中 judge 分普遍高于人工，如 Instruction Fidelity 的 Add 类 judge 6.704 vs 人工 5.486、Edit Quality 的 Add 类 6.222 vs 5.524，即 judge 偏宽松。"
+ },
+ "grounding": {
+  "summary": "没有 bbox 或区域定位，只有每因子一句文字证据。",
+  "points": [
+   "每因子要求 10-25 词理由，须指向「具体可见证据」（Fig.7 CONSTRAINTS 第 3 条）。",
+   "不输出 bbox、mask 或区域坐标；Fig.2 的好/坏样例理由也只是文字描述。",
+   "论文用 Mask SSIM/Mask LPIPS 等 mask 类传统指标做对照，但那是外部指标，不是 judge 输出。"
+  ],
+  "detail": "Fig.7：「The justifications must reference specific visible evidence (not speculation)」。Fig.2 样例如 Unchanged Regions 的 7 分理由「Background landscape, road, and distant buttes remain identical」，仅为自然语言描述。"
+ },
+ "quality_ctrl": {
+  "summary": "因子本身没做验证；质量靠 25 人五人一评的人工 benchmark 来检验 judge，而不是检验清单。",
+  "points": [
+   "未报告因子清单本身的准确率，也无清单的过滤、去重或修订流程。",
+   "judge 的质量用人工标注检验：25 名标注者、100 个 HumanEdit 任务、每任务 5 人打分、每人评 20 张。",
+   "prompt 版本由人工试用三种后选定（Appendix G）。",
+   "标注者一致性：用 inter-rater 指标（Appendix 有定义），原文正文未给出具体 kappa 数；Limitations 承认聚合分数会掩盖标注者分歧。"
+  ],
+  "detail": "Sec 4.2：「each task is rated by five annotators. We recruited 25 participants, with each evaluating 20 randomly sampled images」。100 任务来自 HumanEdit 均匀随机采样，覆盖 Add 9 / Remove 34 / Replace 18 / Action 23 / Counting 10 / Relation 6（Table 4），gpt-image-1 出图。样本量小、Relation 仅 6 张，分编辑类型的结论噪声大。"
+ },
+ "worth": {
+  "summary": "没做「有清单 vs 无清单」的消融；做了 prompt 格式与模型的消融，结论是清单写得细不一定更像人。",
+  "points": [
+   "有清单 vs 无清单：原文无此消融（没有单一总分 judge 作对照）。",
+   "Prompt 格式（Table 6/7，GPT-5-mini）：带示例的按类别 prompt（Fig.9）最贴近人，如 Alignment Pearson 0.593，高于 Main(Fig.7) 的 0.459 和 Factor-level Rubrics(Fig.8) 的 0.377；成对偏好总准确率 0.52 / 0.44 / 0.40。",
+   "各因子相关性很不均：Alignment/Completeness 约 0.45-0.59；Identity Preservation 用 Main 时 Pearson 为 -0.067，Global Consistency 仅 0.133，保留类因子对齐弱。",
+   "换模型：GPT-5-mini 比 Gemini-2.5-pro 与人对齐更好（Table 11）。对比传统指标：Table 8 中 judge 均值 0.785 vs 人工 0.781，传统指标如 SSIM 0.499、CLIP Image 0.912，不贴近人。",
+   "成本：原文无 token/延迟/调用次数报告；一次调用出 12 因子，论文称合并输出更简单一致但可能模糊维度间差别。"
+  ],
+  "detail": "Table 6：「Main achieves ... lower correlation and higher error, indicating that jointly evaluating all factors within a single prompt can obscure nuanced distinctions」。注意原文叙述前后矛盾：5.3 与 E.3 一处称 Main 对 Instruction Fidelity 相关性最高，但 Table 6 数字显示 Category wise 才最高；本分析以表中数字为准。论文最终默认用 Fig.8 带 1/4/7 锚点版（出于人工试用印象），而数字上它并非最优。"
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "id": "2605.09269",
+ "short": "DeltaRubric",
+ "one_line": "同一个 MLLM 看图+两条回答现写 2-4 条分歧核查清单，再自己逐条验，RL 联合训",
+ "source": {
+  "summary": "清单是模型自己现写的，每个样本一份：同一个 Qwen3-VL 先当 Planner 写、再当 Verifier 用，训练和推理都是这样，没有人工或闭源模型出清单。",
+  "points": [
+   "训练时：学生模型（Qwen3-VL-4B/8B Instruct）自己当 Planner，每个 prompt 采样 N=5 份候选清单，靠 RL 奖励逐步变好；没有闭源模型或人工写清单。",
+   "推理时：同一模型先写清单再执行清单，每个样本现写，没有全局固定清单。",
+   "Planner 看的是图 + 问题 + 两条候选回答（x=(I,q,yA,yB)），目标是找出两条回答真正分歧处；这是对「回答」的清单，不是针对生成图的清单。",
+   "清单要求中立、不偏向任一回答，生成后还有一步过滤来保证中立。",
+   "训练数据：从 RLAIF-V 随机抽 30K 条（图、问题、两条回答、偏好标签），并做了与评测集的去污染。"
+  ],
+  "detail": "原文 3.2：'the Planner generates a checklist c ~ pi_theta(. | x)... identifying exactly where the two candidate responses fundamentally disagree. We prompt the model to output a strictly neutral, evidence-seeking checklist without expressing a preference for either candidate. A post-generation filtering step is applied to further enforces this impartiality.'（Planner 输出严格中立的核查清单，生成后另有过滤步骤保证中立。）4.1：'we randomly sample 30K instances from the RLAIF-V dataset'。Planner 的 prompt 规定写 2-4 条编号检查（附录 A.6）。过滤步骤的具体规则原文未给出。"
+ },
+ "dims": {
+  "summary": "全是指令/事实遵循一类：只核查两条回答在图上说得对不对（颜色、数量、位置、有无物体），没有保持、画质、美感维度。",
+  "points": [
+   "映射：基本都属于「指令遵循/事实一致性」（对图里内容的事实性核查）；非编辑区保持、画质瑕疵、美感：原文无。",
+   "每份清单 2-4 条，每条只验一个具体事实/关系/约束，常带 'not X' 对照（如 'checkered umbrella, not just any umbrella'）。",
+   "清单里的维度由样本现生成，原文未做类别统计；Fig3-6 样例涉及物体属性、有无、位置、数量。",
+   "对照基线 Static Rubric 固定 5 条（直接回答、事实一致、识别关键视觉信息、推理、清晰完整），属通用事实性/推理/完整性。"
+  ],
+  "detail": "原文给出的例子：'Is the woman holding a checkered umbrella, not just any umbrella?'、'Is there no visible car traffic on the street...'、'Does the tissue box have a green exterior or cover?'。Planner 描述为 'concrete visual attributes, object counts, spatial relations, or hallucinated claims'。任务是多模态奖励模型评测（VL-RewardBench：General/Hallucination/Reasoning），不涉及图像编辑。"
+ },
+ "usage": {
+  "summary": "清单既是推理时的判断步骤（学生自己写自己验），也是 RL 里的中间信号；不蒸馏、不靠闭源模型打分。",
+  "points": [
+   "推理时：②学生自己生成清单，再按清单逐条核查并给出 Winner；上线形态就是 Planner+Verifier 两步都由学生输出。",
+   "训练时：④直接当 RL 奖励的一部分：Planner 奖励 = 有清单判对 - 无清单判对（R_plan = I(zi=z*) - I(z0=z*)）。",
+   "Verifier 奖励 = 判对 + λ·max(0, 有清单判对 - 无清单判对)，λ=0.4。",
+   "打分用的是廉价 probe prompt（不展开推理的快速判决）；组内标准化优势，Planner 与 Verifier 优势分开算，再合成一个联合 GRPO 损失。",
+   "基于 EasyR1，N=5 份清单 + M=5 条验证轨迹每 prompt。"
+  ],
+  "detail": "原文 3.3：'a checklist receives +1 reward if it flips an incorrect no-rubric baseline verdict to correct, -1 if it misleads the verifier into an error, and 0 otherwise.'（把错判翻对 +1，带偏成错 -1，否则 0。）'The Verifier is instructed to treat the checklist as a shortlist of checks to execute, ignoring any checks that are hallucinated or contradicted by the image.'（无关、幻觉或与图矛盾的条目可忽略。）训练只依赖偏好标签 z*，原文未提蒸馏。"
+ },
+ "judge_agg": {
+  "summary": "每条写证据并标 Favors A/B/Neither，最后由模型写一句话汇总并强制二选一；没有加权公式。",
+  "points": [
+   "单条判法：Verifier 对每条写 Analysis（证据 + 'Favors: A/B/Neither'）。",
+   "汇总：模型在 Justification 里综合各条 Favors，最后输出 Winner: [[A]] 或 [[B]]；原文未给数值聚合公式。",
+   "形式是成对强制二选一（没有平局选项），不是分档或打分。",
+   "清单条目是中立的是否类问句，不含权重字段。"
+  ],
+  "detail": "Fig3 样例输出：'Analysis: 1. ... Favors: Neither. 2. ... Favors: B. Justification: Response B is more accurate... Therefore, B is better. Winner: [[B]]'。此处 Neither 条目不计入，由模型自行综合。"
+ },
+ "grounding": {
+  "summary": "有证据但没有框：每条要写对图的观察和对两个回答的引用，不指到具体坐标或区域。",
+  "points": [
+   "每条 Analysis 都写观察到的图像事实（如 'No cars are visible; only pedestrians and a bus'），并引用两条回答对应原话判对错。",
+   "没有 bbox、区域或坐标；位置只出现在问句文字里（如 'lower-left corner'）。",
+   "论文把这种逐条对图取证称为 grounded visual verification，用来对抗只看文字先验的 lazy judging。"
+  ],
+  "detail": "Fig3：'Response A says \"cars driving on the road\", contradicted.'（引用回答原话并与图对照。）清单中位置信息只在问句文字里，如 'Is there a tissue box visible on the countertop in the lower-left corner of the image?'。"
+ },
+ "quality_ctrl": {
+  "summary": "清单质量不靠人审，靠 RL 奖励自动筛：能把错判翻对的清单加分，带偏的扣分；没有单独报清单本身的准确率。",
+  "points": [
+   "训练内的质量控制：Planner 奖励 = 清单让判决变对的净增益，天然惩罚误导性清单。",
+   "中立性靠 prompt 要求 + 生成后过滤（细节原文未给出）。",
+   "间接指标：Planner probe accuracy（被清单引导的快速判决的正确率）随训练上升（Fig 2c），当作清单质量代理。",
+   "没有人工复核或清单事实准确率的报告。",
+   "Verifier 被允许忽略与图矛盾的清单条目，等于推理时的容错。"
+  ],
+  "detail": "Fig 2 说明：'Planner probe accuracy, an intermediate proxy measuring the fraction of sampled checklists that successfully guide a lightweight verdict probe to the correct ground-truth winner.'；奖励设计消融见 Table 4（相对奖励优于绝对奖励）。"
+ },
+ "worth": {
+  "summary": "有消融且有数：8B 在 VL-RewardBench 上，有清单比不用清单高 8.1 分、比固定清单高 4.8 分，Reasoning 项最明显；成本原文未给。",
+  "points": [
+   "VL-RewardBench Overall，Qwen3-VL-8B（Table 1/5）：无清单 72.0（Table 5 写 72.1）、静态清单 75.3、DeltaRubric 80.1；4B：73.2（Table 5 写 72.8）、74.3、77.5。",
+   "Reasoning 子项 8B：无清单 48.3，静态 59.6，DeltaRubric 72.6，比静态 +13.0（Table 5）。",
+   "Planner 不训（Frozen）Overall 78.8，训了 80.1；Reasoning 66.3 对 72.6（Table 3）。",
+   "Planner 不看图只看两条回答：Overall 79.1，看图 80.1（Table 7）。",
+   "Multimodal RewardBench：8B 比基座 +5.5、比无清单 +4.5（正文）。",
+   "成本（token、延迟、调用次数）：原文无此项。多一次 Planner 生成，训练还要每份清单一次 probe，原文未量化。"
+  ],
+  "detail": "Table 1：Qwen3-VL-8B Instruct 基座 Overall 61.3，+No rubric 72.0，+DeltaRubric 80.1（Macro 54.2/63.4/73.5）；4B 基座 54.9，No rubric 73.2，DeltaRubric 77.5。Table 4：奖励用绝对准确率 Overall 77.6，用相对增益 80.1。Table 6（text-only RewardBench）8B：基座 81.4、无清单 81.9、DeltaRubric 84.6。注意：Table 1 与 Table 5 的无清单行数值略有出入（73.2 对 72.8，72.0 对 72.1），原文未解释。静态清单为通用 5 条（附录 Static Rubrics），无清单对比用同一 RL 微调。"
+ }
+}

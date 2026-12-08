@@ -1,0 +1,78 @@
+{
+ "id": "2605.07477",
+ "short": "ReasonEdit / RE-Reward",
+ "one_line": "清单评的是评语质量:三维固定,隐式回归当 GRPO 奖励",
+ "source": {
+  "summary": "没有逐样本清单:三个维度(逻辑性/准确性/有用性)人工写死,而且被评的对象不是图,是模型写的 CoT 评语。",
+  "points": [
+   "训练时:3 维 × 5 档的 rubric(Table 6)由人工定,全局一份,不随样本变。",
+   "训练时:被评的评语由 9 个小 MLLM(含 Qwen3-VL-8B、InternVL3.5-8B、GPT5-Flash)看原图+编辑图+指令生成,5 名人工标注员按 rubric 打 1-5 分。",
+   "训练时:12K 高质 CoT 另由 ChatGPT-5.4 / Gemini-3 系列以 50 条手写 CoT 做 few-shot 生成,再过滤和人工复核。",
+   "推理时:RE-Reward 不显式写清单,3 个维度内化在回归头里,每次直接输出三个分。",
+   "零样本对照版 prompt 只给每维 1/3/5 三档的简版 rubric,全局固定。"
+  ],
+  "detail": "原文 3.1:“Logicality assesses the soundness of its reasoning. Accuracy verifies it is factually correct and free of hallucinations. Usefulness measures whether it provides valuable, evidence-based insights.”(逻辑性/准确性/有用性,评的是 CoT 本身)。3.2.1 CoT 生成:“processed by 9 small-scale MLLMs such as Qwen3-VL-8B, Intern-VL-3.5-8B and GPT5-Flash”,共得 113,898 条评语;生成评语的输入是原图、编辑图、指令三者。附录 B.4 为人工评分指南,附录 C.6 为奖励模型 prompt。ReasonEdit 自己评图时用的另一套三项(Visual Quality / Editing Alignment / Content Preservation)是写在生成 prompt 里的(附录 B.5 模板),也是固定的。"
+ },
+ "dims": {
+  "summary": "评语质量三维(逻辑/准确/有用),不是评图;ReasonEdit 评图用画质/指令对齐/内容保持三项。",
+  "points": [
+   "奖励模型的 3 维都属于「其他」:评语逻辑性、准确性(对原图/编辑图/指令是否幻觉)、有用性(能否诊断)。",
+   "每维 5 档共 15 条档位描述(Table 6),不是逐条是否清单。",
+   "ReasonEdit 评图的三项:Visual Quality(画质瑕疵+自然度)、Editing Alignment(指令遵循)、Content Preservation(非编辑区保持),各至少 2 个要点,美感无单列。",
+   "没有文字渲染、安全等其他类。"
+  ],
+  "detail": "附录 B.5 生成模板:“1. Visual Quality (Naturalness of the edit and image) E.g., lighting, clarity, color, details, realism … 2. Editing Alignment (Adherence to editing instructions) … 3. Content Preservation (Content consistency)”,要求每维 “at least two points”。奖励模型 prompt(C.6):“logicality: internal consistency, coherent reasoning, and absence of contradictions; accuracy: factual alignment with the source image, edited image, and editing instruction; usefulness: specificity, diagnostic value, and usefulness for reward modeling.”"
+ },
+ "usage": {
+  "summary": "④当 RL 奖励(给 CoT 评语打分训策略)+⑤零样本评测;不是把清单喂给学生。",
+  "points": [
+   "训练时:RE-Reward(Qwen3.5-4B + AdaLoRA + 回归头)输出三分,按 0.3/0.4/0.3 加权后作 GRPO 终端奖励,训练 ReasonEdit(Qwen3.5-9B)。",
+   "训练时:SFT 阶段先用 12K CoT + EBench-18K 纯打分样本训,GRPO 里加 Huber 辅助损失稳住回归头。",
+   "推理时:ReasonEdit 直接输出评语+三分;RE-Reward 有 score-only 模式(prefill 末 token 即可出分,不需生成评语)。",
+   "评测用:在 ReasonEdit-Reward-113K 上拿零样本 MLLM 当评语质量判官做对比(⑤)。"
+  ],
+  "detail": "原文 5.3:“we sample a group of G = 4 distinct output responses from the old policy model. For each generated response, we assign a terminal reward R_RM = 0.3 s_log + 0.4 s_acc + 0.3 s_use”。附录 F.1:score-only 模式 “saves a lot of time and would be useful as an online reward model, with exactly the same performance as CoT enabled”。清单文字本身没有当 prompt 喂给策略模型。"
+ },
+ "judge_agg": {
+  "summary": "人工 1-5 分 Likert;模型回归出连续分;三维加权求和,准确性权重最大。",
+  "points": [
+   "人工:每条评语 5 人打分,剔除 1 名结构性偏差标注员,经标注员级 ECDF+中点平滑+取平均+probit 映射成连续目标。",
+   "模型:回归头输出三个连续分,Huber loss 训练。",
+   "汇总:R = 0.3×逻辑 + 0.4×准确 + 0.3×有用,理由是事实正确是另两项的前提。",
+   "零样本 MLLM 版输出 JSON {score, reason},临界给 2/4。",
+   "不另加格式奖励和分数回归奖励。"
+  ],
+  "detail": "原文:“we omit format-following and score-regression rewards, as the SFT model already handles formatting effectively, and the regression outputs are deterministic for a given prompt.”标注一致性:Kendall's W 0.69-0.80,ICC 0.56-0.69(3.2.2)。"
+ },
+ "grounding": {
+  "summary": "评分标准本身不要求指位置;CoT 要求先描述原图/编辑图再评,只有文字证据,没有 bbox。",
+  "points": [
+   "生成模板要求先写 [Original Image Description] 和 [Edited Image Description],再写评价。",
+   "有用性档位要求「有证据支撑」,但无框、无区域坐标。",
+   "回归头输出只有分数,没有证据字段。"
+  ],
+  "detail": "附录 B.5 模板:“[Original Image Description] What is the content of the original image? [Edited Image Description] …”。全文未见 bbox 或区域定位。"
+ },
+ "quality_ctrl": {
+  "summary": "重点在标注和筛选:剔除偏差标注员、算一致性、双条件过滤、专家复核;rubric 本身没单独验证。",
+  "points": [
+   "剔除 1 名结构性偏差标注员,报告 Kendall's W 0.69-0.80、ICC 0.56-0.69。",
+   "12K CoT 筛选:人工各维分 >0.7(归一化),且生成分与 EBench-18K 人工 MOS 偏差在 0.3 内。",
+   "ChatGPT-5.4 生成的 5K CoT 同样过滤大偏差样本并人工复核。",
+   "合并后经结构不匹配过滤和图像编辑专家复核,得 12K 条(覆盖 67.13% 的图对)。",
+   "rubric 本身的准确率/修订过程原文未给出。"
+  ],
+  "detail": "原文 3.2.3:“(1) The human-labelled scores on every dimension surpass 0.7; (2) The generated scores … deviation from the EBench-18K human MOS is within 0.3 on every dimension.” 随后 “after structural mismatch filtering and comprehensive human review by experts in image editing and evaluation, we yield a balanced, high-fidelity dataset of 12K CoT samples”。"
+ },
+ "worth": {
+  "summary": "没有「有清单/无清单」消融;有「SFT/GRPO/两阶段」和池化锚点消融。奖励模型明显胜过零样本大模型。",
+  "points": [
+   "原文无「用清单 vs 不用清单」消融。",
+   "Table 1(113K,SRCC 逻辑/准确/有用):RE-Reward 0.8958/0.9323/0.9428;Gemini-3-Flash 0.8438/0.8587/0.8676;ChatGPT-5.4 0.7539/0.8532/0.8660;Qwen3-VL-8B 0.5386/0.3947/0.3487。",
+   "Table 4(Qwen3.5-VL-9B,MOS 列):基座 0.4960,+GRPO 0.8435,+SFT 0.9027,SFT+GRPO 0.9316;GPT5 零样本 0.4826。",
+   "Table 12 池化锚点:prefill 输出 SRCC 0.932、格式稳定 100%,优于 [Final Assessment] 0.915 和 <SCORE_ANCHOR> 0.907。",
+   "成本(Table 13):RE-Reward 训练 4×4090 11.4h;ReasonEdit SFT 14.6h;GRPO 4×A6000 110h;推理 1s/样本(score-only)对 20s/样本(带 CoT)。"
+  ],
+  "detail": "Table 4 与 Table 12 为原文数字;Table 1 对比对象均零样本评语打分。注意 Table 4 的 MOS 列是评语与人工的相关性,不是修图任务的最终指标。"
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "id": "2610.26740", "short": "CheckDistill",
+ "one_line": "闭源模型现写带bbox清单只做训练特权信息，自蒸馏成直出四分的学生",
+ "source": {
+  "summary": "训练时 Gemini-3.0-Flash 只看原图+指令、每个编辑条件现写一份清单；上线时学生模型不写清单。画质（PQ）用人工写死的固定 rubric。",
+  "points": [
+   "训练时：每个编辑条件 h=(指令,原图) 用 Gemini-3.0-Flash 生成变长清单 C（M 条），生成时不看任何候选结果图。",
+   "同一条件下的所有候选共享同一份清单，保证评判标准一致。",
+   "SC 判官（Gemini-3.0-Flash）再看候选图，逐条核验出 item 级判决 J，并总结为维度理由 A 和 IF/AP/CP 三个分数。",
+   "PQ 不用清单：固定通用 rubric，只看出图（不看原图）。",
+   "推理时：学生只输入(指令,原图,出图)，直接输出 [IF,AP,CP,PQ] 四个分数，不生成清单。"
+  ],
+  "detail": "原文 Sec 3.2: \"for each editing condition h, we use Gemini-3.0-Flash to generate a variable-length checklist C = {cj}, without access to any candidate result ... The same checklist C is shared across all candidates under the same editing condition\"（不看候选、同条件共享）。PQ: \"we adopt a fixed rubric shared across all samples and assess PQ directly from the edited image without reference to the source image\"。结论 Sec 5: 学生 \"requires neither checklist inputs nor explicit reasoning at inference time\"。生成提示词见附录 E.1（Checklist Construction Template）：先描述原图可见元素，再拆解指令的增/删/改，再拆成可独立验证的条目。"
+ },
+ "dims": {
+  "summary": "清单只覆盖指令遵循 IF、对象属性保持 AP、其余内容保持 CP 三类；画质 PQ 单独走固定 rubric，没有美感维度。",
+  "points": [
+   "IF（指令遵循）：要对涉及的物体执行的具体编辑动作，每个操作拆成原子项。",
+   "AP（被编辑物体的属性保持，如身份、面部特征）：属于「可控/保持」一类。",
+   "CP（未被编辑的其余对象保持不变，内容固定写为 \"Keep this object unchanged.\"）：对应非编辑区保持。",
+   "PQ（真实感、清晰度、伪影、结构合理性、光照/透视一致性）：固定 rubric，不是清单项，对应画质瑕疵。",
+   "条数：每个条件变长。Fig.2 示例 20 条（IF 16 + AP 2 + CP 2）；附录仓鼠例 5 条（IF 3 + AP 2）；无美感、文字渲染、安全等其他类。"
+  ],
+  "detail": "Sec 3.1: SC 含 IF/AP/CP 三维，PQ 度量整体视觉质量，四个分数都在 0–9 离散量表。映射到统一分类：指令遵循=IF；非编辑区保持=AP+CP；画质瑕疵=PQ；美感=无；其他=无。总条数以示例为准，原文未给出全数据集平均条数。"
+ },
+ "usage": {
+  "summary": "清单只在训练期当「特权信息」做自蒸馏，学生上线不看不写清单；学生最终当 RL 奖励模型。",
+  "points": [
+   "训练时 ③：Gemini 按清单打分得到标签 g、判决 J、理由 A；清单+J+A 只喂给老师（学生自己的另一个视角）。",
+   "Stage I SFT（10K）：混合两种格式——直接出四分，以及给定清单后输出判决+理由+分数。",
+   "Stage II CR-OPSD（全部 40K）：老师=同一模型+特权信息 z=(C,J,A)，学生无特权，在学生自己采样的轨迹上做 top-K 蒸馏。",
+   "推理时 ④：学生不输出清单、不推理，约 10 个输出 token 给出四个分数分布，取期望值做 DiffusionNFT 奖励。",
+   "对照：清单也可当推理 prompt 喂给零样本模型（Fig.5 的 input scaling），但这不是最终方案。"
+  ],
+  "detail": "Sec 3.3: \"CR-OPSD builds on OPSD by using the structured evidence z = (C, J, A) as privileged information and introducing reliability-aware weighting to reduce the influence of inaccurate teacher predictions\"。奖励用 R = R_SC^λ × S_PQ^(1-λ)，经 DiffusionNFT 训练编辑模型（Table 2）。注意消融显示老师不应再看到真值分数 g（Table 3a）。"
+ },
+ "judge_agg": {
+  "summary": "判官逐条核验清单项、再给四个 0-9 分；汇总是 IF/AP/CP 加权和再与 PQ 取加权几何平均。",
+  "points": [
+   "逐条：SC 判官对每条清单项给判定（Pass/Fail 类）并写理由（Fig.2 里为 Observation Match + Pass/Fail）。",
+   "维度分：IF、AP、CP、PQ 各 0-9 整数分；SC 总分另给一位小数。",
+   "SC 汇总 R_SC = 0.4·IF + 0.35·AP + 0.25·CP；总奖励 R = R_SC^0.8 · S_PQ^0.2。",
+   "学生输出的是各维度分数分布，用期望值（Eq.8）得连续分，而非 argmax。",
+   "判官模板里有 IF<=3 时总分上限 4 的硬约束（见提示词）。"
+  ],
+  "detail": "Sec 4.1: \"the IF/AP/CP weights are set to (0.4, 0.35, 0.25), with SC/PQ exponents of 0.8/0.2\"。Eq.1 为加权几何平均。Eq.8: 对 0–9 分数 token 的概率重新归一化后求期望，「preserves uncertainty over the ordered score space」。逐条判决格式和 IF<=3 约束来自附录 E.2 judge 模板及 Fig.2 的抽取；原文正文未单列每条是二值还是多档，示例只见 Pass/Fail。"
+ },
+ "grounding": {
+  "summary": "有。每条清单项带 object、location 和 bbox_2d 框，判官判决还要写观察到的内容作为证据。",
+  "points": [
+   "每项含 checklist_id、type、object、location、bbox_2d、content。",
+   "bbox_2d 为 [x1,y1,x2,y2]，归一化到 0-1000 整数，框的是原图里该物体的可见范围。",
+   "新增物体给预期生成区域；无法确定则为 null；多参考图再加 ref_image。",
+   "判官逐条写 reason / Observation Match，等于给每个结论配观察文字。"
+  ],
+  "detail": "附录 E.1 规则 4 BBox Localization: \"Each checklist item must include bbox_2d ... For an IF item involving a newly added object that does not exist in the reference image, set bbox_2d to the expected generation region; if the expected region cannot be determined, set it to null.\" 规则 1 要求每条都落在原图可见内容或指令之上（Groundedness），规则 5 要求自检 bbox 与实际位置一致。原文未说判官是否被喂框的裁剪图，只见 bbox 存在于清单里。"
+ },
+ "quality_ctrl": {
+  "summary": "清单本身没有人工复核或准确率报告，靠提示词约束；标签靠人类偏好一致性过滤，老师靠可靠度加权。",
+  "points": [
+   "清单生成提示词内置 Groundedness、Atomicity、Self-Check 三条规则（只能写在原图或指令里能看到的东西）。",
+   "原文未报告清单本身的准确率，也未提及人工复核清单或去重。",
+   "标签过滤：用人工成对偏好，按 Eq.1 聚合后 R_w > R_l 才算一致，保留与人类偏好一致的最大子集。",
+   "老师可靠度：用老师期望分与标注分的差距做 [0.8,1.2] 的位置级权重，降低错误老师的影响。"
+  ],
+  "detail": "Sec 3.2 Preference-Consistency Filtering: \"we retain the largest subset whose induced ranking agrees with all available human preferences among the retained candidates\"。这个过滤验证的是 Gemini 标注的分数而不是清单。Sec 3.3 的可靠度权重 r_t = r_min + (r_max-r_min)(1-cos(π·r_unit))/2，Sec 4.1 设 [0.8,1.2]。"
+ },
+ "worth": {
+  "summary": "值：同一个9B模型，加清单+判决当输入从55.76%升到70.60%，蒸馏后无清单直出72.30%，输出token约为SFT推理版的1/70。",
+  "points": [
+   "MMRB2（Qwen3.5-9B，Fig.5）零样本直出 55.76% -> 给清单 58.90% -> 给清单+判决 70.60%。",
+   "SFT 直出 63.50%、SFT 生成清单+判决 67.70%；CheckDistill 72.30%（比两者高 8.80 和 4.60 点）。",
+   "成本：SFT 推理约 700 token，CheckDistill 约 10 token，约 1/70。",
+   "Table 3a 老师特权信息消融（MMRB2/MER-Bench/EditReward-Bench）：仅清单 C 72.10/54.83/82.10，C+J+A 72.30/56.67/82.90；清单消融差距小，且再加真值分数 g 反而降到 70.10/55.83/81.30。",
+   "Table 3b：去掉可靠度加权 70.00/55.00/82.10，完整 CR-OPSD 72.30/56.67/82.90。"
+  ],
+  "detail": "Sec 4.3 原文: \"CheckDistill reaches 72.30% with about 10 output tokens ... Compared with the approximately 700-token SFT reasoning configuration, CheckDistill achieves higher accuracy with approximately 1/70 of the output tokens\"。下游 Table 2 为用该奖励训练编辑模型的结果，原文未与无清单奖励单独对照的数字在此摘出。注意：原文没有「同一学生去掉清单特权信息做自蒸馏」的纯消融（即老师不给清单只给分数）；Table 3a 只在特权信息的构成之间比较，最接近的是 Fig.5 的输入/输出扩展对比。"
+ }
+}

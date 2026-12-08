@@ -1,0 +1,74 @@
+{
+ "id": "2611.07301",
+ "short": "ArtiVidRM",
+ "one_line": "逐视频开放式瑕疵清单(带1-3严重度)，模型自写后直接给1-10总分",
+ "source": {
+  "summary": "没有固定清单。训练数据由两个大模型逐视频现写瑕疵再融合、核验；推理时学生模型(Qwen3-VL-8B)自己逐视频写。",
+  "points": [
+   "训练时：Gemini-2.5-Pro 和 Qwen3-VL-32B 两个检查员各自看视频对、提示词(并先预测偏好)后逐视频写瑕疵(描述+严重度1-3)；预测偏好至少两项与人工一致才收，否则重试一次，两次不过丢弃。",
+   "训练时：DeepSeek-V4-Flash(纯文本)把两份清单合并去重、规范描述；只有一个检查员提的，严重度减1。",
+   "训练时：Qwen3-VL-32B 当 verifier 重看视频，删掉无法直接看到的瑕疵(删 26.8%)。",
+   "推理时：学生模型看提示词+生成视频，自己输出瑕疵清单再给分；每个视频现写，开放词表，原文无固定类别表。"
+  ],
+  "detail": "Original: 'we employ Gemini-2.5-Pro and Qwen3-VL-32B as independent inspectors... DeepSeek-V4-Flash as a text-based consolidator' (Sec 3.1)。数据底座为 VideoGen-RewardBench(26.5K 三元组，含人工偏好标签)，最终保留 22,640 个视频对，核验后平均 6.11 条/视频。检查员看的是视频本身而非仅指令。"
+ },
+ "dims": {
+  "summary": "基本只有视频生成的画质/运动瑕疵，没有按维度拆清单；对修图要自己映射。",
+  "points": [
+   "数据按人工三个方面标签(Visual Quality、Motion Quality、Text Alignment)做偏好对齐，但清单本身是一个平铺列表，不分类。",
+   "清单条目多是画质瑕疵(变形、融合、纹理、饱和度过曝)和运动瑕疵(静止、突变)，也含少量指令遗漏(如没做出提示词要求的动作)。",
+   "没有非编辑区保持、美感、安全等独立维度；原文无各类条数。"
+  ],
+  "detail": "Fig.2 样例有「视频未展示射箭者放箭，忽略了提示要求的关键动作」(指令遵循类)和「弓弦穿过胸甲」「手指融合」(画质/物理瑕疵)。原文未给类别条数统计，原文没有固定瑕疵类别总表。"
+ },
+ "usage": {
+  "summary": "先SFT再GRPO让学生学会自己写清单并给分；清单当中间表示，奖励模型输出还可当RL奖励和生成器反馈。",
+  "points": [
+   "训练时：清单作 SFT 目标(学生学写)，再 GRPO 多奖励：格式、清单召回(对参考清单语义覆盖)、偏好一致、长度惩罚。",
+   "推理时：②学生自己写清单再打分，不依赖闭源模型。",
+   "下游：训好的 RM 当 Flow-GRPO 奖励优化 Wan2.1-1.3B(④)；也把清单转成自然语言反馈追加到 prompt，让 Veo 3.1 二次生成。",
+   "部分③：闭源模型产出的清单经融合核验后作为蒸馏数据，上线时学生仍输出清单。"
+  ],
+  "detail": "奖励 R = 0.15*r_fmt + 0.40*r_rec + 0.45*r_pref - 0.05*p_len；rollout 8，lr 2.5e-7，KL beta 0.01。成对比较时两轮对话分别看视频 A、B。"
+ },
+ "judge_agg": {
+  "summary": "每条是带1-3权重的瑕疵，最后由模型直接给1-10总分，不用公式汇总；成对靠分差加平局阈值。",
+  "points": [
+   "单条：issue 文本+严重度 weight(1 minor/2 moderate/3 severe)；无则空列表。",
+   "汇总：score 由模型直接输出，原文无 score=f(weights) 公式。",
+   "成对：比较 sA 与 sB，平局阈值 tau=2。",
+   "清单召回奖励：LLM 语义匹配参考瑕疵，同一参考只算一次。"
+  ],
+  "detail": "原文：'determined by the score difference using a tie threshold tau'；输出格式 {defects:[{issue,weight}],score}。"
+ },
+ "grounding": {
+  "summary": "只有文字描述，部分条目带时间戳或物体位置，没有框。",
+  "points": [
+   "每条是一句可观察的描述，如『右侧白长椅出现又消失』，指出对象和位置。",
+   "部分样例带时间(如 'At 0:03'、'From 0:04 to 0:05')。",
+   "没有 bbox/区域坐标；verifier 用来核对是否有可见证据，但原文未给其提示词和输出样例。"
+  ],
+  "detail": "Fig.2/Fig.3 样例中出现 'At 0:03, the archer's right hand...'。无框和区域标注。"
+ },
+ "quality_ctrl": {
+  "summary": "多层过滤加专家抽检：偏好一致门槛、融合去重、视频核验、六人抽检，报了清单准确率。",
+  "points": [
+   "检查员预测偏好须有至少两项与人工一致才收。",
+   "融合去重，单检查员项降权。",
+   "verifier 删 26.8% 不可见瑕疵。",
+   "六位专家各标50个视频(20个共享)；清单召回87.84%、精确84.37%，Fleiss kappa 0.78。"
+  ],
+  "detail": "原文：'the pipeline achieves a recall of 87.84% and a precision of 84.37%... Fleiss kappa... 0.78'。"
+ },
+ "worth": {
+  "summary": "有消融(Table 2)，但对比的是训练组件，不是「有清单 vs 无清单」；Base 模型不训练清单时明显更差。",
+  "points": [
+   "Table 2：GenAI-Bench w/oT：Base 0.497，w/o SFT 0.431，w/o 召回奖励 0.624，w/o 长度惩罚 0.605，完整 0.753。",
+   "VisionRewardDB w/oT：Base 0.411 -> 完整 0.697；VBench-2.0 w/T：Base 0.508、完整 0.572(w/o SFT 0.580 略高)。",
+   "清单平均长度：Base 1.7、w/o SFT 5.9、完整 4.7、w/o 召回 4.0、w/o 长度惩罚 2.7。",
+   "下游：Wan2.1-1.3B 人评 60% 偏好优化后(平局14%)；Veo3.1 二次精修人评 71%(平局18%)。",
+   "没有「同一模型直接给分 vs 先写清单再给分」的直接对比；成本(token/延迟)原文未给出。"
+  ],
+  "detail": "Table 1 外域准确率(w/oT)：GenAI-Bench 0.753(VideoAlign 0.726)，VBench-2.0 0.524，MonetBench 0.697(VisionReward 0.721)。"
+ }
+}

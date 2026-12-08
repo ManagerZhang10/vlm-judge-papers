@@ -1,0 +1,80 @@
+{
+ "id": "2610.02967",
+ "short": "Arena Pref+Rubric（T2I 后训练）",
+ "one_line": "离线一次性生成忠实度DAG+约束清单，Qwen3.6-27B当RL判官，与偏好RM分轴归一并门控否决",
+ "source": {
+  "summary": "清单由闭源Gemini按每个prompt离线写一次存库，训练时没人参与；RL循环里只有Qwen3.6-27B答题。",
+  "points": [
+   "训练时：gemini-3-pro-preview 只看训练prompt（不看图）拆忠实度DAG，10k prompt共182,230题（均18.2、中位17、最大70）。",
+   "训练时：gemini-3.1-pro-preview 一次调用同时写约束清单（26,213题）、intent标签（strict/neutral/open）和防作弊适用性。",
+   "防作弊检测题只有2道，人工固定（文字乱码、写实偏移），不按prompt生成。",
+   "推理时：学生（T2I生成模型）不用清单；清单只在训练奖励和评测中出现。",
+   "每个prompt各现写一份并与prompt一起存库，非全局固定清单。"
+  ],
+  "detail": "原文A.3: \"All checklists and intent labels are generated offline, once per training prompt, and stored alongside the prompt; the only model called inside the RL loop is the yes/no checklist judge served with vLLM.\"（清单全部离线、每个prompt生成一次并存库，RL循环里只调用yes/no判官。）忠实度沿用Arena-T2I-Hard的做法（LLM离线拆成树状清单）。Ideogram-4另有OCR轴，要渲染的文字span一次性抽出存为元数据。Gemini写清单时看到的输入：原文只说针对训练prompt，未提原图或生成图。"
+ },
+ "dims": {
+  "summary": "T2I场景：只有「指令遵循」（忠实度+约束）两类清单，外加2道画质类防作弊题；美感不走清单，走偏好RM。",
+  "points": [
+   "指令遵循-存在导向（忠实度）：每prompt约18题，原子yes/no，覆盖物体、颜色、数量、空间关系、动作、风格、文字。",
+   "指令遵循-缺失导向（约束）：共26k题，抓多加了什么——显式否定、背景、风格保持、通用兜底题「有没有未要求的显眼物体/装饰」；strict约每prompt多题，neutral只有显式约束，open不出题。",
+   "非编辑区保持：T2I无此概念，原文无；约束题的背景/风格锁定类似但不等价。",
+   "画质瑕疵：仅2道防作弊题（文字乱码pointwise、写实偏移reference式）。",
+   "美感：不在清单里，由Bradley-Terry偏好奖励模型承担；文字渲染：Ideogram-4加OCR轴（非清单）。"
+  ],
+  "detail": "约束题分布 strict 3,140 / neutral 4,443 / open 2,405 / 失败12 个prompt。忠实度题规则：每题只查一个视觉属性，存在题是DAG根，属性题依赖对象存在题，关系题依赖两个对象存在题；prompt没提及也没隐含的东西不许问（A.3.2）。"
+ },
+ "usage": {
+  "summary": "④直接当RL奖励：判官按清单答题得分，与偏好分轴归一后训练；上线学生不看清单。",
+  "points": [
+   "训练时：Qwen3.6-27B逐层批量回答DAG，得分作为DiffusionNFT在线RL的奖励之一（与偏好RM、约束、防作弊并列）。",
+   "约束奖励只在intent=strict的prompt上启用；防作弊检测仅在适用的prompt上做一票否决。",
+   "不是①喂给学生、不是②学生自出清单、不是③蒸馏标签。",
+   "评测另用MMRBv2成对LLM判官（Gemini-3.5-flash、GPT-5.4，正反序各判一次），与清单无关。",
+   "训练prompt过滤也用yes/no校验器（gemini-3.5-flash）。"
+  ],
+  "detail": "总奖励 R = w_pref*zbar_pref + w_faith*z_faith + w_constr*g_constr*z_constr，w全为1；再组内归一后映射到[0,1]，喂给DiffusionNFT。两个阶段的LoRA（无防作弊 / 有防作弊）最后做权重平均（soup）。"
+ },
+ "judge_agg": {
+  "summary": "每题yes/no，通过率当分；三条轴各自z-score后求和，防作弊只能削掉偏好的正奖励。",
+  "points": [
+   "单题答yes/no/irrelevant（单题形式出一个词，批量形式出JSON数组）；父题失败则子题直接记no。",
+   "faith_reward = yes题数/总题数；constr_reward = yes题数/总题数（措辞使yes=合规）。",
+   "每轴batch内独立z-score（GDPO式解耦归一），权重不调（全1）。",
+   "防作弊：v = max_h(g_h*r_h)，偏好轴 zbar_pref = z_pref - v*max(z_pref,0)，只削正奖励（单边否决）。",
+   "写实偏移检测是与冻结基模出图两两比，A/B/same，正反序各一次，抑制位置偏差。"
+  ],
+  "detail": "公式见原文式(3)-(9)。组内：A_i=(R_i-mu_group)/sigma_batch，r~=0.5*clip(A/A_max,-1,1)+0.5，A_max=5。Ideogram-4 OCR轴：每span得0.5*exact+0.3*partial+0.2*recall，样本取均值，权重1.0。"
+ },
+ "grounding": {
+  "summary": "没有。每题只是一个yes/no结论，无bbox、无区域、无文字证据，判官被要求不解释。",
+  "points": [
+   "判官被明确要求 \"Do NOT explain\"，只输出yes/no/irrelevant。",
+   "清单题自身含具体属性（如文字内容、颜色、数量），但答案不指向图中位置。",
+   "OCR轴例外：用VLM先转写图中可见文字（不看prompt）再与目标文字匹配，算是一种观察文字证据。"
+  ],
+  "detail": "原文无bbox或区域标注，也没有让判官给理由。"
+ },
+ "quality_ctrl": {
+  "summary": "清单本身几乎没验证；只对intent标签做了400条人工审计，另有训练prompt过滤。",
+  "points": [
+   "intent标签：两位作者盲标400条评测prompt，三分类一致率77.8%（311/400，kappa=0.66），门控实际用的strict vs 非strict二分类一致率89.5%。",
+   "忠实度清单和约束清单的准确率：原文未给出，也没有过滤、去重、人工复核。",
+   "约束清单生成失败的prompt有12个，直接剔除。",
+   "训练prompt经gemini-3.5-flash的严格yes/no校验器筛过，并从真实Arena用户prompt分布取样。",
+   "原文自承：清单未经人工审计（Limitations），判官可能存在偏差。"
+  ],
+  "detail": "原文第4节末尾说明：\"are not audited by human annotators\"（相关清单/奖励未经人工审计，留作局限）。门控标签的混淆矩阵见A.3.6，其中strict/neutral/open之间的错分以neutral-open（36条）最多。"
+ },
+ "worth": {
+  "summary": "有消融，但对比的是奖励组合而非「清单 vs 无清单」；单偏好 .507 对完整配方 .642，清单+门控明显增益。",
+  "points": [
+   "Table2（对冻结FLUX.2基模的Gemini-3.5-flash胜率，Arena RM）：preference only 0.507；faithfulness only 0.366；Arena-T2I-Hard 0.589；本文Stage1 0.642、Stage2 0.635、Stage3 soup 0.660。PickScore版：0.461 / 0.366 / 0.577 / 0.581 / 0.571 / 0.626。",
+   "Table3 约束门控：ungated 0.6046 -> intent-gated 0.6416（Arena RM，Gemini）；PickScore 0.5200 -> 0.5810。",
+   "Table3 防作弊：additive 0.5260 -> 单边否决 0.6346；适用性门控 ungated 0.5591 -> gated 0.6346（Arena RM，Gemini）。",
+   "cross-recipe soup 0.6598 优于 same-recipe 0.6435（Arena RM，Gemini）。",
+   "成本：原文未给出推理token、延迟或判官调用次数；只说明RL循环里只有一个vLLM服务的Qwen3.6-27B判官，清单离线一次。"
+  ],
+  "detail": "注意：无「完全不用清单的纯偏好」之外的消融，单纯偏好只有.507（Table2）；清单的收益与偏好RM、门控、防作弊混在一起，无法单独归因。偏好RM数据规模消融（Fig3）：10K 0.537、100K 0.607、500K 0.611、5.6M 0.642。"
+ }
+}

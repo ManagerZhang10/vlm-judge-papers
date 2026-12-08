@@ -1,0 +1,79 @@
+{
+ "id": "2605.13062",
+ "short": "Edit-Compass",
+ "one_line": "5 个维度各一份人写固定 prompt+1-5 档 rubric，链式推理后打分",
+ "source": {
+  "summary": "没有逐样本的清单：作者手写 10 份按任务组区分的固定 prompt 模板，每个样本只由 Gemini-3.1-Pro 在模板里按步骤现场分解。",
+  "points": [
+   "训练时：不训练，Edit-Compass 是评测基准，没有训练阶段的清单生成。",
+   "推理时：清单（核心约束/排除项+1-5 档 rubric）由作者人工写死，全局固定，共 5 个指标 × 10 份模板（IF 4 份、WA 1、URC 2、IC 2、VQ 1）。",
+   "每个样本现写的只有分解步骤：原子任务拆分、ROI 提取、不变量列举，由 judge 在 Evaluation Logic 里按 Step 1-4 做。",
+   "写的时候只看任务类型；喂给 judge 的输入是指令+原图+编辑图，部分模板另加参考图/标注图/差异描述文本。",
+   "差异描述（Difference Description）的来源原文未给出。"
+  ],
+  "detail": "模板结构：Role -> Core Constraints(排除项) -> Input -> Evaluation Process(Step 1-4) -> 1-5 档 Scoring Rubric -> 严格 JSON 输出。附录 D Box 1-10 给出全文。正文 3.3 写道 'we design an MLLM-as-judge evaluation pipeline that produces both scalar scores and fine-grained rationales'（设计了产出分数和细粒度理由的 MLLM 判官流程）。附录 C：'we employ Gemini-3.1-Pro as the automatic evaluator, which rates each result on a 1-5 scale using carefully designed, dimension-specific prompts'（用 Gemini-3.1-Pro 做评估器，按维度专用 prompt 打 1-5 分）。未见按样本动态生成清单的描述。"
+ },
+ "dims": {
+  "summary": "三大类五指标：指令遵循(含世界知识)、一致性(非编辑区+身份)、画质；无美感维度，无文字渲染/安全单列。",
+  "points": [
+   "指令遵循：IF（4 份模板，所有任务都评）+ WA 世界知识感知（1 份，只评需世界知识/深度推理的任务），属其他：世界知识。",
+   "非编辑区保持（可控）：URC（2 份，除风格迁移外都评）+ IC 身份一致性（2 份，只评需保身份的任务）。",
+   "画质瑕疵：VQ（1 份，所有任务都评），涵盖自然度、结构保真、伪影、畸变，适用时含文字清晰度。",
+   "美感：无单独维度，VQ 的 rubric 偏真实性与瑕疵。",
+   "条数：每份模板 4-6 条核心约束/排除项（共 38 条）+ 5 档 rubric（共 50 条），不是每样本多条目清单。"
+  ],
+  "detail": "正文 3.3：'three core dimensions: Instruction Awareness, Visual Consistency, and Visual Quality'。IA=IF+WA，VC=URC+IC。模板内用排除项隔离维度，如 IF 模板写 'Ignore Visual Quality' 和 'Ignore Unintended Changes'（评指令遵循时忽略画质和非预期改动），防维度串扰。IF 的子任务要求 Target、Attribute、Spatial 三方面同时满足才算 PASS。"
+ },
+ "usage": {
+  "summary": "主要是只用于评测/标注：闭源判官按 rubric 打 1-5 分；同一套 prompt 也拿去评 reward model，不用于训练和 RL 奖励。",
+  "points": [
+   "⑤只用于评测：Gemini-3.1-Pro 零样本按 prompt 给 29 个编辑模型打分（Edit-Compass）。",
+   "同一 rubric 框架用来评 21 个 reward model / MLLM（EditReward-Compass，2251 对偏好对）。",
+   "①作为 system prompt 喂给 Qwen3-VL-4B/8B/32B 当判官，并与 EditScore 的 prompt 做对比（Table 6）。",
+   "训练时：原文未给出用清单训练学生或做 RL 奖励；论文提及 reward model 用于 RL 场景，但属动机。"
+  ],
+  "detail": "正文 4 节：'We evaluate reward models using the same rubric-based judging framework as Edit-Compass'（用同一套基于 rubric 的判官框架评 reward model）。5.4 'Impact of System Prompts' 比较 EditReward-Compass 的 prompt 与 EditScore 的 prompt。"
+ },
+ "judge_agg": {
+  "summary": "每个指标一次打 1-5 整数分，先推理再给分；总分用保守的『最低分<=1 取最低、否则加权几何平均』。",
+  "points": [
+   "每条判法：1-5 分五档（档名+定义+示例），不是是否题；IF 内部先对原子子任务逐个判 PASS。",
+   "IA=mean(IF,WA)（WA 仅适用时参与），VC=mean(URC,IC)（适用集合），VQ 单项。",
+   "保守失败检查：smin=min(IA,VC,VQ)，若 smin<=1 则 Overall=smin。",
+   "否则 Overall = IA^wIA × VC^wVC × VQ^wVQ（加权几何平均）。",
+   "权重 (wIA,wVC,wVQ)：General/Dynamic/Multi-Image/Complex=(0.4,0.4,0.2)；World Knowledge Reasoning=(0.5,0.3,0.2)；Algorithmic Visual Reasoning=(0.6,0.2,0.2)。"
+  ],
+  "detail": "附录 C 公式给出分类别权重。分步 JSON 输出含各步分析字段、reasoning、score，因此是链式推理后给总分，而不是对每条清单项加权求和。"
+ },
+ "grounding": {
+  "summary": "以文字证据为主：要求 judge 在 JSON 里写出各步分析和理由，涉及位置的靠标注图里的框/圈，没有 bbox 输出。",
+  "points": [
+   "复杂涂画任务的输入含标注图，用红圈/蓝框等标出编辑对象区域，Step 1 做 ROI 提取（输入侧的位置，不是 judge 输出的位置）。",
+   "URC 的 prompt 要求引用差异描述作为证据，指出『哪些非编辑区变了』，并 Visual Verify 差异描述是否属实。",
+   "各模板 JSON 有分步分析字段 + reasoning，属文字证据而非坐标。",
+   "推理类任务的理由中还含期望的 ground-truth 结果（正文 3.3）。"
+  ],
+  "detail": "原文 URC 模板：'specifically pointing out which non-edited areas changed (cite relevant points from the Difference Description as evidence)'（指出哪些非编辑区变了，并引用差异描述作证据）。judge 输出中没有 bbox 或区域坐标字段。"
+ },
+ "quality_ctrl": {
+  "summary": "清单本身没有单独验证准确率；质量保证落在数据人工审核和用人评相关性验证整套协议。",
+  "points": [
+   "模板和排除项是作者设计，原文未报告模板的迭代、去重或清单准确率。",
+   "数据侧：所有样本由多名人类专家审核，全员通过才入选。",
+   "协议验证：随机抽 180 条让专家打分，与 MLLM 分数算 Pearson 相关（Fig 3a），文中称相关性高但正文未给具体数值。",
+   "另做基准级对比：ImgEdit/GEdit/RISE/Edit-Compass 各抽样，人类排序偏好更倾向 Edit-Compass 协议（Fig 3b）。"
+  ],
+  "detail": "附录 Human Evaluation：'we randomly sample 180 instances ... and ask human experts to provide ratings. As shown in Figure 3(a), our automatic evaluation achieves a high correlation with expert ratings'（抽 180 条，自动评估与专家评分高度相关）。具体相关系数文本中未给出，只在图中。"
+ },
+ "worth": {
+  "summary": "有一个间接消融：用他们的 prompt 替换 EditScore 的 prompt，Qwen3-VL 判官在 EditReward-Compass 上平均涨 8.9-12.9 点；没有『用清单 vs 不用』的对比，成本未报。",
+  "points": [
+   "Table 6(b) 消融：Qwen3-VL-4B AVG 0.3500 -> 0.4367（+0.0885），8B 0.3415 -> 0.4684（+0.1293），32B 0.4912 -> 0.5800（+0.0888）。",
+   "分维度：32B 的 Visual Consistency 0.1952 -> 0.3944（+0.1992），IA 0.6344 -> 0.6786，VQ 0.2876 -> 0.363。",
+   "原文把 8B 的 +12.93% 写成最大增益；该表比的是整套 prompt（含 rubric 与结构化推理），不是单独拆『有无清单』。",
+   "此外 Table 5：开启 thinking 对 reward 评测持续有益（Qwen3.5-9B +9.83 点，Qwen3.6-35B-A3B +10.56 点）。",
+   "成本（token、延迟、调用次数）：原文未给出；局限里提到分数仍受判官能力与版本更新影响。"
+  ],
+  "detail": "原文 5.4：'Our prompts consistently improve performance across all evaluation dimensions, with the largest gain of 12.93% on Qwen3-VL-8B'（在所有维度都更好，8B 最大 12.93%）。这里的对照是 EditScore 的 system prompt，所以只说明『这套 rubric+链式推理 prompt 优于另一套』，没有裁剪 rubric 或链式步骤的细粒度消融。"
+ }
+}
