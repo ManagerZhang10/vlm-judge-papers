@@ -98,5 +98,42 @@
    "论文不训练判官，所以没有训练时和打分时输入不同的情况；提示词只给了摘要式框架，全文原文未给出。"
   ],
   "detail": "原文附录 C：Call 1 Inputs: Instruction (p), Context Image (I_c)；Call 2 Inputs: Instruction (p), Context Image (I_c), Edited Image (I_e), Entity Expectations。输出 JSON 里每个实体有执行标签和 1–10 分，最后给整体 final_rank。"
+ },
+ "v2": {
+  "task": "图像编辑",
+  "one_line": "只评测、不训练：判官 Gemini 3 Flash 每个样本先只看原图和指令列出实体清单并定好该改还是该保持（问题清单），再对照出图逐实体答完，最后直接给 1-10 总分；用来评 13 个编辑模型。",
+  "example": "「女人的脸：应保持不变（EXPECTED_PRESERVATION）」，出图后判官再答改没改、是否改坏",
+  "stages": [
+   {
+    "name": "造清单",
+    "model": "判官<br>Gemini 3 Flash（带 thinking budget）",
+    "writer": "判官 Gemini 3 Flash 自己写（第一次调用）",
+    "format": "<b>问题清单→答完变事实清单 · 每个样本动态写 · 分 3 类</b>（things 独立物体 / stuff 背景环境 / global 整图属性）。每个实体带期望状态 3 选 1（应改 / 可选改 / 应保持），实体数不固定，原文未给平均条数",
+    "m_in": "<b>原始输入</b>：1 张原图 + 编辑指令<br><b>生成结果</b>：无（这一步不看出图）",
+    "m_out": "<b>输出<u class=\"ck\">实体清单</u></b>：每个实体的名称和期望状态",
+    "signal": "不训练，判官直接用现成的 Gemini 3 Flash",
+    "downstream": "<u class=\"ck\">清单</u>交给第二次调用：同一个判官对照出图逐实体判断"
+   },
+   {
+    "name": "训判官",
+    "model": "无",
+    "writer": "无",
+    "format": "无",
+    "m_in": "无",
+    "m_out": "无",
+    "signal": "无",
+    "downstream": "论文不训练判官，直接用现成的 Gemini 3 Flash 零样本评测"
+   },
+   {
+    "name": "用判官",
+    "model": "被评测的生成模型<br>（13 个编辑模型，不训练）",
+    "writer": "判官 Gemini 3 Flash 逐样本写，不是编辑模型写",
+    "format": "同上；判官答完后每个实体多一个执行标签（6 选 1：改好 / 改坏 × 三类期望）和 1-10 实体分，另有 3 个全局是非判断（漏改、改多、整体连贯）",
+    "m_in": "<b>原始输入</b>：1 张原图 + 编辑指令",
+    "m_out": "<b>生成结果</b>：1 张编辑后的出图",
+    "signal": "不训练，只评测：判官对照出图逐个答完<u class=\"ck\">实体清单</u>，再直接给 1-10 总分（无显式公式），对样本取平均，得到编辑模型的分数",
+    "downstream": "分数用来给 13 个编辑模型排名、做欠编辑 vs 过编辑的失败分析；论文只另发布一份 4k 训练集，不涉及清单"
+   }
+  ]
  }
 }
