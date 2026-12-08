@@ -204,5 +204,27 @@
  },
  "prompt_template": "Given an image description, generate\nmultiple-choice questions that verify if\nthe image description is correct.\nFirst extract elements from the image\ndescription. Then classify each element\ninto a category (object, human, animal,\nfood, activity, attribute, counting, color,\nmaterial, spatial, location, shape, other).\nFinally, generate questions for each\nelement.\n\nDescription: A man posing for a selfie in a\njacket and bow tie.\nEntities: man, selfie, jacket, bow tie\nActivities: posing\nColors:\nCounting:\nOther attributes:\nQuestions and answers are below:\nAbout man (human):\nQ: is this a man?\nChoices: yes, no\nA: yes\nQ: who is posing for a selfie?\nChoices: man, woman, boy, girl\nA: man\nAbout selfie (activity):\nQ: is the man taking a selfie?\nChoices: yes, no\nA: yes\nQ: what type of photo is the person taking?\nChoices: selfie, landscape, sports,\nportrait\nA: selfie\nAbout jacket (object):\nQ: is the man wearing a jacket?\nChoices: yes, no\nA: yes\nQ: what is the man wearing?\nChoices:jacket, t-shirt, tuxedo, sweater\nA: jacket\nAbout bow tie (object):\nQ: is the man wearing a bow tie?\nChoices: yes, no\nA: yes\nQ: is the man wearing a bow tie or a neck\ntie?\nChoices: bow tie, neck tie, cravat, bolo\ntie\nA: bow tie\nAbout posing (activity):\nQ: is the man posing for the selfie?\nChoices: yes, no\nA: yes\nQ: what is the man doing besides taking the\nselfie?\nChoices: posing, waving, nothing, shaking\nA: posing\n\nDescription: A horse and several cows feed\non hay.\nEntities: horse, cows, hay\nActivities: feed on\nColors:\nCounting: several\nOther attributes:\nQuestions and answers are below:\nAbout horse (animal):\nQ: is there a horse?\nChoices: yes, no\nA: yes\nAbout cows (animal):\nQ: are there cows?\nChoices: yes, no\nA: yes\nAbout hay (object):\nQ: is there hay?\nChoices: yes, no\nA: yes\nQ: what is the horse and cows feeding on?\nChoices: hay, grass, leaves, twigs\nA: hay\nAbout feed on (activity):\nQ: are the horse and cows feeding on hay?\nChoices: yes, no\nA: yes\nAbout several (counting):\nQ: are there several cows?\nChoices: yes, no\nA: yes\n\nDescription: A red colored dog.\nEntities: dog\nActivities:\nColors: red\nCounting:\nOther attributes:\nQuestions and answers are below:\nAbout dog (animal):\nQ: is this a dog?\nChoices: yes, no\nA: yes\nQ: what animal is in the picture?\nChoices: dog, cat, bird, fish\nA: dog\nAbout red (color):\nQ: is the dog red?\nChoices: yes, no\nA: yes\nQ: what color is the dog?\nChoices: red, black, white, yellow\nA: red\n\nDescription: Here are motorcyclists parked\noutside a Polish gathering spot for women\nEntities: motorcyclists, gathering spot,\nwomen\nActivities: parked\nColors:\nCounting:\nOther attributes: outside, polish\nQuestions and answers are below:\nAbout motorcyclists (human):\nQ: are there motorcyclists?\nChoices: yes, no\nA: yes\nAbout gathering spot (location):\nQ: is this a gathering spot?\nChoices: yes, no\nA: yes\nAbout women (human):\nQ: are there women?\nChoices: yes, no\nA: yes\nQ: who are in the gathering spot?\nChoices: women, men, boys, girls\nA: women\nAbout parked (activity):\nQ: are the motorcyclists parked?\nChoices: yes, no\nA: yes\nAbout outside (spatial):\nQ: have the motorcyclists parked outside\nthe gathering spot?\nChoices: yes, no\nA: yes\nQ: are the motorcyclists outside or inside\nof the gathering spot?\nChoices: outside, inside, on the roof, in\nthe basement\nA: outside\nAbout Polish (other):\nQ: is this a Polish gathering spot?\nChoices: yes, no\nA: yes\nQ: is this a Polish or a Chinese gathering\nspot?\nChoices: Polish, American, Chinese, Japanese\n\n[以上为附录 F 全部公开内容。原文说明：「For demonstration purposes, we show part of the prompt ... The whole prompt will be released with our codes.」正文称共 15 个 in-context 例子，这里只给了 4 个。Fig 3 另给出输出格式片段：「Entities: dogs / Activities: / Colors: / Counting: three / Other attributes and relations: photo / Questions and answers are below: / About dogs (animal): Q: are there dogs? Choices: yes, no A: yes ...」]",
  "source": "Sec 3.1 + Fig 3（生成流程）；Sec 3.2（过滤）；Fig 4（完整样例）；Fig 5（类别示例词）；附录 A（三个样例）；附录 F（prompt 部分原文）；Table 1（统计）",
- "takeaway": "清单不是写死的，而是让大模型按每条 prompt 抽出元素、再每个元素配一道「是否」题加一道「选项里选它」题，既能逐类（颜色/计数/空间…）看短板，又靠 UnifiedQA 过滤掉出错的题；修图 judge 可照搬「按指令元素拆题 + 二元题和选择题成对出」。注意附录样例有笔误（黑色香蕉的 Answer 印成 surfer；冲浪样例标 12 题实列 11 题）。"
+ "takeaway": "清单不是写死的，而是让大模型按每条 prompt 抽出元素、再每个元素配一道「是否」题加一道「选项里选它」题，既能逐类（颜色/计数/空间…）看短板，又靠 UnifiedQA 过滤掉出错的题；修图 judge 可照搬「按指令元素拆题 + 二元题和选择题成对出」。注意附录样例有笔误（黑色香蕉的 Answer 印成 surfer；冲浪样例标 12 题实列 11 题）。",
+ "figs": [
+  {
+   "file": "fig/2303.11897_fig4.jpg",
+   "caption": "完整样例：\"A wet dog standing on a beach next to the ocean\" 的问题生成与过滤（删线为被 UnifiedQA 滤掉的题），再由 VQA 在 SD v1.5 出图上逐题判对错，得 TIFA 7/10 = 0.7。",
+   "source": "Fig. 4，第 5 页"
+  },
+  {
+   "file": "fig/2303.11897_fig3.jpg",
+   "caption": "清单生成流程：GPT-3 一次推理抽元素、分类，并为每个元素出一道二元题和一道四选一题，再经 UnifiedQA 过滤。",
+   "source": "Fig. 3，第 4 页"
+  },
+  {
+   "file": "fig/2303.11897_fig5.jpg",
+   "caption": "12 个元素类别及各类常见词和示例 prompt，对应上面的元素类别清单。",
+   "source": "Fig. 5，第 6 页"
+  },
+  {
+   "file": "fig/2303.11897_fig2.jpg",
+   "caption": "TIFA 总览：LM 出题、QA 过滤、VQA 在图上作答并与金标比对；右侧为 v1.0 benchmark 的题目格式（Q / Choices / A）。",
+   "source": "Fig. 2，第 2 页"
+  }
+ ]
 }

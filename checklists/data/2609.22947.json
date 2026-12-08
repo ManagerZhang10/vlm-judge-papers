@@ -149,5 +149,12 @@
  },
  "prompt_template": "【A.4.1 Dynamic Rubric Generation（生成器 prompt，全文）】\nYou are a cinematic video evaluation expert. Generate exactly five\nrubric items for scoring videos on the {dimension} dimension.\n\nTask:\n{task_description}\n\nCaption:\n{caption}\n\nEach rubric contains:\n- a clear theme;\n- a weight in (0, 1), with all weights summing to 1;\n- at least two observable evaluation tips.\n\nOutput strict JSON:\n{\n\"rubrics\": [\n{\n\"theme\": \"...\",\n\"weight\": 0.NN,\n\"tips\": [\"...\", \"...\"]\n},\n...\n]\n}\n\n【A.4.1 Rubric-Guided Scoring（打分器 prompt，全文）】\nYou are a strict video reward judge for the {dimension} dimension.\nScore the single video on each rubric using an integer from 1 to 5.\n\nCaption:\n{caption}\n\nRubric:\n{rubric_text}\n\nRespond with exactly one line:\ntheme_1: _ theme_2: _ theme_3: _ theme_4: _ theme_5: _\n\n（A.4.1 Seed Rubric Generation 仅有文字描述，无 prompt 原文）For each training pair, the teacher receives the target dimension, generation prompt, videos, and human scores. It is asked to generate observable and dimension-specific criteria, with all rubric weights summing to one. The generated rubric is then used to score the videos and is revised when its prediction differs from the human label by more than 0.5. We use at most five revision rounds and remove near-duplicate rubrics using a token-level Jaccard threshold of 0.85.",
  "source": "Appendix A.2 Table 11（16 维定义）；A.4.1（prompt 模板）；A.4.3 Figure 7（rubric 样例）；§4.1 公式 1–3",
- "takeaway": "rubric 只依赖查询、不看图，可对同一指令生成一次复用；5 条 theme+权重+可观察 tips，再逐条 1–5 打分取 logits 期望加权，是修图 judge 做「按指令动态清单 + 连续分」最直接的抄法；且生成器对全局质量类维度写抽象 tips、对一致性类维度写具体实体。"
+ "takeaway": "rubric 只依赖查询、不看图，可对同一指令生成一次复用；5 条 theme+权重+可观察 tips，再逐条 1–5 打分取 logits 期望加权，是修图 judge 做「按指令动态清单 + 连续分」最直接的抄法；且生成器对全局质量类维度写抽象 tips、对一致性类维度写具体实体。",
+ "figs": [
+  {
+   "file": "fig/2609.22947_fig7.jpg",
+   "caption": "完整样例：左 Visual Quality、右 Consistency 两个维度的 prompt、生成视频帧、5 条动态 rubric（权重/theme/tips/分数）及聚合总分（4.01 / 4.39）。",
+   "source": "Fig. 7，第 22 页（附录 A.4.3）"
+  }
+ ]
 }

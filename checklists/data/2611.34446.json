@@ -32,5 +32,17 @@
  },
  "eval_scoring_original": "For GEdit-Bench v1 and GEditBench v2, we use the same VIEScore-derived over-editing score (0–10), where higher scores indicate fewer unintended changes.（评分者 GPT-6.1-Sol，比较原图与出图）",
  "source": "全文 10 页：3.1 Task Formulation（S={0..25}）、3.2 Privileged Visual Conditioning、Fig.2、4.1 Training Data Construction、4.1 Evaluation Metrics、Fig.5。无 Appendix。",
- "takeaway": "这篇没有可抄的显式分档文字或 prompt，值得抄的是做法：单一『非编辑内容保持』维度给 0-25 细粒度分、取分数 token 分布做期望误差训练，并用匹配裁剪对（局部）+整图（全局）两种视角让模型学会看细微身份/纹理变化；推理只需指令+整图对。"
+ "takeaway": "这篇没有可抄的显式分档文字或 prompt，值得抄的是做法：单一『非编辑内容保持』维度给 0-25 细粒度分、取分数 token 分布做期望误差训练，并用匹配裁剪对（局部）+整图（全局）两种视角让模型学会看细微身份/纹理变化；推理只需指令+整图对。",
+ "figs": [
+  {
+   "file": "fig/2611.34446_fig2.jpg",
+   "caption": "方法总览：编辑指令+原图/编辑图，学生输出推理与 0-25 分，局部/联合特权老师监督（即完整样例的输入与输出形式）",
+   "source": "Fig. 2，第 3 页"
+  },
+  {
+   "file": "fig/2611.34446_fig5.jpg",
+   "caption": "定性样例：同一条移动咖啡杯的指令下，三个判官给出的 rubric 分（3/5、2/5、5/5）对比",
+   "source": "Fig. 5，第 8 页"
+  }
+ ]
 }

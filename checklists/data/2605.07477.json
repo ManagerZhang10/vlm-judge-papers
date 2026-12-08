@@ -204,5 +204,22 @@
  },
  "prompt_template": "You are an expert in critique text quality assessment for image editing tasks. Output only the required JSON without additional text.\nOriginal Image: \\img1\nEdited Image: \\img2\nEdit Instruction: <instruction_text>\nEvaluation Framework:\n[Logicality Rubric]\n1 = Confused reasoning, severe contradictions, or failure to understand instruction/edit.\n3 = Weak reasoning, partial misunderstanding, or mild logical jumps.\n5 = Extremely clear, well-structured, and logically airtight.\n[Accuracy Rubric]\n1 = Severe factual errors, visual/compliance hallucinations, or unsupported praise.\n3 = Mostly correct but misses fine-grained issues.\n5 = Fully accurate, hallucination-free, covers all relevant facts.\n[Usefulness Rubric]\n1 = Useless, generic, or unsupported praise.\n3 = Contains some useful evaluation but misses key information.\n5 = Highly valuable, evidence-based, explains critical failures/successes.\nScoring Rules:\n- Judge critique text only; never assume edits exist based on instruction.\n- Penalize hallucinated objects/compliance and unsupported praise.\n- Assign 2/4 for borderline cases.\n- Output exactly three JSON scores (1-5) with one-sentence English reasons.\n[Final Output]\nAfter [Final Output], provide JSON in this exact format:\n{\"logicality\": {\"score\": X, \"reason\": \"Short factual sentence.\"}, \"accuracy\": {\"score\": X, \"reason\": \"Short factual sentence.\"}, \"usefulness\": {\"score\": X, \"reason\": \"Short factual sentence.\"}}\n\n(以上为附录 E.4 零样本 prompt 全文。)\n\n---- 附录 C.6 RE-Reward 训练/服务用 prompt(全文) ----\nTask: evaluate the candidate critique for an image editing example. Image-1 is the original source image and Image-2 is the edited result image.\nEditing instruction: <instruction_text>\nCandidate critique: <critic_text>\nJudge three reward dimensions jointly:\n1. logicality: internal consistency, coherent reasoning, and absence of contradictions.\n2. accuracy: factual alignment with the source image, edited image, and editing instruction.\n3. usefulness: specificity, diagnostic value, and usefulness for reward modeling.\nSummarize the grounded evidence into the final anchor token sequence for regression.\nReward Scores:\n\n---- 附录 B.5 / D.6 被评对象(ReasonEdit 生成 CoT 的)prompt,即 RE-Reward 所打分的推理文本的来源 ----\nYou are an expert in image editing quality assessment, specializing in evaluating AI-edited images. Please output the evaluation in the most concise manner.\nOriginal Image: \\img1\nEdited Image: \\img2\nEditing Instruction: <instruction_text>\nEvaluation Framework:\n[Original Image Description]\nWhat is the content of the original image?\n[Edited Image Description]\nWhat is the content of the edited image?\n[Evaluation Rationale]\nEvaluate based on the following three dimensions, providing at least two points for each.\n1. Visual Quality (Naturalness of the edit and image)\nE.g., lighting, clarity, color, details, realism, etc.\n2. Editing Alignment (Adherence to editing instructions)\nWhether the instruction is fully or partially implemented, and the effectiveness of the implementation.\n3. Content Preservation (Content consistency)\nE.g., consistency of the main structure with the original, preservation of unedited areas, style consistency.\n[Final Assessment]\nAfter outputting [Final Assessment], immediately continue with exactly three scores for Visual Quality, Editing Alignment, and Content Preservation in one line, separated by commas, with no extra words.\nUse the format X.XX, X.XX, X.XX with exactly two decimal places.\nExample: [Final Assessment]0.58, 0.36, 0.50",
  "source": "3.1/3.2.2 数据集节(三维度定义);式(6)与 5.3 节、附录 C.5 式(12)(权重 0.3/0.4/0.3);附录 B.4 与 Table 6(人工 Likert 指南);附录 C.6(奖励模型 prompt);附录 E.4(零样本 prompt);附录 B.5/D.6(CoT 生成 prompt);附录 E.5 Figure 8",
- "takeaway": "把「评语本身是否可信」拆成逻辑/准确/有用三项并给每档一句锚点描述,准确性加权最高(事实对是前提),可直接抄来做修图 judge 的「理由质检」;Table 6 的 1-5 档锚点句式也适合当标注指南。"
+ "takeaway": "把「评语本身是否可信」拆成逻辑/准确/有用三项并给每档一句锚点描述,准确性加权最高(事实对是前提),可直接抄来做修图 judge 的「理由质检」;Table 6 的 1-5 档锚点句式也适合当标注指南。",
+ "figs": [
+  {
+   "file": "fig/2605.07477_fig8.jpg",
+   "caption": "完整样例：5 组原图/编辑图 + 指令 + 回归头预测分(VQ/Align/Preserve/Overall) + CoT 节选，对应上面的 Fig.8 样例；注意这是被评分的 CoT，不是三维 rubric 打分。",
+   "source": "Fig. 8，第 24 页"
+  },
+  {
+   "file": "fig/2605.07477_fig6.jpg",
+   "caption": "人工标注界面：标注员看原图、编辑图、指令和候选评语，对逻辑性/准确性/有用性各打 1-5 分，对应人工 Likert 评分指南。",
+   "source": "Fig. 6，第 16 页"
+  },
+  {
+   "file": "fig/2605.07477_fig3.jpg",
+   "caption": "RE-Reward 架构：prompt 要求联合判三个维度，LLM 主干+AdaLoRA+MLP 回归头输出三个连续分，用 Huber 与排序损失训练。",
+   "source": "Fig. 3，第 5 页"
+  }
+ ]
 }

@@ -99,5 +99,27 @@
  },
  "prompt_template": "== Planner Prompt ==\nYou are preparing an executable verification checklist for judging which of two responses better answers a visual question. Read both responses, identify the decisive disagreements, and write a short checklist that can be executed item by item.\nQuestion: {question}\nResponse A: {response_a}\nResponse B: {response_b}\nWrite a numbered list of 2-4 checks. Rules:\n- Each check must describe exactly one concrete fact, relation, or constraint to verify from the image.\n- Focus strictly on decisive disagreements or contradictory claims in the responses, not generic advice.\n- Keep each check neutral and evidence-seeking.\n- Do NOT mention Response A or Response B by name.\n- Do NOT say which response is better or correct.\n- No preamble, no explanation, only the numbered checks.\nVerification Checklist:\n\n== DeltaRubric Evaluation Prompt（Verifier）==\nYou are a fair judge. Decide which response better answers the question below based on the image.\nUse the verification checklist as a sequence of checks to execute, not as evidence. If a checklist item is irrelevant, too vague, or contradicted by the image/question, ignore that item.\nQuestion: {question}\nVerification Checklist:{checklist}\nResponse A: {response_a}\nResponse B: {response_b}\nExecute the checklist item by item. For each item, state the evidence and which response it favors. Keep the full answer concise.\nAnalysis:<work through each checklist item with evidence>\nJustification: <one short sentence aggregating the checklist results>\nWinner: [[A]] or [[B]]\n\n[Checklist Cheap Verdict Prompt（planner 训练时快速打分用）]\nYou are a fair judge. Decide which response better answers the question below based on the image.\nQuestion: {question}\nVerification Checklist: {checklist}\nResponse A: {response_a}\nResponse B: {response_b}\nUse the verification checklist only as a shortlist of checks. Answer ONLY with [[A]] or [[B]].\n[No Rubric Cheap Verdict Prompt: 同上去掉 Verification Checklist 行与 shortlist 句，只保留 Answer ONLY with [[A]] or [[B]].]\n[No-Rubric Evaluation Prompt（基线）]\nYou are a fair judge. Decide which response better answers the question below based on the image.\nQuestion: {question}\nResponse A: {response_a}\nResponse B: {response_b}\nCompare the two responses and assess which one is better. Then give your overall judgment.\nAnalysis: <compare both responses>\nJustification: <overall reasoning>\nWinner: [[A]] or [[B]]\n[Static-Rubric Evaluation Prompt（基线）]\nYou are a fair judge. Decide which response better answers the question below based on the image.\nQuestion: {question}\nEvaluation Criteria: {rubric}\nResponse A: {response_a}\nResponse B: {response_b}\nUse the rubric as guidance, not as evidence. If any criterion is irrelevant, too vague, or contradicted by the image/question, ignore that criterion.\nFor each evaluation criterion, compare the two responses and assess which one is better. Then give your overall judgment.\nAnalysis:<evaluate criterion by criterion>\nJustification: <overall reasoning>\nWinner: [[A]] or [[B]]",
  "source": "附录 A.6 Prompt Templates（Planner / DeltaRubric Evaluation / Cheap Verdict / No-Rubric / Static-Rubric 全部 prompt 与 Static Rubrics）；样例见 Fig 3-6；方法见 3.2-3.3 节",
- "takeaway": "清单不预设维度，而是让模型先读两条候选、只抽出『真正分歧点』写成 2-4 条中立的单事实可验证问句（带 'not X' 对照，禁点名 A/B、禁表态），再逐条查图写证据和 Favors；对修图 judge 可抄：先对比出差异再逐点核图、清单可被 verifier 无视以防幻觉、用『清单是否把错判翻对』当清单质量的奖励。"
+ "takeaway": "清单不预设维度，而是让模型先读两条候选、只抽出『真正分歧点』写成 2-4 条中立的单事实可验证问句（带 'not X' 对照，禁点名 A/B、禁表态），再逐条查图写证据和 Favors；对修图 judge 可抄：先对比出差异再逐点核图、清单可被 verifier 无视以防幻觉、用『清单是否把错判翻对』当清单质量的奖励。",
+ "figs": [
+  {
+   "file": "fig/2605.09269_fig3.jpg",
+   "caption": "完整样例：街景描述题，DeltaRubric 生成针对分歧的清单（带伞/无车），抓出回答 A 幻觉的「cars」，对应上面 Fig 3 的清单与判决",
+   "source": "Fig. 3，第 8 页"
+  },
+  {
+   "file": "fig/2605.09269_fig4.jpg",
+   "caption": "样例：鞋子颜色，清单把「白鞋」冲突点单独拎出来核对，无清单基线则被幻觉误导",
+   "source": "Fig. 4，第 15 页（附录 A.5）"
+  },
+  {
+   "file": "fig/2605.09269_fig5.jpg",
+   "caption": "样例：长颈鹿吃什么，清单逐条核对「颗粒状食物在掌心而非树枝」，基线分析与结论自相矛盾",
+   "source": "Fig. 5，第 16 页（附录 A.5）"
+  },
+  {
+   "file": "fig/2605.09269_fig6.jpg",
+   "caption": "样例：纸巾盒颜色，清单专门核对「绿色外壳」，避免被白色纸巾混淆",
+   "source": "Fig. 6，第 16 页（附录 A.5）"
+  }
+ ]
 }

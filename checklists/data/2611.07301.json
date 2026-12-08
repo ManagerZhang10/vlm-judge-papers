@@ -234,5 +234,17 @@
  },
  "prompt_template": "[附录 A 训练 prompt，原文]\nSystem Prompt\nYou are a video defect detection expert. Given a text prompt and an AI-generated video, identify all visible defects in the video and assign an overall quality score (1 = worst, 10 = best).\nFor each defect, specify:\n• \"issue\" — one concise sentence describing a specific, observable defect;\n• \"weight\" — severity: 1 (minor), 2 (moderate), or 3 (severe).\nOnly report defects that are clearly visible and unambiguous. If no defects are visible, output an empty defect list.\nOutput only valid JSON in exactly the following format:\n{\"defects\": [{\"issue\": \"...\", \"weight\": <1|2|3>}, ...], \"score\": <1-10 integer>}\n\nTurn 1: Video A\nUser\nText prompt: \"{text_prompt}\"\nVideo A:\n<video>\nEvaluate Video A. Identify all visible defects and assign an overall quality score.\n{\"defects\": [{\"issue\": \"...\", \"weight\": <1|2|3>}, ...], \"score\": <1-10 integer>}\n\nTurn 2: Video B\nUser\n---VIDEO_B---\nText prompt: \"{text_prompt}\"\nEvaluate Video B. Identify all visible defects and assign an overall quality score.\n{\"defects\": [{\"issue\": \"...\", \"weight\": <1|2|3>}, ...], \"score\": <1-10 integer>}\n（数据构建阶段的检查员 prompt、融合 prompt、verifier prompt 原文均未给出。）",
  "source": "正文 3.1 节（数据构建四步，Fig.2）、3.2 节（SFT+GRPO 奖励 Eq.5-7）、4 实验设置（权重与 tau）；附录 A（训练 prompt）；Fig.1/2/3/8 样例。arXiv 2611.07301。",
- "takeaway": "值得抄的是「观察再打分」：让 judge 先写出一句话一条、带 1-3 严重度的具体可见瑕疵清单，再给总分；构建训练数据时用「逐条重看图确认」的 verifier 砍掉 26.8% 幻觉条目（验证比生成更可靠）。注意其总分是模型直接输出，并非由清单权重公式算出，清单对分数的约束靠 RL 的 recall/长度奖励间接实现。"
+ "takeaway": "值得抄的是「观察再打分」：让 judge 先写出一句话一条、带 1-3 严重度的具体可见瑕疵清单，再给总分；构建训练数据时用「逐条重看图确认」的 verifier 砍掉 26.8% 幻觉条目（验证比生成更可靠）。注意其总分是模型直接输出，并非由清单权重公式算出，清单对分数的约束靠 RL 的 recall/长度奖励间接实现。",
+ "figs": [
+  {
+   "file": "fig/2611.07301_fig1.jpg",
+   "caption": "完整样例：Garden, pan left. 的视频 A/B 各自的瑕疵清单与分数（6 < 8，B 更好，VideoScore 判反），另含扩散优化与 Veo 精修示例。",
+   "source": "Fig. 1，第 2 页"
+  },
+  {
+   "file": "fig/2611.07301_fig2.jpg",
+   "caption": "瑕疵清单的数据构建流程：双检查员初稿、融合、视频核验，含带 weight 的清单示例。",
+   "source": "Fig. 2，第 3 页"
+  }
+ ]
 }

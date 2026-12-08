@@ -1129,5 +1129,22 @@
  "full_example": null,
  "prompt_template": "原文未给出 judge 的完整 prompt 模板；问题以“[[prompt]]”占位符插入文本提示（仅对齐类问题）。附录有视频提示清洗 prompt（X_prompt_video_clean），与 judge 无关。",
  "source": "arXiv 2412.21059 附录：Annotation taxonomy and checklist details（图像 part1/part2，视频 part1/part2）；Accuracy, spearman correlation, and linear weights 表（图像 part1/2、视频 part1/2）；Table checklist_tag；附录 More Details of VisionReward 的 Algorithm 1 与 Weight Masking 一节；正文 3.2 线性加权公式。",
- "takeaway": "把多档位美学/质量主观标准拆成“递进式”二元是/否问题，再用人类偏好对学线性权重并把负权重 mask 掉，既可解释又能逐维度诊断；存在性问题当 mask、对齐单独用 VQAScore 的设计，对修图 judge 的分维度打分很值得抄。"
+ "takeaway": "把多档位美学/质量主观标准拆成“递进式”二元是/否问题，再用人类偏好对学线性权重并把负权重 mask 掉，既可解释又能逐维度诊断；存在性问题当 mask、对齐单独用 VQAScore 的设计，对修图 judge 的分维度打分很值得抄。",
+ "figs": [
+  {
+   "file": "fig/2412.21059_fig2.jpg",
+   "caption": "图像 5 维度/18 子维度/61 问、视频 9 维度/20 子维度/64 问的分类法环形图，对应上面的清单分组。",
+   "source": "Fig. 2，第 3 页"
+  },
+  {
+   "file": "fig/2412.21059_fig3.jpg",
+   "caption": "整体框架：分层维度二元问答 → 线性权重回归预测偏好 → 多维偏好优化，对应打分与聚合方式。",
+   "source": "Fig. 3，第 4 页"
+  },
+  {
+   "file": "fig/2412.21059_fig1.jpg",
+   "caption": "评测样例：针对一对视频逐条回答是/否问题，线性加权得分（3.71 vs 2.91）与 VideoScore 对比，并展示 DPO 优化效果。",
+   "source": "Fig. 1，第 2 页"
+  }
+ ]
 }

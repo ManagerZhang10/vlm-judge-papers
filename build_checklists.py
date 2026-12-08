@@ -46,6 +46,12 @@ for c in cks:
                    f'<b>输入</b><div>{pre(fe.get("input"))}</div><b>清单 / rubric</b><div>{pre(fe.get("rubric"))}</div>'
                    f'<b>逐条判决</b><div>{pre(fe.get("verdicts"))}</div><b>最终结果</b><div>{pre(fe.get("final"))}</div>'
                    f'<b>出处</b><div class="fine">{e(fe.get("source"))}</div></div>')
+    figs = c.get("figs") or []
+    figs_html = ""
+    if figs:
+        figs_html = '<h4>原文配图</h4><div class="figs">' + "".join(
+            f'<figure><a href="{html.escape(g["file"])}" target="_blank"><img src="{html.escape(g["file"])}" loading="lazy"></a>'
+            f'<figcaption>{e(g.get("caption"))} <span class="fine">（{e(g.get("source"))}）</span></figcaption></figure>' for g in figs) + '</div>'
     meta = (f'<span class="chip">{e(p.get("pub"))}</span> <span class="chip a">{e(p.get("venue") or "")}</span> '
             f'<span class="chip">引用 {e(p.get("cites"))}</span> <a href="{plink(c)}">精读页 / arXiv →</a>')
     sid = anchor(c)
@@ -57,7 +63,7 @@ for c in cks:
 <b>聚合</b><div>{bl(c.get("aggregate"))}</div><b>用途</b><div>{bl(c.get("usage"))}</div></div>
 <h4>清单原文（{len(items)} 条）</h4><p class="fine">{e(c.get("items_note"))} · 出处：{e(c.get("source"))}</p>
 <div class="tw"><table class="items"><thead><b>#</th><th>原文</th><th>中文</th></tr></thead><tbody>{tb}</tbody></table></div>
-{fe_html}
+{figs_html}{fe_html}
 <details><summary>judge prompt 模板原文</summary>{pre(c.get("prompt_template"))}</details></section>''')
 out = f'''<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>Checklist / Rubric 原文对照</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
@@ -67,7 +73,7 @@ out = f'''<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>Chec
 table.items{{table-layout:fixed}}table.items th:first-child{{width:36px}}table.items td.en{{font-family:var(--mono);font-size:12px;width:52%;overflow-wrap:anywhere}}
 tr.grp td{{background:var(--bg)}}section>h3{{font-size:20px;margin-top:36px;padding-top:12px;border-top:2px solid var(--line)}}
 .concl-s{{margin:10px 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--bg)}}
-#ov td{{overflow-wrap:anywhere}}.tw{{overflow:visible}}.tw thead th{{position:sticky;top:0;z-index:3;background:var(--card);box-shadow:0 1px 0 var(--line)}}ul.bl{{margin:0;padding-left:16px}}ul.bl li{{margin:2px 0}}</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>{"".join(toc)}<a href="#papers">二、各篇原文</a></nav><div class="wrap">
+#ov td{{overflow-wrap:anywhere}}.tw{{overflow:visible}}.tw thead th{{position:sticky;top:0;z-index:3;background:var(--card);box-shadow:0 1px 0 var(--line)}}.figs{{display:flex;flex-direction:column;gap:14px;margin:8px 0}}.figs figure{{margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}}.figs img{{max-width:100%;display:block;margin:0 auto}}.figs figcaption{{margin-top:6px;font-size:13px}}ul.bl{{margin:0;padding-left:16px}}ul.bl li{{margin:2px 0}}</style></head><body><div class="layout"><nav class="toc"><div class="toct">目录</div>{"".join(toc)}<a href="#papers">二、各篇原文</a></nav><div class="wrap">
 <header><h1>Checklist / Rubric 原文对照</h1><div class="sub">{len(cks)} 篇论文的评分清单、检查问题、rubric、标注细则原文（英文逐字照抄 + 中文翻译），找不到的写「原文未给出」。<a href="../roadmap/index.html">← 路线图</a> · <a href="../index.html">索引</a></div></header>
 <section id="ov"><h2>一、总对比表</h2><p class="fine">谁写清单、多细、每条怎么判、怎么汇总。点论文名跳到原文。</p><div class="tw"><table style="table-layout:fixed"><thead><tr><th style="width:70px">首发</th><th style="width:120px">论文</th><th>谁写清单</th><th>粒度与条数</th><th>每条结构</th><th>每条怎么判</th><th>聚合</th><th>用途</th></tr></thead><tbody>{rows}</tbody></table></div></section>
 <section id="papers"><h2>二、各篇原文</h2>{"".join(secs)}</section>
